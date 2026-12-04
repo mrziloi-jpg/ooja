@@ -127,7 +127,7 @@ const jsonLd = [
             <p aria-live="polite" style="margin:0;font-size:14px;font-weight:600">{fa(list.length)} محصول</p>
             <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:#5C5C5C">مرتب‌سازی
               <select name="sort" style="min-height:40px;padding:0 12px;border:1px solid #CFCFCD;background:#FFFFFF;font-size:14px;color:#111111">
-                {[['rec', 'پیشنهاد ما'], ['best', 'پرفروش‌ترین'], ['rating', 'بیشترین امتیاز'], ['low', 'ارزان‌ترین'], ['high', 'گران‌ترین']].map(([v, l]) => <option value={v} selected={q.sort === v}>{l}</option>)}
+                {[['rec', 'پیشنهاد ما'], ['new', 'جدیدترین'], ['best', 'پرفروش‌ترین'], ['rating', 'بیشترین امتیاز'], ['low', 'ارزان‌ترین'], ['high', 'گران‌ترین']].map(([v, l]) => <option value={v} selected={q.sort === v}>{l}</option>)}
               </select>
             </label>
           </div>

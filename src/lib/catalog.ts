@@ -8,7 +8,7 @@ export type Product = {
   description: string | null; inci: string | null; category: string; categoryName: string; role: string | null;
   shape: string; glass: string; image: string | null; badge: string | null; rating: number; reviewsCount: number;
   ircCode: string | null; skinTypes: string[]; salesScore: number; details: ProductDetails; sort: number;
-  variants: Variant[]; concerns: string[]; ingredients: string[]; minPrice: number; inStock: boolean; updatedAt: Date;
+  variants: Variant[]; concerns: string[]; ingredients: string[]; minPrice: number; inStock: boolean; updatedAt: Date; createdAt: Date;
 };
 export type Category = typeof s.categories.$inferSelect;
 export type Concern = typeof s.concerns.$inferSelect;
@@ -50,7 +50,7 @@ async function load(): Promise<Catalog> {
       badge: p.badge, rating: p.rating, reviewsCount: p.reviewsCount, ircCode: p.ircCode, skinTypes: p.skinTypes,
       salesScore: p.salesScore, details: p.details ?? {}, sort: p.sort, variants: vs,
       concerns: cBy.get(p.id) ?? [], ingredients: iBy.get(p.id) ?? [],
-      minPrice: vs.length ? Math.min(...vs.map((v) => v.price)) : 0, inStock: vs.some((v) => v.stock > 0), updatedAt: p.updatedAt,
+      minPrice: vs.length ? Math.min(...vs.map((v) => v.price)) : 0, inStock: vs.some((v) => v.stock > 0), updatedAt: p.updatedAt, createdAt: p.createdAt,
     };
   }).filter((p) => p.variants.length > 0);
 
@@ -117,6 +117,8 @@ export function matches(p: Product, q: ShopQuery, cat: Catalog, skip?: keyof Sho
 
 const SORTS: Record<string, (a: Product, b: Product) => number> = {
   rec: (a, b) => a.sort - b.sort,
+  // Newest first; products created in the same moment (e.g. the initial seed) fall back to the newest id.
+  new: (a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id,
   best: (a, b) => b.salesScore - a.salesScore,
   rating: (a, b) => b.rating - a.rating,
   low: (a, b) => a.minPrice - b.minPrice,
