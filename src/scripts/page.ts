@@ -104,6 +104,36 @@ menuBtn?.addEventListener('click', () => {
   menuBtn.setAttribute('aria-expanded', String(open));
 });
 
+// Carousels: [data-car] tracks with optional arrows ([data-car-prev]/[data-car-next]="<id>") and a
+// progress bar ([data-cbar]="<id>"). Pages are RTL, so scrollLeft runs from 0 down to negative values.
+document.querySelectorAll<HTMLElement>('[data-car]').forEach((track) => {
+  const id = track.id;
+  const bar = document.querySelector<HTMLElement>(`[data-cbar="${id}"]`);
+  const thumb = bar?.querySelector('span');
+  const update = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    if (bar) bar.hidden = max <= 2;
+    if (!thumb || max <= 2) return;
+    const w = (track.clientWidth / track.scrollWidth) * 100;
+    thumb.style.width = `${w}%`;
+    thumb.style.right = `${(Math.min(1, Math.abs(track.scrollLeft) / max)) * (100 - w)}%`;
+  };
+  const step = () => Math.max(track.clientWidth * 0.8, 200);
+  document.querySelector(`[data-car-next="${id}"]`)?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+  document.querySelector(`[data-car-prev="${id}"]`)?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+  track.addEventListener('scroll', update, { passive: true });
+  addEventListener('resize', update);
+  update();
+});
+
+// Mobile hero slider: dots follow the swipe; tapping a dot jumps to its slide.
+document.querySelectorAll<HTMLElement>('[data-mh]').forEach((track) => {
+  const dots = [...document.querySelectorAll<HTMLButtonElement>(`[data-mh-dot="${track.id}"]`)];
+  const current = () => Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth));
+  track.addEventListener('scroll', () => { const i = current(); dots.forEach((d, j) => d.setAttribute('aria-selected', String(i === j))); }, { passive: true });
+  dots.forEach((d, j) => d.addEventListener('click', () => track.scrollTo({ left: -j * track.clientWidth, behavior: 'smooth' })));
+});
+
 // Filter forms submit themselves on change (works without JS via the submit button).
 document.querySelectorAll<HTMLFormElement>('form[data-autosubmit]').forEach((f) => {
   f.addEventListener('change', () => f.requestSubmit());

@@ -38,8 +38,61 @@ const jsonLd = [
 <Layout title="OOJA SHOP — فرمول‌های بالینی با صداقت" description="مراقبت پوست با ترکیبات فعال اثبات‌شده و درصد دقیق روی برچسب: نیاسینامید، رتینال، سرامید، ویتامین C. بدون عطر، وگان، با ارسال به سراسر ایران." jsonLd={jsonLd} cache={60}>
 
   <!-- Hero -->
-  <section class="wrap" style="padding-top:20px;padding-bottom:72px">
-    <div style="display:flex;flex-wrap:wrap;gap:16px">
+  <section class="wrap hero-sec" style="padding-top:20px;padding-bottom:72px">
+    <div class="mhero" aria-roledescription="carousel" aria-label="پیشنهادهای ویژه">
+      <div id="mh-track" class="mh-track" data-mh>
+        <div class="mh-slide" role="group" aria-roledescription="slide" aria-label="۱ از ۳" style="background:radial-gradient(ellipse at 50% 38%,#FFFFFF 0%,#F3F3F1 55%,#E8E8E5 100%)">
+          <span class="mh-count" dir="ltr" aria-hidden="true">01 / 03</span>
+          <div class="mh-art" aria-hidden="true">
+            <span class="mh-glow" style="background:radial-gradient(circle,#FFFFFF 0%,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 70%)"></span>
+            <span class="mh-floor"></span>
+            <div dir="ltr" style="position:relative;display:flex;align-items:flex-end;gap:10px">
+              <ProductArt shape="tube" glass="#FFFFFF" nameEn="Ceramide + Oat" scale={0.92} />
+              <div style="margin:0 20px"><ProductArt shape="dropper" glass="#E9ECEB" nameEn="Niacinamide 10% + Zinc 1%" scale={1.32} /></div>
+              <ProductArt shape="dropper" glass="#B98451" nameEn="Retinal 0.1%" scale={0.92} />
+            </div>
+          </div>
+          <div class="mh-copy">
+            <p class="mh-kick" style="color:#5C5C5C">فرمول‌های بالینی · بدون عطر · وگان</p>
+            <p class="mh-title">اول پوست. بعد آرایش.</p>
+            <a class="mh-cta" href="#shop" style="background:#111111;color:#FFFFFF">خرید پرفروش‌ها</a>
+          </div>
+        </div>
+        <div class="mh-slide" role="group" aria-roledescription="slide" aria-label="۲ از ۳" style="background:#111111;color:#FFFFFF">
+          <span class="mh-count" dir="ltr" aria-hidden="true" style="color:#FFFFFF">02 / 03</span>
+          <div class="mh-art" aria-hidden="true">
+            <span class="mh-glow" style="background:radial-gradient(circle,rgba(185,132,81,.45) 0%,rgba(185,132,81,.12) 45%,rgba(17,17,17,0) 70%)"></span>
+            <span class="mh-floor" style="background:radial-gradient(ellipse,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 70%)"></span>
+            <div dir="ltr" style="position:relative"><ProductArt shape="dropper" glass="#B98451" nameEn="Retinal 0.1% Emulsion" scale={1.5} /></div>
+          </div>
+          <div class="mh-copy">
+            <p class="mh-kick" style="color:#BDBDBD">راهنمای شروع</p>
+            <p class="mh-title">شروع رتینال، بدون حدس و گمان.</p>
+            <a class="mh-cta" href="/p/retinal-0-1-emulsion" style="background:#FFFFFF;color:#111111">مشاهده‌ی محصول</a>
+          </div>
+        </div>
+        <div class="mh-slide" role="group" aria-roledescription="slide" aria-label="۳ از ۳" style="background:radial-gradient(ellipse at 50% 38%,#FFFFFF 0%,#F3EEEA 58%,#EADFD8 100%)">
+          <span class="mh-count" dir="ltr" aria-hidden="true">03 / 03</span>
+          <div class="mh-art" aria-hidden="true">
+            <span class="mh-glow" style="background:radial-gradient(circle,#FFFFFF 0%,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 70%)"></span>
+            <span class="mh-floor"></span>
+            <div dir="ltr" style="position:relative;display:flex;align-items:flex-end;gap:30px">
+              <ProductArt shape="stick" glass="#D9A797" nameEn="Peptide Lip Treatment" scale={1.5} />
+              <ProductArt shape="jar" glass="#E3B3A2" nameEn="Cream Blush" scale={0.8} />
+            </div>
+          </div>
+          <div class="mh-copy">
+            <p class="mh-kick" style="color:#5C5C5C">تازه رسیده · آرایش پوست‌محور</p>
+            <p class="mh-title">جدید: بالم لب پپتیدی</p>
+            <a class="mh-cta" href="/p/peptide-lip-treatment" style="background:#111111;color:#FFFFFF">خرید</a>
+          </div>
+        </div>
+      </div>
+      <div class="mh-dots" role="tablist" aria-label="اسلایدها">
+        {[1, 2, 3].map((n) => <button type="button" class="mh-dot" role="tab" aria-selected={n === 1 ? 'true' : 'false'} aria-label={'اسلاید ' + fa(n)} data-mh-dot="mh-track"><span></span></button>)}
+      </div>
+    </div>
+    <div class="hero-track" style="display:flex;flex-wrap:wrap;gap:16px">
       <div class="stage" style="flex:2 1 640px;min-width:0;min-height:620px;align-items:stretch;justify-content:stretch;background:radial-gradient(ellipse at 30% 50%,#FFFFFF 0%,#F4F4F2 55%,#EBEBE8 100%)">
         <div style="position:relative;z-index:2;width:100%;display:flex;flex-wrap:wrap;align-items:stretch">
           <div style="flex:1 1 340px;min-width:0;padding:clamp(32px,4.5vw,64px);display:flex;flex-direction:column;justify-content:flex-end;gap:22px">
@@ -87,16 +140,26 @@ const jsonLd = [
   <!-- Bestsellers with category tabs (client-side toggle; every product is in the HTML for crawlers) -->
   <section id="shop" aria-labelledby="shop-h" class="wrap" style="padding-bottom:96px;scroll-margin-top:90px">
     <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px">
-      <h2 id="shop-h" class="h2">پرفروش‌ها</h2>
-      <span style="font-size:13px;color:#5C5C5C" data-tab-count>{fa(bestsellers.length)} محصول</span>
+      <div style="display:flex;align-items:baseline;gap:16px">
+        <h2 id="shop-h" class="h2">پرفروش‌ها</h2>
+        <a class="ulink" href="/shop">مشاهده‌ی همه</a>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <span class="hide-xs" style="font-size:13px;color:#5C5C5C" data-tab-count>{fa(bestsellers.length)} محصول</span>
+        <div class="arrows">
+            <button type="button" class="arr" aria-label="محصولات قبلی" aria-controls="car-best" data-car-prev="car-best"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+            <button type="button" class="arr" aria-label="محصولات بعدی" aria-controls="car-best" data-car-next="car-best"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+          </div>
+      </div>
     </div>
     <div class="scroll-x" role="tablist" aria-label="دسته‌بندی محصولات" style="display:flex;gap:28px;margin-bottom:28px;border-bottom:1px solid #E5E5E3">
       <button class="tab" role="tab" aria-selected="true" data-tab="all">همه</button>
       {cat.categories.map((c) => <button class="tab" role="tab" aria-selected="false" data-tab={c.slug}>{c.name}</button>)}
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:40px 16px" data-tab-grid>
-      {bestsellers.map((p, i) => <div data-cat={p.category} style="display:contents"><ProductCard p={p} eager={i < 2} /></div>)}
+    <div id="car-best" class="car" role="region" aria-label="پرفروش‌ها" data-car data-tab-grid>
+      {bestsellers.map((p, i) => <div data-cat={p.category} style="display:flex"><ProductCard p={p} eager={i < 2} /></div>)}
     </div>
+    <div class="cbar" aria-hidden="true" data-cbar="car-best"><span></span></div>
   </section>
 
   <!-- Common concerns -> SEO landing pages -->
@@ -105,11 +168,11 @@ const jsonLd = [
       <h2 id="concern-h" class="h2">نگرانی‌های رایج پوست</h2>
       <a class="ulink" href="#regimen">نمی‌دانید از کجا شروع کنید؟ <Fragment set:html={arrow} /></a>
     </div>
-    <div class="tiles">
+    <div class="tiles ctiles">
       {cat.concerns.map((c) => (
         <a class="tile" href={`/concern/${c.slug}`}>
           <span style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;gap:12px">
-            <span style="font-size:20px;font-weight:700;line-height:1.4">{c.name}</span>
+            <span class="t-name" style="font-size:20px;font-weight:700;line-height:1.4">{c.name}</span>
             <Fragment set:html={arrow.replace('width="14" height="14"', 'width="18" height="18"')} />
           </span>
           <span style="display:flex;flex-direction:column;gap:4px">
@@ -173,9 +236,15 @@ const jsonLd = [
           <p class="kicker">آرایش پوست‌محور</p>
           <h2 id="makeup-h" class="h2">آرایشی که فرمولش، مراقبت پوست است.</h2>
         </div>
-        <a class="ulink" href="/shop/makeup">همه‌ی محصولات آرایشی <Fragment set:html={arrow} /></a>
+        <div style="display:flex;align-items:center;gap:16px">
+          <a class="ulink" href="/shop/makeup">همه‌ی محصولات آرایشی <Fragment set:html={arrow} /></a>
+          <div class="arrows">
+            <button type="button" class="arr" aria-label="قبلی" aria-controls="car-makeup" data-car-prev="car-makeup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+            <button type="button" class="arr" aria-label="بعدی" aria-controls="car-makeup" data-car-next="car-makeup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+          </div>
+        </div>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+      <div id="car-makeup" class="car car3" role="region" aria-label="آرایش پوست‌محور" data-car>
         {makeup.map((p) => (
           <article class="pcard" data-product={p.id} style="background:#F4F4F2">
             <a href={`/p/${p.slug}`} tabindex="-1" aria-hidden="true" class="stage" style="height:300px;background:radial-gradient(ellipse at 50% 45%,#FFFFFF 0%,#F4F4F2 70%)">
@@ -223,8 +292,14 @@ const jsonLd = [
   {reviews.length > 0 && (
     <section aria-labelledby="rev-h" style="border-top:1px solid #E5E5E3">
       <div class="wrap" style="padding-top:88px;padding-bottom:88px">
-        <h2 id="rev-h" class="h2" style="margin-bottom:32px">از زبان مشتریان</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:32px">
+          <h2 id="rev-h" class="h2">از زبان مشتریان</h2>
+          <div class="arrows">
+            <button type="button" class="arr" aria-label="نظر قبلی" aria-controls="car-rev" data-car-prev="car-rev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+            <button type="button" class="arr" aria-label="نظر بعدی" aria-controls="car-rev" data-car-next="car-rev"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+          </div>
+        </div>
+        <div id="car-rev" class="car car3" role="region" aria-label="نظرات مشتریان" data-car>
           {reviews.map(({ r, slug, nameEn }) => (
             <figure style="margin:0;border:1px solid #E5E5E3;padding:28px;display:flex;flex-direction:column;gap:18px">
               <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
@@ -280,6 +355,17 @@ const jsonLd = [
   .grow { display: grid; grid-template-columns: minmax(150px,1.1fr) minmax(120px,1fr) minmax(200px,2fr) 90px; gap: 20px; align-items: center; padding: 20px 0; border-top: 1px solid #E5E5E3; }
   @media (max-width: 760px) { .grow { grid-template-columns: 1fr 1fr; } .grow .g-does { grid-column: 1 / -1; } }
   .benefits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 24px; }
+  @media (max-width: 760px) {
+    .hero-sec { padding-top: 0 !important; padding-bottom: 28px !important; }
+    .hero-track { display: none !important; }
+    .ctiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ctiles .tile { min-height: 112px; padding: 16px; }
+    .ctiles .t-name { font-size: 16px !important; }
+    :global(main) section[style*="padding-bottom:96px"] { padding-bottom: 56px !important; }
+    :global(main) section[style*="padding-top:88px"], :global(main) section [style*="padding-top:88px"], :global(main) section[style*="padding-top:96px"] { padding-top: 56px !important; }
+    :global(main) section [style*="padding-bottom:88px"] { padding-bottom: 56px !important; }
+    :global(main) section [style*="margin-bottom:88px"] { margin-bottom: 48px !important; }
+  }
   .benefits li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #E5E5E3; font-size: 14px; line-height: 1.8; }
 </style>
 
@@ -291,7 +377,8 @@ const jsonLd = [
   tabs.forEach((t) => t.addEventListener('click', () => {
     tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
     let n = 0;
-    items.forEach((el) => { const show = t.dataset.tab === 'all' || el.dataset.cat === t.dataset.tab; el.style.display = show ? 'contents' : 'none'; if (show) n++; });
+    items.forEach((el) => { const show = t.dataset.tab === 'all' || el.dataset.cat === t.dataset.tab; el.style.display = show ? 'flex' : 'none'; if (show) n++; });
+    const track = document.getElementById('car-best')!; track.scrollTo({ left: 0 }); track.dispatchEvent(new Event('scroll'));
     if (count) count.textContent = String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]) + ' محصول';
   }));
 

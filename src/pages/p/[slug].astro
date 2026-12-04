@@ -241,7 +241,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
           </div>
           <a href="/quiz" style="font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:5px">روتین شخصی‌سازی‌شده بسازید</a>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch" data-bundle>
+        <div class="bundle" style="display:flex;flex-wrap:wrap;gap:16px;align-items:stretch" data-bundle>
           {bundle.map((b, i) => (
             <label class="bitem">
               <input type="checkbox" checked data-bundle-item={bundleIds[i]} data-price={b.variants.find((v) => v.stock > 0)!.price} />
@@ -330,7 +330,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
     <section style="border-top:1px solid #E5E5E3">
       <div class="wrap" style="padding-top:64px;padding-bottom:80px">
         <h2 class="h2" style="margin-bottom:24px">شاید این‌ها را هم بخواهید</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">
+        <div class="relgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">
           {related.map((r) => <ProductCard p={r} height={260} />)}
         </div>
       </div>
@@ -373,6 +373,14 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
     .hero-bottle { transform: translateX(-50%) scale(1.7) !important; }
     .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 64px; z-index: 44; background: #FFFFFF; border-top: 1px solid #111111; padding: 10px 16px; gap: 12px; align-items: center; justify-content: space-between; }
     body { padding-bottom: 136px; }
+    .relgrid { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px !important; margin: 0 -16px; padding: 0 16px; scroll-padding-inline: 16px; scrollbar-width: none; }
+    .relgrid::-webkit-scrollbar { display: none; }
+    .relgrid > :global(*) { flex: 0 0 46%; min-width: 0; scroll-snap-align: start; }
+    .relgrid :global(.stage) { height: 200px !important; }
+    .relgrid :global(.pshape) { transform: scale(.75); }
+    .bundle { flex-wrap: nowrap !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px !important; margin: 0 -16px; padding: 0 16px 4px; scroll-padding-inline: 16px; scrollbar-width: none; }
+    .bundle::-webkit-scrollbar { display: none; }
+    .bundle > * { flex: 0 0 78% !important; scroll-snap-align: start; }
   }
 </style>
 

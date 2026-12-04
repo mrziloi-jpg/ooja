@@ -141,3 +141,59 @@ textarea.input{padding:12px 14px;line-height:1.8}
 .cell:hover{background:#F6F6F4}
 .sym{width:52px;height:52px;border:1px solid currentColor;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;direction:ltr;flex:0 0 auto}
 @media (max-width:640px){.hdr-logo{--logo-h:32px!important}}
+
+/* The hidden attribute always wins (badges such as .count set display themselves). */
+[hidden]{display:none!important}
+
+/* Carousels (design: .car / .car3, arrows on desktop, swipe + progress bar on phones) */
+.car{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.car::-webkit-scrollbar{display:none}
+.car>*{flex:0 0 calc((100% - 48px) / 4);min-width:0;scroll-snap-align:start}
+.car3>*{flex-basis:calc((100% - 32px) / 3)}
+.car>div>.pcard{flex:1 1 auto;min-width:0}
+.arrows{display:flex;gap:8px}
+.arr{width:44px;height:44px;border:1px solid #111111;background:#FFFFFF;color:#111111;display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s}
+.arr:hover{background:#111111;color:#FFFFFF}
+.cbar{height:2px;background:#E5E5E3;margin-top:28px;position:relative;overflow:hidden}
+.cbar span{position:absolute;top:0;right:0;height:2px;background:#111111;transition:right .2s ease,width .2s ease}
+@media (max-width:1100px){.car>*{flex-basis:calc((100% - 32px) / 3)}.car3>*{flex-basis:calc((100% - 16px) / 2)}}
+
+/* Mobile hero slider (home) */
+.mhero{display:none;margin:0 -16px}
+.mh-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.mh-track::-webkit-scrollbar{display:none}
+.mh-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;height:500px;display:flex;flex-direction:column;position:relative;overflow:hidden;color:#111111}
+.mh-art{flex:1 1 auto;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px}
+.mh-art .mh-glow{position:absolute;left:50%;top:52%;width:340px;height:340px;transform:translate(-50%,-50%);border-radius:50%}
+.mh-art .mh-floor{position:absolute;left:50%;bottom:12px;width:240px;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 70%)}
+.mh-copy{flex:0 0 auto;padding:4px 20px 22px;display:flex;flex-direction:column;gap:8px}
+.mh-kick{margin:0;font-size:12px;font-weight:600}
+.mh-title{margin:0;font-size:26px;font-weight:800;line-height:1.4;letter-spacing:-.01em}
+.mh-cta{margin-top:8px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;text-decoration:none}
+.mh-cta:hover{text-decoration:none}
+.mh-count{position:absolute;top:14px;left:16px;font-family:'Inter',sans-serif;font-size:11px;font-weight:700;padding:4px 9px;border:1px solid currentColor;z-index:2}
+.mh-dots{display:flex;justify-content:center;gap:2px;padding-top:6px}
+.mh-dot{width:44px;height:32px;border:0;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.mh-dot span{display:block;height:3px;width:10px;background:#C9C9C7;transition:width .3s ease,background .3s ease}
+.mh-dot[aria-selected=true] span{width:28px;background:#111111}
+
+@media (max-width:760px){
+  .car{gap:10px;margin-left:-16px;margin-right:-16px;padding:0 16px;scroll-padding-inline:16px}
+  .car>*{flex-basis:64%}
+  .car3>*{flex-basis:84%}
+  .arrows,.hide-xs{display:none!important}
+  .car .stage{height:240px!important}
+  .car .pshape{transform:scale(.8)}
+  .car .pcard:hover .pshape{transform:scale(.8) translateY(-6px)}
+  .cbar{margin-top:18px}
+  .h2{font-size:24px}
+  .mhero{display:block}
+  /* Design rule for every page: big desktop paddings shrink on phones (inline styles, both spellings). */
+  main [style*="padding-top:104px"],main [style*="padding-top:96px"],main [style*="padding-top:88px"],main [style*="padding-top:80px"],main [style*="padding-top:72px"],main [style*="padding-top:64px"],
+  main [style*="padding-top: 104px"],main [style*="padding-top: 96px"],main [style*="padding-top: 88px"],main [style*="padding-top: 80px"],main [style*="padding-top: 72px"],main [style*="padding-top: 64px"]{padding-top:40px!important}
+  main [style*="padding-bottom:104px"],main [style*="padding-bottom:96px"],main [style*="padding-bottom:88px"],main [style*="padding-bottom:80px"],main [style*="padding-bottom:72px"],
+  main [style*="padding-bottom: 104px"],main [style*="padding-bottom: 96px"],main [style*="padding-bottom: 88px"],main [style*="padding-bottom: 80px"],main [style*="padding-bottom: 72px"]{padding-bottom:48px!important}
+  main [style*="margin-bottom:88px"],main [style*="margin-bottom:72px"],main [style*="margin-bottom: 88px"],main [style*="margin-bottom: 72px"]{margin-bottom:40px!important}
+  main [style*="margin-top:72px"],main [style*="margin-top:64px"],main [style*="margin-top: 72px"],main [style*="margin-top: 64px"]{margin-top:40px!important}
+  main h1{word-break:normal}
+}
