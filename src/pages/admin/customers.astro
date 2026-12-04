@@ -39,7 +39,7 @@ if (Astro.url.searchParams.get('format') === 'csv') {
       <a class="btn btn-line btn-sm" href={`/admin/customers?format=csv${q ? `&q=${encodeURIComponent(q)}` : ''}`}>خروجی Excel</a>
     </form>
     <div class="scroll-x">
-      <table class="tbl">
+      <table class="tbl t-cust">
         <thead><tr><th scope="col">مشتری</th><th scope="col">موبایل</th><th scope="col">نوع پوست</th><th scope="col">سفارش‌ها</th><th scope="col">مجموع خرید</th><th scope="col">سطح</th><th scope="col">آخرین خرید</th><th scope="col">پیامک تبلیغاتی</th></tr></thead>
         <tbody>
           {rows.map((c) => {

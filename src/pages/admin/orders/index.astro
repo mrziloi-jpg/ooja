@@ -105,7 +105,7 @@ const utm = od?.utm as Record<string, string> | null;
           <button class="btn btn-line btn-sm" type="submit" formmethod="get" formaction="/admin/orders/labels" formtarget="_blank">چاپ برچسب‌ها</button>
         </div>
         <div class="scroll-x">
-          <table class="tbl">
+          <table class="tbl t-orders">
             <thead><tr><th scope="col" style="width:36px"><span class="sr-only">انتخاب</span></th><th scope="col">سفارش</th><th scope="col">مشتری</th><th scope="col">شهر</th><th scope="col">تاریخ</th><th scope="col">مبلغ</th><th scope="col">ارسال</th><th scope="col">وضعیت</th></tr></thead>
             <tbody>
               {rows.map((o) => (

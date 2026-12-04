@@ -84,3 +84,100 @@ textarea.input{padding:8px 12px;line-height:1.8;min-height:64px}
   .dash-row{flex-direction:column}
 }
 @media print{.side,.topbar,.no-print{display:none!important}body{background:#FFFFFF}}
+
+/* Phones: every admin table becomes a list of cards (design: Admin.dc.html, max-width 860px).
+   Each table type places its cells by column number, so cells keep their meaning without the header. */
+@media (max-width:860px){
+  .scroll-x{overflow-x:visible}
+  .tbl{min-width:0!important;display:block}
+  .tbl thead{display:none}
+  .tbl tbody{display:flex;flex-direction:column;gap:8px;padding:10px}
+  .tbl tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:14px;border:1px solid #E5E5E3;background:#FFFFFF}
+  .tbl tr.sel{border-color:#111111}
+  .tbl td{display:block;padding:0!important;border:0!important;background:none!important;min-width:0!important;max-width:none!important;font-size:13px}
+  .tbl tbody tr:hover td{background:none}
+
+  /* Orders: checkbox | code + status | customer + total | city + date */
+  .t-orders tr{grid-template-columns:auto minmax(0,1fr) auto}
+  .t-orders td:nth-child(1){grid-row:1 / span 3}
+  .t-orders td:nth-child(2){grid-column:2;grid-row:1}
+  .t-orders td:nth-child(8){grid-column:3;grid-row:1}
+  .t-orders td:nth-child(3){grid-column:2;grid-row:2;color:#3A3A3A}
+  .t-orders td:nth-child(6){grid-column:3;grid-row:2;font-weight:800!important}
+  .t-orders td:nth-child(4){grid-column:2;grid-row:3;font-size:12px;color:#6B6B6B}
+  .t-orders td:nth-child(5){grid-column:3;grid-row:3;font-size:12px;color:#6B6B6B;text-align:left}
+  .t-orders td:nth-child(7){display:none}
+
+  /* Products: product + active | price + stock | 30-day sales + actions */
+  .t-prods td:nth-child(1){grid-column:1;grid-row:1}
+  .t-prods td:nth-child(6){grid-column:2;grid-row:1}
+  .t-prods td:nth-child(3){grid-column:1;grid-row:2;font-weight:700}
+  .t-prods td:nth-child(4){grid-column:2;grid-row:2}
+  .t-prods td:nth-child(5){grid-column:1;grid-row:3;font-size:12px;color:#6B6B6B}
+  .t-prods td:nth-child(5)::before{content:'فروش ۳۰ روز: '}
+  .t-prods td:nth-child(7){grid-column:2;grid-row:3}
+  .t-prods td:nth-child(2){display:none}
+
+  /* Customers: name + tier | phone + total spend | skin + orders | last purchase + SMS */
+  .t-cust td:nth-child(1){grid-column:1;grid-row:1;font-size:15px}
+  .t-cust td:nth-child(6){grid-column:2;grid-row:1}
+  .t-cust td:nth-child(2){grid-column:1;grid-row:2;color:#6B6B6B}
+  .t-cust td:nth-child(5){grid-column:2;grid-row:2;font-weight:800}
+  .t-cust td:nth-child(3){grid-column:1;grid-row:3;font-size:12px;color:#6B6B6B}
+  .t-cust td:nth-child(3)::before{content:'پوست: '}
+  .t-cust td:nth-child(4){grid-column:2;grid-row:3;font-size:12px;color:#6B6B6B}
+  .t-cust td:nth-child(4)::after{content:' سفارش'}
+  .t-cust td:nth-child(7){grid-column:1;grid-row:4;font-size:12px;color:#6B6B6B}
+  .t-cust td:nth-child(7)::before{content:'آخرین خرید: '}
+  .t-cust td:nth-child(8){grid-column:2;grid-row:4;font-size:12px;color:#6B6B6B}
+  .t-cust td:nth-child(8)::before{content:'پیامک تبلیغاتی: '}
+
+  /* Discount codes: code + active | value + expiry | usage bar | revenue | minimum order */
+  .t-codes td:nth-child(1){grid-column:1;grid-row:1;font-size:15px}
+  .t-codes td:nth-child(7){grid-column:2;grid-row:1}
+  .t-codes td:nth-child(2){grid-column:1;grid-row:2;font-weight:700}
+  .t-codes td:nth-child(6){grid-column:2;grid-row:2;font-size:12px;color:#6B6B6B}
+  .t-codes td:nth-child(4){grid-column:1 / -1;grid-row:3}
+  .t-codes td:nth-child(4){display:flex;align-items:center;gap:6px}
+  .t-codes td:nth-child(4)>span{flex:1 1 auto}
+  .t-codes td:nth-child(4)::before{content:'استفاده: ';font-size:12px;color:#6B6B6B;white-space:nowrap}
+  .t-codes td:nth-child(5){grid-column:1 / -1;grid-row:4;font-size:12px;color:#6B6B6B}
+  .t-codes td:nth-child(5)::before{content:'فروش با این کد: '}
+  .t-codes td:nth-child(3){grid-column:1 / -1;grid-row:5;font-size:12px;color:#6B6B6B}
+  .t-codes td:nth-child(3)::before{content:'حداقل خرید: '}
+
+  /* Consultations: time + status | customer + type | topic | expert | actions */
+  .t-cons td:nth-child(1){grid-column:1;grid-row:1;font-size:18px}
+  .t-cons td:nth-child(6){grid-column:2;grid-row:1}
+  .t-cons td:nth-child(2){grid-column:1;grid-row:2;font-weight:700}
+  .t-cons td:nth-child(3){grid-column:2;grid-row:2;font-size:12px;color:#6B6B6B}
+  .t-cons td:nth-child(4){grid-column:1 / -1;grid-row:3;font-size:12px;color:#6B6B6B}
+  .t-cons td:nth-child(5){grid-column:1 / -1;grid-row:4}
+  .t-cons td:nth-child(5) select{width:100%}
+  .t-cons td:nth-child(7){grid-column:1 / -1;grid-row:5}
+  .t-cons td:nth-child(7):empty{display:none}
+  .t-cons td:nth-child(7) form{display:flex;gap:8px}
+  .t-cons td:nth-child(7) .btn{flex:1 1 0;min-height:42px}
+
+  /* Ingredient glossary: name + article status | function | products + actions */
+  .t-ings td:nth-child(1){grid-column:1;grid-row:1}
+  .t-ings td:nth-child(4){grid-column:2;grid-row:1}
+  .t-ings td:nth-child(2){grid-column:1 / -1;grid-row:2;font-size:12px;color:#6B6B6B}
+  .t-ings td:nth-child(3){grid-column:1;grid-row:3;font-size:12px;color:#6B6B6B}
+  .t-ings td:nth-child(3)::before{content:'محصولات: '}
+  .t-ings td:nth-child(5){grid-column:2;grid-row:3}
+
+  /* Product sizes editor: each size is a card of labelled inputs */
+  .t-vars tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+  .t-vars td::before{display:block;margin-bottom:4px;font-size:12px;font-weight:600;color:#5C5C5C}
+  .t-vars td:nth-child(1){grid-column:1 / -1}
+  .t-vars td:nth-child(1)::before{content:'عنوان حجم'}
+  .t-vars td:nth-child(2)::before{content:'قیمت (تومان)'}
+  .t-vars td:nth-child(3)::before{content:'قیمت قبل از تخفیف'}
+  .t-vars td:nth-child(4)::before{content:'موجودی'}
+  .t-vars td:nth-child(5)::before{content:'SKU'}
+  .t-vars td:nth-child(6){grid-column:1 / -1;display:flex;align-items:center;gap:8px}
+  .t-vars td:nth-child(6)::before{content:'حذف این حجم';display:inline;margin:0}
+  .t-vars td:nth-child(6):empty{display:none}
+  .t-vars .input{width:100%!important}
+}

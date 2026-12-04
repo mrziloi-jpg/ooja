@@ -39,7 +39,7 @@ const list = rows.filter((p) => (!onlyLow || p.low_variants > 0) && (!q || `${p.
       <a class="btn btn-dark" href="/admin/products/new">+ محصول جدید</a>
     </form>
     <div class="scroll-x">
-      <table class="tbl">
+      <table class="tbl t-prods">
         <thead><tr><th scope="col">محصول</th><th scope="col">دسته</th><th scope="col">قیمت پایه</th><th scope="col">موجودی</th><th scope="col">فروش ۳۰ روز</th><th scope="col">فعال</th><th scope="col"></th></tr></thead>
         <tbody>
           {list.map((p) => (
