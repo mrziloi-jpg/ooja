@@ -17,6 +17,7 @@ export default function Quiz({ products }: Props) {
   const [a, setA] = useState<Draft>(EMPTY);
   const [mode, setMode] = useState<RoutineMode>('full');
   const [added, setAdded] = useState(false);
+  const [qty, setQty] = useState<Record<string, number>>({}); // per product on the result screen; default 1
   const [saved, setSaved] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -124,7 +125,11 @@ export default function Quiz({ products }: Props) {
   const r = quizRoutine(answers, mode);
   const unique = [...new Set([...r.am, ...r.pm])].map((slug) => products[slug]).filter(Boolean);
   const buyable = unique.filter((p) => p.inStock && p.variantId);
-  const total = buyable.reduce((n, p) => n + p.price, 0);
+  const q1 = (slug: string) => qty[slug] ?? 1;
+  const setQ = (slug: string, n: number) => { setQty({ ...qty, [slug]: Math.max(0, Math.min(9, n)) }); setAdded(false); };
+  const chosen = buyable.filter((p) => q1(p.slug) > 0);
+  const count = chosen.reduce((n, p) => n + q1(p.slug), 0);
+  const total = chosen.reduce((n, p) => n + p.price * q1(p.slug), 0);
   const tips = quizTips(answers, r.pm);
 
   const routine = (title: string, slugs: string[]) => (
@@ -154,6 +159,7 @@ export default function Quiz({ products }: Props) {
     <section>
       <div style="background:#111111;color:#FFFFFF">
         <div class="wrap" style="padding-top:56px;padding-bottom:56px;display:flex;flex-direction:column;gap:16px">
+          <button type="button" onClick={() => { setAdded(false); setStep(QUESTIONS.length - 1); }} style="align-self:flex-start;background:none;border:0;padding:0;min-height:44px;font-size:14px;font-weight:600;color:#FFFFFF">→ بازگشت به سؤال قبل و ویرایش پاسخ‌ها</button>
           <p style="margin:0;font-size:13px;font-weight:600;color:#BDBDBD">نتیجه‌ی تست پوست شما</p>
           <h1 ref={heading} tabIndex={-1} style="margin:0;font-size:clamp(30px,4vw,52px);font-weight:800;line-height:1.3;outline:none">{profileTitle(answers)}</h1>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -177,17 +183,37 @@ export default function Quiz({ products }: Props) {
           <p style="margin:0;font-size:15px;font-weight:700">نکته‌های شروع</p>
           {tips.map((t) => <p style="margin:0;font-size:14px;line-height:1.9;color:#3A3A3A">— {t}</p>)}
         </div>
+        {buyable.length > 0 && (
+          <div style="border:1px solid #E5E5E3;padding:18px 22px" aria-labelledby="qty-h" role="group">
+            <p id="qty-h" style="margin:0 0 4px;font-size:16px;font-weight:800">محصولات روتین شما</p>
+            <p style="margin:0 0 8px;font-size:13px;color:#5C5C5C">تعداد هر محصول را تنظیم کنید؛ با صفر کردن، آن محصول به سبد اضافه نمی‌شود.</p>
+            {buyable.map((p) => (
+              <div class="qrow" style={q1(p.slug) === 0 ? 'opacity:.5' : ''}>
+                <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px">
+                  <span style="font-size:12px;color:#5C5C5C">{STEP_ROLE[p.slug] ?? ''}</span>
+                  <a class="en r" href={`/p/${p.slug}`} style="font-size:14px;font-weight:600">{p.nameEn}</a>
+                </span>
+                <span class="qstep" role="group" aria-label={`تعداد ${p.nameEn}`}>
+                  <button type="button" class="step-btn" aria-label="افزایش" disabled={q1(p.slug) >= 9} onClick={() => setQ(p.slug, q1(p.slug) + 1)}>+</button>
+                  <span aria-live="polite" style="min-width:22px;text-align:center;font-weight:700">{fa(q1(p.slug))}</span>
+                  <button type="button" class="step-btn" aria-label="کاهش" disabled={q1(p.slug) <= 0} onClick={() => setQ(p.slug, q1(p.slug) - 1)}>−</button>
+                </span>
+                <span style="flex:0 0 auto;min-width:96px;text-align:left;font-size:13px;font-weight:700;white-space:nowrap">{money(p.price * q1(p.slug))}</span>
+              </div>
+            ))}
+          </div>
+        )}
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #111111;padding-top:20px">
-          <p style="margin:0;font-size:15px">{fa(buyable.length)} محصول · <strong>{money(total)}</strong></p>
+          <p style="margin:0;font-size:15px">{fa(count)} عدد از {fa(chosen.length)} محصول · <strong>{money(total)}</strong></p>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
-            <button type="button" class="btn btn-dark" disabled={added || !buyable.length} onClick={async () => {
-              await addToCart(buyable.map((p) => ({ variantId: p.variantId!, qty: 1 })), 'روتین شما به سبد اضافه شد');
+            <button type="button" class="btn btn-dark" disabled={added || !chosen.length} onClick={async () => {
+              await addToCart(chosen.map((p) => ({ variantId: p.variantId!, qty: q1(p.slug) })), 'روتین شما به سبد اضافه شد');
               setAdded(true);
             }}>{added ? 'روتین به سبد اضافه شد ✓' : 'افزودن کل روتین به سبد'}</button>
             <button type="button" class="btn btn-line" disabled={saved === 'saving' || saved === 'saved'} onClick={() => save(answers)}>
               {saved === 'saved' ? 'در حساب شما ذخیره شد ✓' : saved === 'saving' ? 'در حال ذخیره…' : 'ذخیره در حساب کاربری'}
             </button>
-            <button type="button" class="btn btn-line" onClick={() => { setA(EMPTY); setAdded(false); setSaved('idle'); setStep(0); }}>انجام دوباره</button>
+            <button type="button" class="btn btn-line" onClick={() => { setA(EMPTY); setQty({}); setAdded(false); setSaved('idle'); setStep(0); }}>انجام دوباره</button>
           </div>
         </div>
         {saved === 'saved' && <p role="status" style="margin:0;font-size:14px">روتین شما در <a href="/account/routine" style="text-decoration:underline;font-weight:600">حساب کاربری</a> ذخیره شد.</p>}

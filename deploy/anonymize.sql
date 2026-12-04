@@ -46,6 +46,14 @@ UPDATE users SET
   quiz_at    = NULL
 WHERE phone LIKE 'x%';
 
+-- Archived routines (skin type, concerns) of anonymized users.
+-- (Skipped when production is older than this table: the staging app creates it on start.)
+DO $$ BEGIN
+  IF to_regclass('routine_history') IS NOT NULL THEN
+    DELETE FROM routine_history h USING users u WHERE u.id = h.user_id AND u.phone NOT IN (SELECT phone FROM keep_phones);
+  END IF;
+END $$;
+
 UPDATE addresses a SET
   title      = NULL,
   first_name = 'مشتری',

@@ -338,3 +338,15 @@ export const supportMessages = pgTable('support_messages', {
   createdAt: createdAt(),
   answeredAt: timestamp('answered_at', { withTimezone: true }),
 }, (t) => [index('support_status_idx').on(t.status)]);
+
+// Earlier "my routine" results (card: keep old routines when a new test is saved). The current routine stays on
+// users (quiz / skin_type / goal); whenever it is replaced, the previous one is copied here first.
+export const routineHistory = pgTable('routine_history', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  quiz: jsonb('quiz'), // QuizAnswers when the routine came from the skin test, else null
+  skinType: text('skin_type'),
+  goal: text('goal'),
+  savedAt: timestamp('saved_at', { withTimezone: true }).notNull(), // when that routine became current
+  createdAt: createdAt(), // when it was archived
+}, (t) => [index('routine_history_user_idx').on(t.userId)]);
