@@ -26,18 +26,18 @@ const REASON: Record<string, string> = { order: 'خرید سفارش', redeem: '
   <div class="card" style="background:#16291F;color:#FFFFFF;border-color:#16291F">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
       <span style="font-size:40px;font-weight:300">{fa(u.points)} امتیاز</span>
-      <span style="font-size:13px;color:#D3D8CF">سطح فعلی: {tier.tier}</span>
+      <span style="font-size:14px;color:#D3D8CF">سطح فعلی: {tier.tier}</span>
     </div>
     <div style="height:4px;background:#24402F;display:flex" role="img" aria-label={`${fa(tier.pct)} درصد تا سطح بعد`}><div style={`width:${tier.pct}%;background:#FFFFFF`}></div></div>
-    <p style="margin:0;font-size:13px;color:#D3D8CF">{tier.next ? `${money(tier.toNext)} خرید دیگر تا سطح ${tier.next}` : 'شما در بالاترین سطح باشگاه هستید.'} · هر ۱۰٬۰۰۰ تومان خرید = ۱ امتیاز</p>
+    <p style="margin:0;font-size:14px;color:#D3D8CF">{tier.next ? `${money(tier.toNext)} خرید دیگر تا سطح ${tier.next}` : 'شما در بالاترین سطح باشگاه هستید.'} · هر ۱۰٬۰۰۰ تومان خرید = ۱ امتیاز</p>
   </div>
 
   <div class="card">
     <p style="margin:0;font-size:15px;font-weight:700">تبدیل امتیاز به اعتبار</p>
-    <p style="margin:0;font-size:13px;color:#3B4740">هر {fa(STORE.redeemPoints)} امتیاز = {money(STORE.redeemCredit)} اعتبار خرید.</p>
+    <p style="margin:0;font-size:14px;color:#3B4740">هر {fa(STORE.redeemPoints)} امتیاز = {money(STORE.redeemCredit)} اعتبار خرید.</p>
     <form method="post" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
       <button class="btn btn-dark" disabled={u.points < STORE.redeemPoints}>تبدیل {fa(STORE.redeemPoints)} امتیاز</button>
-      {u.credit > 0 && <span style="font-size:13px;font-weight:600">اعتبار فعلی شما: {money(u.credit)}</span>}
+      {u.credit > 0 && <span style="font-size:14px;font-weight:600">اعتبار فعلی شما: {money(u.credit)}</span>}
     </form>
   </div>
 
@@ -46,7 +46,7 @@ const REASON: Record<string, string> = { order: 'خرید سفارش', redeem: '
     {history.length === 0 && <p style="margin:0;font-size:14px;color:#56615A">با اولین خرید، امتیازها اینجا نمایش داده می‌شوند.</p>}
     {history.map(({ l, code }) => (
       <div style="display:flex;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid #ECEDE8;font-size:14px">
-        <span>{REASON[l.reason] ?? l.reason}{code && <> <span class="en">{code}</span></>} <span style="color:#56615A;font-size:12px">· {jalaliDate(l.createdAt)}</span></span>
+        <span>{REASON[l.reason] ?? l.reason}{code && <> <span class="en">{code}</span></>} <span style="color:#56615A;font-size:13px">· {jalaliDate(l.createdAt)}</span></span>
         <span style="font-weight:700" dir="ltr">{l.delta > 0 ? '+' : '−'}{fa(Math.abs(l.delta))}</span>
       </div>
     ))}

@@ -25,27 +25,27 @@ export default function Compat({ ingredients, initialA = 'retinal', initialB = '
   return (
     <div style="display:flex;flex-direction:column;gap:28px">
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end">
-        <label style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">ترکیب اول
+        <label style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">ترکیب اول
           <select class="input" value={a} onChange={(e) => setA((e.target as HTMLSelectElement).value)}>
             {ingredients.map((i) => <option value={i.slug}>{i.nameFa}</option>)}
           </select>
         </label>
         <span aria-hidden="true" style="font-size:22px;padding-bottom:12px">+</span>
-        <label style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600">ترکیب دوم
+        <label style="flex:1 1 220px;display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600">ترکیب دوم
           <select class="input" value={b} onChange={(e) => setB((e.target as HTMLSelectElement).value)}>
             {ingredients.map((i) => <option value={i.slug}>{i.nameFa}</option>)}
           </select>
         </label>
         <div role="status" aria-live="polite" style={`flex:2 1 360px;min-height:50px;padding:12px 16px;background:${st.bg};color:${st.fg};display:flex;align-items:center;gap:12px;border:1px solid #16291F`}>
           <span class={`dot ${st.dot}`} aria-hidden="true" style={`border-color:${st.fg}`} />
-          <span style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:15px">{v.title}</strong><span style="font-size:13px;line-height:1.8">{v.text}</span></span>
+          <span style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:15px">{v.title}</strong><span style="font-size:14px;line-height:1.8">{v.text}</span></span>
         </div>
       </div>
 
       {showMatrix && matrix.length > 1 && (
         <>
           <div style="overflow-x:auto;border:1px solid #E4E6E0">
-            <table style="border-collapse:collapse;width:100%;min-width:760px;font-size:13px">
+            <table style="border-collapse:collapse;width:100%;min-width:760px;font-size:14px">
               <caption style="text-align:right;padding:14px 16px;font-size:14px;font-weight:700;caption-side:top">جدول سازگاری — روی هر خانه بزنید</caption>
               <thead>
                 <tr>
@@ -73,7 +73,7 @@ export default function Compat({ ingredients, initialA = 'retinal', initialB = '
               </tbody>
             </table>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:24px;font-size:13px">
+          <div style="display:flex;flex-wrap:wrap;gap:24px;font-size:14px">
             <span style="display:inline-flex;align-items:center;gap:8px"><span class="dot ok" aria-hidden="true" />با هم سازگارند</span>
             <span style="display:inline-flex;align-items:center;gap:8px"><span class="dot alt" aria-hidden="true" />یکی صبح، دیگری شب</span>
             <span style="display:inline-flex;align-items:center;gap:8px"><span class="dot no" aria-hidden="true" />با احتیاط؛ شب‌های جداگانه</span>

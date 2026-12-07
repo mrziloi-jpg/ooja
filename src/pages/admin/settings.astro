@@ -41,7 +41,6 @@ if (Astro.request.method === 'POST') {
   }
 }
 const st = await getSettings();
-const drafts = (Object.keys(LEGAL_DEFAULTS) as LegalKey[]).filter((k) => !st[k]);
 const PAY: [keyof typeof st.payments, string][] = [['gateway', 'پرداخت اینترنتی (درگاه شاپرک)'], ['cod', 'پرداخت در محل (پیک تهران)'], ['credit', 'اعتبار باشگاه مشتریان']];
 ---
 <AdminLayout title="تنظیمات" section="settings">
@@ -78,7 +77,7 @@ const PAY: [keyof typeof st.payments, string][] = [['gateway', 'پرداخت ا�
       </div>
     </section>
     <section class="panel">
-      <div class="ph"><h2>تماس و اطلاعات شرکت</h2><span class="mute" style="font-size:12px">در پشتیبانی، درباره‌ی ما و فوتر نمایش داده می‌شود؛ خالی = نمایش داده نمی‌شود</span></div>
+      <div class="ph"><h2>تماس و اطلاعات شرکت</h2><span class="mute" style="font-size:13px">در پشتیبانی، درباره‌ی ما و فوتر نمایش داده می‌شود؛ خالی = نمایش داده نمی‌شود</span></div>
       <div class="pb" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
         <label class="field">ایمیل پشتیبانی<input class="input en" type="email" name="supportEmail" value={st.supportEmail} style="text-align:left" placeholder="support@example.ir" /></label>
         <label class="field">تلگرام / واتس‌اپ پشتیبانی<input class="input en" name="supportTelegram" value={st.supportTelegram} style="text-align:left" placeholder="@oojashop_support" /></label>
@@ -89,12 +88,7 @@ const PAY: [keyof typeof st.payments, string][] = [['gateway', 'پرداخت ا�
       </div>
     </section>
     <section class="panel">
-      <div class="ph"><h2>صفحه‌های حقوقی</h2><span class="mute" style="font-size:12px">پاراگراف‌ها را با یک خط خالی جدا کنید؛ خطی که با «## » شروع شود تیتر است</span></div>
-      {drafts.length > 0 && (
-        <p class="flash err" style="margin:16px 20px 0">
-          {drafts.map((k) => LEGAL_TITLES[k]).join('، ')} هنوز متن پیش‌نویس پیش‌فرض است. این متن‌ها بر اساس عملکرد واقعی سایت نوشته شده‌اند، اما پیش از راه‌اندازی سایت باید توسط فروشگاه (و ترجیحاً مشاور حقوقی) بازبینی و ذخیره شوند. نماد اعتماد الکترونیکی هم صفحه‌ی قوانین را بررسی می‌کند.
-        </p>
-      )}
+      <div class="ph"><h2>صفحه‌های حقوقی و راهنما</h2><span class="mute" style="font-size:13px">پاراگراف‌ها را با یک خط خالی جدا کنید؛ خطی که با «## » شروع شود تیتر است و خط‌هایی که با «- » شروع شوند فهرست</span></div>
       <div class="pb" style="display:flex;flex-direction:column;gap:14px">
         {(Object.keys(LEGAL_DEFAULTS) as LegalKey[]).map((k) => (
           <label class="field">{LEGAL_TITLES[k]} <a href={`/${k}`} target="_blank" class="hint" style="text-decoration:underline">مشاهده‌ی صفحه</a>

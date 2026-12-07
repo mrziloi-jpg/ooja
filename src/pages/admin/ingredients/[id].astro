@@ -65,17 +65,17 @@ const funcs = submitted ? submitted.getAll('functions').map(String) : g?.functio
           <label class="field">زمان مصرف<input class="input" name="whenToUse" value={v('whenToUse', g?.whenToUse)} placeholder="صبح و شب" /></label>
           <label class="field">غلظت در محصولات ما<input class="input" name="pct" value={v('pct', g?.pct)} placeholder="۱۰٪" /></label>
           <label class="field">بارداری<input class="input" name="pregnancy" value={v('pregnancy', g?.pregnancy)} placeholder="معمولاً بی‌خطر*" /></label>
-          <fieldset class="full" style="border:0;padding:0;margin:0"><legend style="font-size:12px;font-weight:600;margin-bottom:6px">کارکرد (فیلترهای صفحه‌ی واژه‌نامه)</legend>
+          <fieldset class="full" style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">کارکرد (فیلترهای صفحه‌ی واژه‌نامه)</legend>
             <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{FUNCTIONS.map(([k, l]) => <label class="cbx"><input type="checkbox" name="functions" value={k} checked={funcs.includes(k)} />{l}</label>)}</div>
           </fieldset>
         </div>
       </section>
       <section class="panel">
-        <div class="ph"><h2>مقاله</h2><span class="mute" style="font-size:12px">پاراگراف‌ها را با یک خط خالی جدا کنید</span></div>
+        <div class="ph"><h2>مقاله</h2><span class="mute" style="font-size:13px">پاراگراف‌ها را با یک خط خالی جدا کنید</span></div>
         <div class="pb">
           <label class="sr-only" for="body">متن مقاله</label>
           <textarea id="body" class="input" name="body" rows="16" style="line-height:2" placeholder="مثلاً: نیاسینامید چیست؟ … چه فوایدی دارد؟ … چطور در روتین استفاده کنیم؟ …">{v('body', g?.body)}</textarea>
-          <p class="mute" style="margin:8px 0 0;font-size:12px;line-height:1.9">متن را خودتان یا کارشناس پوست بنویسید؛ از کپی متن سایت‌های دیگر پرهیز کنید (گوگل محتوای تکراری را جریمه می‌کند). سؤالات متداول صفحه به‌طور خودکار از فیلدهای بالا ساخته می‌شوند.</p>
+          <p class="mute" style="margin:8px 0 0;font-size:13px;line-height:1.9">متن را خودتان یا کارشناس پوست بنویسید؛ از کپی متن سایت‌های دیگر پرهیز کنید (گوگل محتوای تکراری را جریمه می‌کند). سؤالات متداول صفحه به‌طور خودکار از فیلدهای بالا ساخته می‌شوند.</p>
         </div>
       </section>
     </div>
@@ -87,7 +87,7 @@ const funcs = submitted ? submitted.getAll('functions').map(String) : g?.functio
           <label class="field">نماد کارت (۲ حرف)<input class="input en" name="sym" maxlength="3" value={v('sym', g?.sym)} style="text-align:left" placeholder="Ni" /></label>
           <label class="field">ترتیب نمایش<input class="input en" name="sort" inputmode="numeric" value={v('sort', g?.sort ?? 0)} style="text-align:left" /></label>
           <button class="btn btn-dark" style="width:100%">ذخیره</button>
-          <p class="mute" style="margin:0;font-size:12px;line-height:1.8">برای ارتباط محصول با این ترکیب، از صفحه‌ی ویرایش محصول بخش «ترکیبات کلیدی» را علامت بزنید. قوانین سازگاری در <span class="en">src/lib/ingredients.ts</span> تعریف شده‌اند.</p>
+          <p class="mute" style="margin:0;font-size:13px;line-height:1.8">برای ارتباط محصول با این ترکیب، از صفحه‌ی ویرایش محصول بخش «ترکیبات کلیدی» را علامت بزنید. قوانین سازگاری در <span class="en">src/lib/ingredients.ts</span> تعریف شده‌اند.</p>
         </div>
       </section>
     </div>

@@ -20,7 +20,7 @@ const links = [
     <button class="promo-btn" type="button" aria-label="پیام قبلی" data-promo-step="-1">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
     </button>
-    <p aria-live="polite" data-promos={JSON.stringify(promos)} style="margin:0;font-size:13px;text-align:center;min-width:0;flex:0 1 520px">{promos[0]}</p>
+    <p aria-live="polite" data-promos={JSON.stringify(promos)} style="margin:0;font-size:14px;text-align:center;min-width:0;flex:0 1 520px">{promos[0]}</p>
     <button class="promo-btn" type="button" aria-label="پیام بعدی" data-promo-step="1">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>
     </button>
@@ -62,7 +62,7 @@ const links = [
                 {cat.ingredients.slice(0, 6).map((i) => <a href={`/ingredients/${i.slug}`}>{i.nameFa}</a>)}
               </div>
               <a href="/quiz" style="background:#F7F7F5;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;text-decoration:none">
-                <span style="font-size:12px;font-weight:600;color:#56615A">ابزار</span>
+                <span style="font-size:13px;font-weight:600;color:#56615A">ابزار</span>
                 <span style="font-size:22px;font-weight:700;line-height:1.5">روتینت را در ۶۰ ثانیه بساز.</span>
                 <span class="ulink">شروع روتین‌ساز <Fragment set:html={arrow} /></span>
               </a>
@@ -102,5 +102,8 @@ const links = [
   .mega-wrap { position: static; }
   .mega { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #FFFFFF; border-top: 1px solid #E4E6E0; border-bottom: 1px solid #E4E6E0; box-shadow: 0 24px 40px -30px rgba(0,0,0,.35); animation: fadeIn .2s ease; }
   .mega-wrap:hover .mega, .mega-wrap:focus-within .mega { display: block; }
+  /* The menu opens at the header's bottom edge, but the link is shorter than the header: this invisible strip fills
+     the gap so moving the pointer from the link down into the menu doesn't leave the hover area and close it. */
+  .mega::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; }
   .mega-wrap:hover > .navbtn, .mega-wrap:focus-within > .navbtn { border-bottom-color: #16291F; }
 </style>

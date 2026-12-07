@@ -18,10 +18,11 @@ export type Settings = {
   instagram: string; // full URL
   telegramChannel: string; // full URL
   foundedYear: string;
-  // Legal pages. Empty = the draft default from lib/legal.ts.
+  // Legal and help pages. Empty = the store's text in lib/legal.ts.
   terms: string;
   privacy: string;
   returns: string;
+  guide: string; // shopping & shipping guide
 };
 
 const DEFAULTS: Settings = {
@@ -41,6 +42,7 @@ const DEFAULTS: Settings = {
   terms: '',
   privacy: '',
   returns: '',
+  guide: '',
 };
 
 const TTL_MS = 60_000;

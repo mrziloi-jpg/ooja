@@ -30,11 +30,11 @@ const err = Astro.url.searchParams.get('err');
       <aside class="acc-side" aria-label="منوی حساب">
         <div style="padding:0 16px 20px;display:flex;flex-direction:column;gap:4px">
           <p style="margin:0;font-size:20px;font-weight:700">{u.firstName ?? 'حساب من'}</p>
-          <p class="en r" style="margin:0;font-size:13px;color:#56615A">{u.phone}</p>
+          <p class="en r" style="margin:0;font-size:14px;color:#56615A">{u.phone}</p>
         </div>
         <nav class="acc-nav">
           {nav.map(([key, href, label, badge]) => (
-            <a class="side" href={href} aria-current={section === key ? 'page' : undefined}><span>{label}</span><span style="font-size:12px;color:#56615A">{badge}</span></a>
+            <a class="side" href={href} aria-current={section === key ? 'page' : undefined}><span>{label}</span><span style="font-size:13px;color:#56615A">{badge}</span></a>
           ))}
           <form method="post" action="/api/auth/logout" style="display:contents"><button class="side">خروج از حساب</button></form>
         </nav>
@@ -56,8 +56,8 @@ const err = Astro.url.searchParams.get('err');
   .acc-nav .side[aria-current=page] { border-inline-start-color: #16291F; background: #F7F7F5; color: #16291F; font-weight: 700; }
   .acc-h { margin: 0; font-size: clamp(22px, 2.2vw, 28px); font-weight:700; line-height: 1.4; }
   .card { border: 1px solid #E4E6E0; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
-  .lnk { background: none; border: 0; padding: 0; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; color: #16291F; min-height: 36px; display: inline-flex; align-items: center; }
-  .status { font-size: 12px; font-weight: 700; padding: 4px 10px; border: 1px solid #16291F; white-space: nowrap; }
+  .lnk { background: none; border: 0; padding: 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; color: #16291F; min-height: 36px; display: inline-flex; align-items: center; }
+  .status { font-size: 13px; font-weight: 700; padding: 4px 10px; border: 1px solid #16291F; white-space: nowrap; }
   .status.solid { background: #16291F; color: #FFFFFF; }
   .status.muted { border-color: #B9C4BD; color: #56615A; }
   .vial { width: 22px; height: 50px; border-radius: 3px 3px 7px 7px; border-top: 10px solid #16291F; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }

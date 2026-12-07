@@ -16,6 +16,7 @@ export const GET: APIRoute = async () => {
     { loc: '/terms', priority: '0.2' },
     { loc: '/privacy', priority: '0.2' },
     { loc: '/returns', priority: '0.3' },
+    { loc: '/guide', priority: '0.4' },
     ...cat.categories.map((c) => ({ loc: `/shop/${c.slug}`, priority: '0.8' })),
     ...cat.concerns.map((c) => ({ loc: `/concern/${c.slug}`, priority: '0.8' })),
     ...cat.ingredients.map((i) => ({ loc: `/ingredients/${i.slug}`, priority: '0.7' })),

@@ -99,7 +99,7 @@ const utm = od?.utm as Record<string, string> | null;
 
       <form method="post" id="bulk">
         <input type="hidden" name="action" value="bulk_ship" />
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 20px;border-bottom:1px solid #ECEDE8;font-size:13px">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 20px;border-bottom:1px solid #ECEDE8;font-size:14px">
           <span class="mute">موارد انتخاب‌شده:</span>
           <button class="btn btn-dark btn-sm" data-confirm="سفارش‌های انتخاب‌شده «ارسال شده» شوند و به مشتریان پیامک برود؟">علامت: ارسال شده</button>
           <button class="btn btn-line btn-sm" type="submit" formmethod="get" formaction="/admin/orders/labels" formtarget="_blank">چاپ برچسب‌ها</button>
@@ -128,7 +128,7 @@ const utm = od?.utm as Record<string, string> | null;
       {pages > 1 && (
         <nav aria-label="صفحه‌بندی" style="display:flex;gap:8px;justify-content:center;padding:14px">
           {page > 1 && <a class="btn btn-line btn-sm" href={link({ page: String(page - 1) })}>قبلی</a>}
-          <span style="align-self:center;font-size:13px">صفحه‌ی {fa(page)} از {fa(pages)}</span>
+          <span style="align-self:center;font-size:14px">صفحه‌ی {fa(page)} از {fa(pages)}</span>
           {page < pages && <a class="btn btn-line btn-sm" href={link({ page: String(page + 1) })}>بعدی</a>}
         </nav>
       )}
@@ -137,7 +137,7 @@ const utm = od?.utm as Record<string, string> | null;
     {od && (
       <aside class="panel" aria-label="جزئیات سفارش" style="flex:1 1 340px;max-width:440px;position:sticky;top:84px">
         <div class="ph"><h2 class="en">{od.code}</h2><a href={link({ open: null })} aria-label="بستن جزئیات" style="width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center">✕</a></div>
-        <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;font-size:13px">
+        <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;font-size:14px">
           <div style="display:flex;flex-direction:column;gap:4px">
             <span style="font-weight:700;font-size:14px">{od.firstName} {od.lastName}</span>
             <a class="en r" href={`tel:${od.phone}`} style="color:#56615A">{od.phone}</a>
@@ -174,7 +174,7 @@ const utm = od?.utm as Record<string, string> | null;
               <label class="field">کد رهگیری<input class="input en" name="trackingCode" value={od.trackingCode ?? ''} style="text-align:left" /></label>
               <label class="field">یادداشت داخلی<textarea class="input" name="internalNote" rows="2" placeholder="فقط برای تیم قابل مشاهده است">{od.internalNote ?? ''}</textarea></label>
               <label class="cbx"><input type="checkbox" name="sms" checked />در صورت تغییر وضعیت، به مشتری پیامک شود</label>
-              <p class="mute" style="margin:0;font-size:12px;line-height:1.8">لغو سفارشِ ارسال‌نشده، موجودی را برمی‌گرداند. بازگرداندن وجه پرداخت اینترنتی را از پنل زرین‌پال انجام دهید.</p>
+              <p class="mute" style="margin:0;font-size:13px;line-height:1.8">لغو سفارشِ ارسال‌نشده، موجودی را برمی‌گرداند. بازگرداندن وجه پرداخت اینترنتی را از پنل زرین‌پال انجام دهید.</p>
               <div style="display:flex;flex-wrap:wrap;gap:8px">
                 <button class="btn btn-dark">ذخیره</button>
                 <a class="btn btn-line" href={`/admin/orders/labels?ids=${od.id}`} target="_blank">چاپ برچسب</a>

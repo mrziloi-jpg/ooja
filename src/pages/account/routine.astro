@@ -70,7 +70,7 @@ const total = unique.reduce((n, p) => n + p!.variants.find((v) => v.stock > 0)!.
     <button class="btn btn-dark">{has ? 'به‌روزرسانی روتین' : 'ساخت روتین'}</button>
   </form>
 
-  {quiz && u.quizAt && <p style="margin:0;font-size:13px;color:#56615A">بر اساس تست پوست شما در {jalaliDate(u.quizAt)}. برای تغییر، تست را دوباره انجام دهید یا نوع پوست و نگرانی را دستی انتخاب کنید.</p>}
+  {quiz && u.quizAt && <p style="margin:0;font-size:14px;color:#56615A">بر اساس تست پوست شما در {jalaliDate(u.quizAt)}. برای تغییر، تست را دوباره انجام دهید یا نوع پوست و نگرانی را دستی انتخاب کنید.</p>}
   {r && (
     <>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
@@ -79,8 +79,8 @@ const total = unique.reduce((n, p) => n + p!.variants.find((v) => v.stock > 0)!.
             <p style="margin:0;font-size:15px;font-weight:700">{title}</p>
             {(slugs as string[]).map(product).filter(Boolean).map((p, i) => (
               <div style="display:flex;gap:12px;align-items:center;padding-top:10px;border-top:1px solid #ECEDE8">
-                <span style="flex:0 0 26px;height:26px;border:1px solid #16291F;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{fa(i + 1)}</span>
-                <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:12px;color:#56615A">{quiz ? STEP_ROLE[p!.slug] ?? p!.role : p!.role}</span><a class="en r" href={`/p/${p!.slug}`} style="font-size:14px;font-weight:600">{p!.nameEn}</a></span>
+                <span style="flex:0 0 26px;height:26px;border:1px solid #16291F;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{fa(i + 1)}</span>
+                <span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:13px;color:#56615A">{quiz ? STEP_ROLE[p!.slug] ?? p!.role : p!.role}</span><a class="en r" href={`/p/${p!.slug}`} style="font-size:14px;font-weight:600">{p!.nameEn}</a></span>
               </div>
             ))}
           </div>
@@ -104,13 +104,13 @@ const total = unique.reduce((n, p) => n + p!.variants.find((v) => v.stock > 0)!.
   {history.length > 0 && (
     <section class="card" aria-labelledby="hist-h">
       <h2 id="hist-h" style="margin:0;font-size:16px;font-weight:700">روتین‌های قبلی (آرشیو)</h2>
-      <p style="margin:0;font-size:13px;color:#56615A">هر بار که روتین جدیدی ذخیره می‌کنید، روتین قبلی اینجا نگه داشته می‌شود و می‌توانید دوباره به آن برگردید.</p>
+      <p style="margin:0;font-size:14px;color:#56615A">هر بار که روتین جدیدی ذخیره می‌کنید، روتین قبلی اینجا نگه داشته می‌شود و می‌توانید دوباره به آن برگردید.</p>
       <ul style="list-style:none;margin:0;padding:0">
         {history.map((h) => (
           <li style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #ECEDE8">
             <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
               <span style="font-size:14px;font-weight:700">{h.title}</span>
-              <span style="font-size:12px;color:#56615A">{h.fromQuiz ? 'تست پوست' : 'انتخاب دستی'} · {jalaliDate(h.savedAt)}</span>
+              <span style="font-size:13px;color:#56615A">{h.fromQuiz ? 'تست پوست' : 'انتخاب دستی'} · {jalaliDate(h.savedAt)}</span>
             </span>
             <form method="post" style="display:flex;gap:8px">
               <input type="hidden" name="id" value={h.id} />
@@ -126,7 +126,7 @@ const total = unique.reduce((n, p) => n + p!.variants.find((v) => v.stock > 0)!.
   <form method="post" class="card">
     <input type="hidden" name="action" value="reminders" />
     <label class="acc-switch" style="border-top:0;padding:0">
-      <span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:700">یادآوری تمام شدن محصولات</span><span style="font-size:13px;color:#56615A">حدود شش هفته بعد از تحویل هر سفارش، پیامک یادآوری می‌گیرید.</span></span>
+      <span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:700">یادآوری تمام شدن محصولات</span><span style="font-size:14px;color:#56615A">حدود شش هفته بعد از تحویل هر سفارش، پیامک یادآوری می‌گیرید.</span></span>
       <input type="checkbox" name="refillReminders" checked={u.refillReminders} role="switch" onchange="this.form.requestSubmit()" />
     </label>
     <noscript><button class="btn btn-line">ذخیره</button></noscript>

@@ -42,7 +42,7 @@ const countOf = Object.fromEntries(counts);
     {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#56615A">موردی نیست.</p>}
     {rows.map(({ r, product, slug }) => (
       <article style="padding:18px 20px;border-bottom:1px solid #ECEDE8;display:flex;flex-direction:column;gap:10px">
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:14px">
           <span><strong>{r.name}</strong>{r.skin && <> · پوست {r.skin}</>} · <a class="en" href={`/p/${slug}#reviews`} target="_blank">{product}</a>{r.verified && <span class="st s-ready" style="margin-inline-start:6px">خریدار تأییدشده</span>}</span>
           <span>{'★'.repeat(r.rating)}<span style="color:#D3D8CF">{'★'.repeat(5 - r.rating)}</span> · {jalaliDate(r.createdAt)}</span>
         </div>

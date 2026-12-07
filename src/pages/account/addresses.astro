@@ -62,7 +62,7 @@ const val = (k: keyof typeof s.addresses.$inferSelect, fallback = '') => submitt
   {showForm && (
     <form method="post" class="card" style="border-color:#16291F;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
       {editing && <input type="hidden" name="id" value={editing.id} />}
-      {error && <p role="alert" class="err-t" style="grid-column:1 / -1;margin:0;font-size:13px">{error}</p>}
+      {error && <p role="alert" class="err-t" style="grid-column:1 / -1;margin:0;font-size:14px">{error}</p>}
       <label class="field">عنوان<input class="input" name="title" value={val('title')} placeholder="مثلاً خانه" /></label>
       <label class="field">نام گیرنده<input class="input" name="firstName" required value={val('firstName', u.firstName ?? '')} autocomplete="given-name" /></label>
       <label class="field">نام خانوادگی<input class="input" name="lastName" required value={val('lastName', u.lastName ?? '')} autocomplete="family-name" /></label>

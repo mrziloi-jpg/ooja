@@ -62,7 +62,7 @@ export default function Login({ next }: { next: string }) {
           </label>
           {err && <p role="alert" class="err-t" style="margin:0">{err}</p>}
           <button type="submit" class="btn btn-dark" disabled={busy}>{busy ? 'در حال ارسال…' : 'دریافت کد تأیید'}</button>
-          <p style="margin:0;font-size:12px;line-height:1.9;color:#56615A">با ورود، <a href="/terms" style="text-decoration:underline">قوانین و حریم خصوصی</a> OOJA SHOP را می‌پذیرید.</p>
+          <p style="margin:0;font-size:13px;line-height:1.9;color:#56615A">با ورود، <a href="/terms" style="text-decoration:underline">قوانین و حریم خصوصی</a> OOJA SHOP را می‌پذیرید.</p>
         </form>
       )}
 
@@ -78,7 +78,7 @@ export default function Login({ next }: { next: string }) {
               style="text-align:center;font-size:24px;letter-spacing:.4em" />
           </label>
           {err && <p role="alert" class="err-t" style="margin:0">{err}</p>}
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#56615A">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#56615A">
             <span aria-live="polite">{timer > 0 ? `ارسال دوباره تا ${fa(Math.floor(timer / 60))}:${fa(String(timer % 60).padStart(2, '0'))}` : 'کد را دریافت نکردید؟'}</span>
             <button type="button" class="rm" disabled={timer > 0 || busy} onClick={send}>ارسال دوباره‌ی کد</button>
           </div>
@@ -97,7 +97,7 @@ export default function Login({ next }: { next: string }) {
             <label class="field">نام خانوادگی (اختیاری)<input class="input" autoComplete="family-name" value={profile.lastName} onInput={(e) => setProfile({ ...profile, lastName: (e.target as HTMLInputElement).value })} /></label>
           </div>
           <fieldset style="border:0;padding:0;margin:0">
-            <legend style="padding:0;margin-bottom:10px;font-size:13px;font-weight:600">نوع پوست (اختیاری)</legend>
+            <legend style="padding:0;margin-bottom:10px;font-size:14px;font-weight:600">نوع پوست (اختیاری)</legend>
             <div style="display:flex;flex-wrap:wrap;gap:8px">
               {SKINS.map(([id, label]) => <button type="button" class="chip" aria-pressed={profile.skinType === id} onClick={() => setProfile({ ...profile, skinType: profile.skinType === id ? '' : id })}>{label}</button>)}
             </div>

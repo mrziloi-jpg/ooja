@@ -1,76 +1,89 @@
 ---
 import Layout from '~/layouts/Layout.astro';
 import ProductArt from '~/components/ProductArt.astro';
-import { getCatalog } from '~/lib/catalog';
 import { getSettings } from '~/lib/settings';
 import { fa } from '~/lib/format';
 import { config } from '~/lib/config';
 
-const [cat, st] = await Promise.all([getCatalog(), getSettings()]);
-const STEPS = [
-  { title: 'پژوهش', text: 'هر فرمول با مرور مطالعات منتشرشده درباره‌ی یک ترکیب فعال شروع می‌شود: چه غلظتی اثر دارد، روی چه نوع پوستی و با چه ترکیباتی تداخل دارد.' },
-  { title: 'فرمولاسیون', text: 'فرمول را تا حد ممکن ساده نگه می‌داریم؛ ترکیب فعال در غلظت مؤثر، به‌همراه موادی که پایداری و احساس روی پوست را بهتر می‌کنند. بدون عطر و رنگ افزوده.' },
-  { title: 'آزمایش', text: 'تست پایداری، تست تحریک پوستی زیر نظر متخصص پوست و در صورت امکان، مطالعه‌ی بالینی مستقل روی داوطلبان با انواع پوست.' },
-  { title: 'شفافیت', text: 'نام محصول همان ترکیب و درصد اصلی آن است. فهرست کامل ترکیبات، نحوه‌ی مصرف و سازگاری با محصولات دیگر را منتشر می‌کنیم تا انتخاب آگاهانه داشته باشید.' },
+const st = await getSettings();
+const ADVICE = [
+  'بررسی ترکیبات مؤثر (اکتیوها) و ویژگی‌های کلیدی محصول',
+  'کاربرد دقیق و مناسب بودن برای هر نوع پوست و مو',
+  'نحوه صحیح مصرف و ترتیب استفاده در روتین روزانه',
+  'مشخصات کامل برند و کشور مبدأ',
 ];
-// Stats use real numbers; the founding year shows only once it's set in Admin › Settings.
+const COMMITMENTS = [
+  { t: 'ضمانت اصالت کالا', d: 'تضمین اورجینال بودن تمامی محصولات و بازگشت وجه در صورت اثبات عدم اصالت.' },
+  { t: 'شفافیت کامل در مشخصات و تاریخ مصرف', d: 'ارائه دقیق اطلاعات تولید، انقضا و ویژگی‌های هر کالا پیش از خرید.' },
+  { t: 'بسته‌بندی ایمن و استاندارد', d: 'محافظت اصولی از محصولات حساس و شیشه‌ای برای رسیدن سالم سفارش به دست شما.' },
+  { t: 'قیمت‌گذاری منصفانه', d: 'حذف واسطه‌های غیرضروری برای ارائه محصولات اورجینال با مناسب‌ترین قیمت ممکن.' },
+  { t: 'پشتیبانی واقعی پیش و پس از خرید', d: 'پاسخگویی سریع و مسئولانه از لحظه انتخاب محصول تا تحویل بسته.' },
+];
+// "Since" shows only once the founding year is set in Admin › Settings.
 const stats = [
-  { v: fa(cat.products.length), l: 'فرمول در مجموعه' },
-  { v: '۱۰۰٪', l: 'درصد ترکیبات کلیدی روی برچسب' },
-  { v: '۰', l: 'عطر افزوده و آزمایش حیوانی' },
-  ...(st.foundedYear ? [{ v: fa(st.foundedYear), l: 'سال تأسیس' }] : []),
+  { v: '۳ سال', l: 'همراهی با مشتریان در شبکه‌های اجتماعی' },
+  { v: 'هزاران', l: 'مشتری که قدم‌به‌قدم همراهشان بوده‌ایم' },
+  { v: '۱۰۰٪', l: 'ضمانت اصالت کالا' },
+  ...(st.foundedYear ? [{ v: fa(st.foundedYear), l: 'سال آغاز فعالیت' }] : []),
 ];
 const site = config.siteUrl.replace(/\/$/, '');
 const sameAs = [st.instagram, st.telegramChannel].filter(Boolean);
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'AboutPage', url: `${site}/about`, inLanguage: 'fa-IR',
-  mainEntity: { '@type': 'Organization', name: 'OOJA SHOP', url: site, ...(st.foundedYear ? { foundingDate: st.foundedYear } : {}), ...(sameAs.length ? { sameAs } : {}) },
+  mainEntity: { '@type': 'Organization', name: 'OOJA SHOP', alternateName: 'اوجا شاپ', url: site, ...(st.foundedYear ? { foundingDate: st.foundedYear } : {}), ...(sameAs.length ? { sameAs } : {}) },
 };
 ---
-<Layout title="درباره‌ی ما — مراقبت پوست قابل فهم" description="OOJA SHOP با یک ایده شروع شد: اسم هر محصول باید بگوید داخلش چیست. فرمول‌های بالینی، بدون عطر و وگان، با درصد دقیق ترکیبات روی برچسب." active="about" jsonLd={jsonLd} cache={300}>
+<Layout title="درباره‌ی ما | فروشگاه اینترنتی اوجا شاپ" description="اوجا شاپ (Ooja Shop)؛ فروشگاه اینترنتی محصولات آرایشی و مراقبت پوست و مو اورجینال از برندهای معتبر، با مشاوره‌ی صادقانه و ضمانت اصالت کالا." active="about" jsonLd={jsonLd} cache={300}>
   <section class="wrap" style="padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
     <div style="flex:1 1 520px;display:flex;flex-direction:column;gap:20px">
-      <p class="kicker" style="font-size:13px">درباره‌ی ما</p>
-      <h1 style="margin:0;font-size:clamp(38px,5vw,68px);font-weight:700;line-height:1.2;letter-spacing:-.02em">مراقبت پوست باید<br />قابل فهم باشد.</h1>
-      <p style="margin:0;max-width:560px;font-size:17px;line-height:2.1;color:#3B4740">OOJA SHOP با یک ایده شروع شد: اسم هر محصول باید بگوید داخلش چیست. بدون وعده‌های اغراق‌آمیز، بدون «فرمول محرمانه» و با قیمتی که هزینه‌ی تبلیغات در آن نیست.</p>
+      <p class="kicker" style="font-size:14px">درباره‌ی ما · فروشگاه اینترنتی اوجا شاپ (Ooja Shop)</p>
+      <h1 style="margin:0;font-size:clamp(36px,4.6vw,62px);font-weight:700;line-height:1.3;letter-spacing:-.02em">زیبایی، با انتخابی<br />آگاهانه و مطمئن</h1>
+      <p style="margin:0;max-width:600px;font-size:17px;line-height:2.1;color:#3B4740">در اوجا شاپ (Ooja Shop) باور داریم مراقبت از پوست و مو، فراتر از یک خرید روزمره است؛ انتخابی شخصی است که تنها با شناخت درست نیازهای پوست، دسترسی به محصولات باکیفیت و اطمینان از اصالت کالا نتیجه می‌دهد.</p>
     </div>
-    <div aria-hidden="true" style="flex:1 1 420px;min-height:460px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#FFFFFF 0%,#F7F7F5 60%,#ECEDE8 100%)">
+    <div aria-hidden="true" style="flex:1 1 420px;min-height:420px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#FFFFFF 0%,#F1F6EF 60%,#E6EFE3 100%)">
       <div style="position:absolute;left:50%;bottom:16%;width:260px;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.2) 0%,rgba(0,0,0,0) 70%)"></div>
-      <div style="position:absolute;left:50%;bottom:18%;transform:translateX(-50%)"><ProductArt shape="dropper" glass="#E9ECEB" nameEn="What's inside, on the label." scale={1.9} /></div>
+      <div style="position:absolute;left:50%;bottom:18%;transform:translateX(-50%)"><ProductArt shape="dropper" glass="#E9ECEB" nameEn="Ooja Shop" scale={1.9} /></div>
     </div>
   </section>
 
   <section style="background:#16291F;color:#FFFFFF">
-    <div class="wrap stats" style="padding-top:64px;padding-bottom:64px">
-      {stats.map((x) => <div><span style="font-size:44px;font-weight:300">{x.v}</span><span style="font-size:14px;color:#D3D8CF">{x.l}</span></div>)}
+    <div class="wrap" style="padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:40px 64px;align-items:center">
+      <div style="flex:1 1 460px;display:flex;flex-direction:column;gap:16px">
+        <p style="margin:0;font-size:14px;color:#CFE0C7">داستان ما</p>
+        <h2 style="margin:0;font-size:clamp(26px,2.6vw,34px);font-weight:700;line-height:1.5">از شبکه‌های اجتماعی تا وب‌سایت رسمی</h2>
+        <p style="margin:0;font-size:16px;line-height:2.1;color:#D3D8CF">داستان اوجا شاپ از سه سال پیش در شبکه‌های اجتماعی آغاز شد. در این سه سال، با معرفی تخصصی محصولات آرایشی و مراقبتی، ارائه مشاوره صادقانه و همراهی قدم‌به‌قدم با هزاران مشتری، تلاش کردیم تجربه‌ای متفاوت و قابل اعتماد از خرید آنلاین محصولات زیبایی بسازیم. امروز، با راه‌اندازی وب‌سایت رسمی اوجا شاپ، این مسیر را در بستری حرفه‌ای‌تر ادامه می‌دهیم تا دسترسی شما به محصولات محبوبتان سریع‌تر و خریدتان آسان‌تر باشد.</p>
+      </div>
+      <div class="stats" style="flex:1 1 380px">
+        {stats.map((x) => <div><span style="font-size:36px;font-weight:300">{x.v}</span><span style="font-size:14px;color:#D3D8CF">{x.l}</span></div>)}
+      </div>
     </div>
   </section>
 
-  <section class="wrap" style="padding-top:88px;padding-bottom:88px">
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:32px">
-      <h2 class="h2">یک فرمول چطور به دست شما می‌رسد؟</h2>
-      <div role="tablist" aria-label="مراحل" style="display:flex;flex-wrap:wrap">
-        {STEPS.map((x, i) => <button type="button" class="tabbtn" role="tab" id={`st-${i}`} aria-controls={`sp-${i}`} aria-selected={i === 0} data-step={i}>{fa(i + 1)}. {x.title}</button>)}
-      </div>
+  <section class="wrap" style="padding-top:88px;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:48px">
+    <div id="authentic" style="flex:1 1 440px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:90px">
+      <h2 class="h2">خرید محصولات آرایشی و مراقبت پوست اورجینال از برندهای معتبر</h2>
+      <p class="ab-p">دغدغه همیشگی خریداران لوازم آرایشی، تشخیص کالای اصل از نمونه تقلبی است. در اوجا شاپ، اصالت کالا یک شعار نیست، بلکه خط قرمز ماست. ما مجموعه‌ای گلچین‌شده از محصولات مراقبت از پوست، مراقبت از مو و لوازم آرایشی را از برندهای معتبر جهانی و خوش‌نام در اختیار شما قرار می‌دهیم.</p>
+      <p class="ab-p">تمامی محصولات موجود در اوجا شاپ با وسواس بالا از نظر سلامت فیزیکی، شرایط نگهداری استاندارد و تاریخ مصرف معتبر بررسی می‌شوند و با ضمانت کامل اصالت کالا به دست شما می‌رسند.</p>
     </div>
-    {STEPS.map((x, i) => (
-      <div role="tabpanel" id={`sp-${i}`} aria-labelledby={`st-${i}`} hidden={i !== 0} style="flex-wrap:wrap;gap:40px;align-items:flex-start;border-top:1px solid #16291F;padding-top:32px">
-        <span aria-hidden="true" style="flex:0 0 auto;font-size:120px;font-weight:200;line-height:.9">{fa(`0${i + 1}`)}</span>
-        <div style="flex:1 1 420px;display:flex;flex-direction:column;gap:14px">
-          <h3 style="margin:0;font-size:26px;font-weight:700">{x.title}</h3>
-          <p style="margin:0;max-width:680px;font-size:16px;line-height:2.1;color:#3B4740">{x.text}</p>
-        </div>
-      </div>
-    ))}
+    <div id="advice" style="flex:1 1 440px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:90px">
+      <h2 class="h2">مشاوره و انتخاب آگاهانه؛ فراتر از یک فروشگاه</h2>
+      <p class="ab-p">ما معتقدیم بهترین محصول مراقبتی، لزوماً گران‌ترین محصول نیست؛ بلکه محصولی است که دقیقاً با تایپ پوستی، شرایط مو و دغدغه‌های شما سازگار باشد. به همین دلیل، پیش از آنکه فروشنده باشیم، راهنمای شما هستیم. در صفحه هر محصول، اطلاعات شفاف و کاربردی شامل موارد زیر را در اختیارتان قرار می‌دهیم:</p>
+      <ul class="ab-list">
+        {ADVICE.map((x) => <li>{x}</li>)}
+      </ul>
+      <p class="ab-p">علاوه بر این، تیم پشتیبانی اوجا شاپ پیش از خرید پاسخگوی سؤالات شماست تا با آگاهی کامل و متناسب با بودجه خود انتخاب کنید.</p>
+    </div>
   </section>
 
-  <section style="background:#F7F7F5">
-    <div class="wrap" style="padding-top:80px;padding-bottom:80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
-      <div style="grid-column:1 / -1;margin-bottom:8px"><h2 class="h2">تعهدات ما</h2></div>
-      <div class="commit"><h3>شفافیت کامل</h3><p>فهرست کامل ترکیبات، درصد مواد کلیدی و نحوه‌ی مصرف هر محصول منتشر می‌شود.</p><a href="/ingredients">واژه‌نامه‌ی ترکیبات</a></div>
-      <div class="commit" id="cruelty-free"><h3>ایمنی، بدون آزمایش حیوانی</h3><p>تولید زیر نظارت و ثبت محصولات در سازمان غذا و دارو؛ کد ثبت (IRC) هر محصول در صفحه‌ی خود آن درج شده است. بدون عطر افزوده و بدون آزمایش روی حیوانات.</p><a href="/shop">مشاهده‌ی محصولات</a></div>
-      <div class="commit" id="sustainability"><h3>بسته‌بندی آگاهانه</h3><p>شیشه و آلومینیوم قابل بازیافت، ری‌فیل برای پرفروش‌ها و ارسال بدون پلاستیک. بطری‌های خالی را با سفارش بعدی پس بفرستید.</p></div>
-      <div class="commit"><h3>قیمت منصفانه</h3><p>بودجه را صرف فرمول و تحقیق می‌کنیم، نه بسته‌بندی لوکس و تبلیغات. نتیجه: قیمتی که بتوانید روتین کامل داشته باشید.</p></div>
+  <section id="commitments" style="background:#F7F7F5;scroll-margin-top:90px">
+    <div class="wrap" style="padding-top:80px;padding-bottom:80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+      <div style="grid-column:1 / -1;margin-bottom:8px;display:flex;flex-direction:column;gap:12px">
+        <h2 class="h2">چرا مشتریان اوجا شاپ را انتخاب می‌کنند؟</h2>
+        <p class="ab-p" style="max-width:760px">اعتمادی که طی سه سال فعالیت مستمر در فضای مجازی به دست آورده‌ایم، ارزشمندترین سرمایه ماست. تعهدات اوجا شاپ به شما در تمام مراحل خرید عبارت‌اند از:</p>
+      </div>
+      {COMMITMENTS.map((c, i) => (
+        <div class="commit"><span class="commit-n" aria-hidden="true">{fa(`0${i + 1}`)}</span><h3>{c.t}</h3><p>{c.d}</p></div>
+      ))}
     </div>
   </section>
 
@@ -79,7 +92,7 @@ const jsonLd = {
       <div style="border:1px solid #16291F;padding:28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
         <div style="display:flex;flex-direction:column;gap:6px">
           <h2 style="margin:0;font-size:20px;font-weight:700">فرصت‌های شغلی</h2>
-          <p style="margin:0;font-size:14px;color:#3B4740">اگر به مراقبت پوست علمی و صادقانه علاقه دارید، رزومه‌ی خود را برای ما بفرستید.</p>
+          <p style="margin:0;font-size:14px;color:#3B4740">اگر به دنیای مراقبت از پوست و مو و همراهی صادقانه با مشتریان علاقه دارید، رزومه‌ی خود را برای ما بفرستید.</p>
         </div>
         <a class="btn btn-line" href={`mailto:${st.supportEmail}?subject=${encodeURIComponent('رزومه')}`}>ارسال رزومه</a>
       </div>
@@ -87,47 +100,27 @@ const jsonLd = {
   )}
 
   <section class="wrap" style="padding-top:80px;padding-bottom:96px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px">
-    <div style="display:flex;flex-direction:column;gap:10px;max-width:640px">
-      <h2 class="h2">از کجا شروع کنم؟</h2>
-      <p style="margin:0;font-size:16px;line-height:2;color:#3B4740">تست ۶۰ ثانیه‌ای پوست، روتین شما را پیشنهاد می‌دهد. یا با کارشناس ما ۱۵ دقیقه صحبت کنید.</p>
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
+      <h2 class="h2">همراه شما در مسیر زیبایی و سلامت پوست</h2>
+      <p class="ab-p">سه سال همراهی و اعتماد شما، پشتوانه امروز ما در فروشگاه اینترنتی اوجا شاپ است. ما متعهدیم با به‌روزرسانی مداوم سبد محصولات و ارتقای کیفیت خدمات، تجربه‌ای لذت‌بخش، شفاف و مطمئن از خرید اینترنتی لوازم آرایشی و بهداشتی برایتان رقم بزنیم.</p>
+      <p style="margin:0;font-size:18px;font-weight:600;color:#5A7A50">اوجا شاپ؛ زیبایی در جزئیات، اعتماد در انتخاب.</p>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:10px">
-      <a class="btn btn-dark" href="/quiz">شروع تست پوست</a>
+      <a class="btn btn-dark" href="/shop">مشاهده‌ی محصولات</a>
       <a class="btn btn-line" href="/consultation">رزرو مشاوره</a>
     </div>
   </section>
 </Layout>
 
 <style>
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-  .stats > div { padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+  .stats > div { padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; }
   .stats > div + div { border-inline-start: 1px solid #24402F; }
-  .tabbtn { min-height: 44px; padding: 0 18px; border: 1px solid #16291F; background: #FFFFFF; font-size: 14px; color: #16291F; }
-  .tabbtn[aria-selected=true] { background: #16291F; color: #FFFFFF; }
-  [role=tabpanel]:not([hidden]) { display: flex; }
-  .commit { background: #FFFFFF; padding: 28px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 90px; }
-  .commit h3 { margin: 0; font-size: 19px; font-weight:700; }
-  .commit p { margin: 0; font-size: 14px; line-height: 2; color: #3B4740; }
-  .commit a { font-size: 14px; font-weight: 600; text-decoration: underline; margin-top: auto; }
+  .ab-p { margin: 0; font-size: 16px; line-height: 2.1; color: #3B4740; }
+  .ab-list { margin: 0; padding: 0 22px 0 0; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 2; color: #24332A; }
+  .ab-list li::marker { color: #5A7A50; }
+  .commit { background: #FFFFFF; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .commit-n { width: 44px; height: 44px; border-radius: 12px; background: #E6EFE3; color: #5A7A50; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .commit h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.6; }
+  .commit p { margin: 0; font-size: 15px; line-height: 2; color: #3B4740; }
 </style>
-
-<script>
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-step]')];
-  const select = (i: number) => tabs.forEach((t, k) => {
-    t.setAttribute('aria-selected', String(k === i));
-    t.tabIndex = k === i ? 0 : -1;
-    document.getElementById(`sp-${k}`)!.hidden = k !== i;
-  });
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => select(i));
-    // Arrow keys move between tabs (RTL: left = next).
-    t.addEventListener('keydown', (e) => {
-      const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;
-      if (!d) return;
-      const n = (i + d + tabs.length) % tabs.length;
-      select(n);
-      tabs[n].focus();
-    });
-  });
-  select(0);
-</script>

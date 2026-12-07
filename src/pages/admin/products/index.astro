@@ -47,7 +47,7 @@ const list = rows.filter((p) => (!onlyLow || p.low_variants > 0) && (!q || `${p.
               <td>
                 <span style="display:flex;gap:10px;align-items:center">
                   {p.image ? <img src={`${p.image}-480.webp`} alt="" width="36" height="45" style="object-fit:cover;background:#F7F7F5" loading="lazy" /> : <span aria-hidden="true" style="width:36px;height:45px;background:#F7F7F5;display:inline-block"></span>}
-                  <span style="display:flex;flex-direction:column;gap:2px"><a class="en" href={`/admin/products/${p.id}`} style="font-weight:700">{p.name_en}</a><span style="color:#56615A;font-size:12px">{p.name_fa}</span></span>
+                  <span style="display:flex;flex-direction:column;gap:2px"><a class="en" href={`/admin/products/${p.id}`} style="font-weight:700">{p.name_en}</a><span style="color:#56615A;font-size:13px">{p.name_fa}</span></span>
                 </span>
               </td>
               <td>{p.cat}</td>

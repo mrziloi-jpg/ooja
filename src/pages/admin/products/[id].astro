@@ -182,19 +182,19 @@ const variantRows = [...variants.map((v) => ({ ...v, isNew: false })), ...[0, 1]
             </tbody>
           </table>
         </div>
-        <p class="mute pb" style="margin:0;font-size:12px">برای افزودن حجم، یکی از ردیف‌های خالی را پر کنید. «قیمت قبل از تخفیف» برای نمایش تخفیف در ترب و فروشگاه است.</p>
+        <p class="mute pb" style="margin:0;font-size:13px">برای افزودن حجم، یکی از ردیف‌های خالی را پر کنید. «قیمت قبل از تخفیف» برای نمایش تخفیف در ترب و فروشگاه است.</p>
       </section>
 
       <section class="panel">
         <div class="ph"><h2>مناسب برای</h2></div>
         <div class="pb" style="display:flex;flex-direction:column;gap:14px">
-          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:12px;font-weight:600;margin-bottom:6px">نوع پوست (فیلتر فروشگاه)</legend>
+          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">نوع پوست (فیلتر فروشگاه)</legend>
             <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{Object.entries(SKIN_TYPES).map(([k, l]) => <label class="cbx"><input type="checkbox" name="skinTypes" value={k} checked={p?.skinTypes.includes(k)} />{l}</label>)}</div>
           </fieldset>
-          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:12px;font-weight:600;margin-bottom:6px">نگرانی‌های پوست (صفحه‌های نگرانی)</legend>
+          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">نگرانی‌های پوست (صفحه‌های نگرانی)</legend>
             <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{concerns.map((c) => <label class="cbx"><input type="checkbox" name="concerns" value={c.id} checked={pc.includes(c.id)} />{c.name}</label>)}</div>
           </fieldset>
-          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:12px;font-weight:600;margin-bottom:6px">ترکیبات کلیدی (واژه‌نامه)</legend>
+          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">ترکیبات کلیدی (واژه‌نامه)</legend>
             <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{ingredients.map((g) => <label class="cbx"><input type="checkbox" name="ingredients" value={g.id} checked={pi.includes(g.id)} />{g.nameFa}</label>)}</div>
           </fieldset>
           <label class="field">برچسب‌های نوع پوست در صفحه‌ی محصول <span class="hint">با ویرگول جدا کنید</span><input class="input" name="skinTags" value={v('skinTags', (d.skinTags ?? []).join('، '))} placeholder="پوست چرب، مختلط، مستعد آکنه" /></label>
@@ -218,7 +218,7 @@ const variantRows = [...variants.map((v) => ({ ...v, isNew: false })), ...[0, 1]
       </section>
 
       <section class="panel">
-        <div class="ph"><h2>سؤالات متداول</h2><span class="mute" style="font-size:12px">در گوگل هم نمایش داده می‌شود</span></div>
+        <div class="ph"><h2>سؤالات متداول</h2><span class="mute" style="font-size:13px">در گوگل هم نمایش داده می‌شود</span></div>
         <div class="pb" style="display:flex;flex-direction:column;gap:12px">
           {faqRows.map((x, i) => (
             <div class="grid2" style="border-bottom:1px solid #ECEDE8;padding-bottom:12px">
@@ -251,7 +251,7 @@ const variantRows = [...variants.map((v) => ({ ...v, isNew: false })), ...[0, 1]
             </>
           )}
           <label class="field">{p?.image ? 'جایگزینی تصویر' : 'بارگذاری تصویر'} <span class="hint">JPG/PNG/WebP، حداکثر ۱۰ مگابایت. نسبت ۴:۵ بهترین نتیجه را می‌دهد؛ نسخه‌های سبک AVIF/WebP خودکار ساخته می‌شوند.</span>
-            <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" style="font-size:13px" />
+            <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" style="font-size:14px" />
           </label>
         </div>
       </section>

@@ -21,7 +21,7 @@ const items = ids.length ? await db.select().from(s.orderItems).where(inArray(s.
   <style>
     body { background: #FFFFFF; padding: 16px; }
     .labels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .label { border: 1px dashed #16291F; padding: 16px; break-inside: avoid; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .label { border: 1px dashed #16291F; padding: 16px; break-inside: avoid; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
     .label h2 { margin: 0; font-size: 16px; }
     @page { size: A4; margin: 10mm; }
   </style>
@@ -43,7 +43,7 @@ const items = ids.length ? await db.select().from(s.orderItems).where(inArray(s.
         <div style="line-height:1.9">{o.province}، {o.city}، {o.address}</div>
         <div>کد پستی: <strong class="en">{o.postal}</strong> · موبایل: <strong class="en">{o.phone}</strong>{o.landline && <> · تلفن: <span class="en">{o.landline}</span></>}</div>
         <div style="border-top:1px solid #E4E6E0;padding-top:8px">روش ارسال: {SHIP_LABELS[o.shipMethod]}{o.payMethod === 'cod' && <strong> · پرداخت در محل: {fa(o.total.toLocaleString('en'))} تومان</strong>}</div>
-        <div class="mute" style="font-size:12px">
+        <div class="mute" style="font-size:13px">
           {items.filter((it) => it.orderId === o.id).map((it) => <span class="en">{it.nameEn} ({it.label}) ×{it.qty}<br /></span>)}
           {o.samples.length > 0 && <span>+ {fa(o.samples.length)} نمونه</span>}
         </div>

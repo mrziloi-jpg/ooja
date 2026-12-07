@@ -46,7 +46,7 @@ if (Astro.url.searchParams.get('format') === 'csv') {
             const t = tier(Number(c.spend));
             return (
               <tr>
-                <td style="font-weight:700">{c.name ?? '—'} {!c.registered && <span class="mute" style="font-weight:400;font-size:12px">(مهمان)</span>}</td>
+                <td style="font-weight:700">{c.name ?? '—'} {!c.registered && <span class="mute" style="font-weight:400;font-size:13px">(مهمان)</span>}</td>
                 <td><a class="en r" href={`/admin/orders?q=${c.phone}`}>{c.phone}</a></td>
                 <td>{c.skin ? SKIN_TYPES[c.skin] : '—'}</td>
                 <td>{fa(c.orders)}</td>

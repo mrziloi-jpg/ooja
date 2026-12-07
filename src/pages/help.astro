@@ -24,7 +24,7 @@ const FAQ: [string, string, string][] = [
   ['ship', 'هزینه‌ی ارسال چقدر است؟', `برای خریدهای بالای ${free} رایگان است. در غیر این صورت از ${money(minShip)} شروع می‌شود.`],
   ['ship', 'چطور سفارشم را پیگیری کنم؟', 'با شماره‌ی سفارش (در پیامک تأیید) و شماره‌ی موبایل، از فرم «پیگیری سفارش» همین صفحه؛ یا با ورود به حساب کاربری، بخش «سفارش‌ها». کد رهگیری پست هم پس از ارسال پیامک می‌شود.'],
   ['return', 'چطور کالا را مرجوع کنم؟', 'از بخش «سفارش‌ها» در حساب کاربری، گزینه‌ی «درخواست مرجوعی» را بزنید. کارشناس ما ظرف ۲۴ ساعت کاری تماس می‌گیرد. اگر مهمان خرید کرده‌اید، با همان شماره‌ی موبایل وارد شوید.'],
-  ['return', 'اگر به محصول حساسیت داشتم چه کنم؟', `مصرف را متوقف کنید. حتی اگر محصول باز شده باشد، تا ${days} روز پس از تحویل می‌توانید آن را مرجوع کنید.`],
+  ['return', 'اگر به محصول حساسیت داشتم چه کنم؟', `مصرف را متوقف کنید و در صورت نیاز با پزشک متخصص پوست مشورت کنید. به دلیل رعایت اصول بهداشتی، محصولی که پلمپ یا سلفون آن باز شده یا استفاده شده باشد قابل بازگشت نیست؛ به همین دلیل پیشنهاد می‌کنیم پیش از مصرف، تست پچ انجام دهید.`],
   ['pay', 'چه روش‌های پرداختی دارید؟', store.payments.map((p) => p.name).join('، ') + '.'],
   ['pay', 'کد تخفیفم کار نمی‌کند.', 'تاریخ اعتبار و حداقل مبلغ خرید را بررسی کنید. هر سفارش فقط یک کد تخفیف می‌پذیرد.'],
   ['pay', 'امتیاز باشگاه را چطور استفاده کنم؟', `هر ۱۰٬۰۰۰ تومان خرید ۱ امتیاز دارد. در حساب کاربری، بخش «امتیازها»، هر ${fa(STORE.redeemPoints)} امتیاز را به ${money(STORE.redeemCredit)} اعتبار خرید تبدیل کنید و هنگام پرداخت از آن استفاده کنید.`],
@@ -90,7 +90,7 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
 <Layout title="مرکز پشتیبانی — پیگیری سفارش، ارسال و مرجوعی" description={`پاسخ سؤالات متداول درباره‌ی ارسال، مرجوعی، پرداخت و حساب کاربری OOJA SHOP. پیگیری سفارش بدون ورود و تماس با پشتیبانی.`} active="help" jsonLd={jsonLd} cache={cacheable ? 300 : undefined} noindex={!cacheable}>
   <section style="background:#F7F7F5">
     <div class="wrap" style="padding-top:64px;padding-bottom:56px;display:flex;flex-direction:column;gap:18px;align-items:flex-start">
-      <p class="kicker" style="font-size:13px">مرکز پشتیبانی</p>
+      <p class="kicker" style="font-size:14px">مرکز پشتیبانی</p>
       <h1 style="margin:0;font-size:clamp(34px,4.4vw,56px);font-weight:700;line-height:1.25">چطور می‌توانیم کمک کنیم؟</h1>
       <div style="width:100%;max-width:640px;position:relative">
         <label for="hq" class="sr-only">جستجو در سؤالات</label>
@@ -102,9 +102,9 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
 
   <section class="wrap" style="padding-top:40px;padding-bottom:24px">
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
-      <a class="htile" href="#track"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span style="font-size:16px;font-weight:700">پیگیری سفارش</span><span style="font-size:13px;color:#56615A">با شماره‌ی سفارش</span></a>
+      <a class="htile" href="#track"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span style="font-size:16px;font-weight:700">پیگیری سفارش</span><span style="font-size:14px;color:#56615A">با شماره‌ی سفارش</span></a>
       {CATS.map(([k, l]) => (
-        <button type="button" class="htile" aria-pressed="false" data-cat={k}><span style="font-size:16px;font-weight:700">{l}</span><span style="font-size:13px;opacity:.75">{fa(FAQ.filter((f) => f[0] === k).length)} سؤال</span></button>
+        <button type="button" class="htile" aria-pressed="false" data-cat={k}><span style="font-size:16px;font-weight:700">{l}</span><span style="font-size:14px;opacity:.75">{fa(FAQ.filter((f) => f[0] === k).length)} سؤال</span></button>
       ))}
     </div>
   </section>
@@ -113,7 +113,7 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
     <div id="faq" style="flex:999 1 560px;min-width:0;scroll-margin-top:90px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px">
         <h2 class="h2" data-faq-title>همه‌ی سؤالات</h2>
-        <span style="font-size:13px;color:#56615A" data-faq-count>{fa(FAQ.length)} سؤال</span>
+        <span style="font-size:14px;color:#56615A" data-faq-count>{fa(FAQ.length)} سؤال</span>
       </div>
       <p data-faq-empty hidden style="margin:16px 0 0;padding:24px;background:#F7F7F5;font-size:15px">پاسخی پیدا نشد. از فرم تماس پایین صفحه برای ما پیام بفرستید.</p>
       <div style="border-bottom:1px solid #E4E6E0">
@@ -130,24 +130,24 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
       <form method="post" action="/help#track" style="border:1px solid #16291F;padding:24px;display:flex;flex-direction:column;gap:14px">
         <input type="hidden" name="action" value="track" />
         <h2 style="margin:0;font-size:20px;font-weight:700">پیگیری سفارش</h2>
-        <p style="margin:0;font-size:13px;color:#56615A">بدون ورود به حساب. شماره‌ی سفارش در پیامک تأیید آمده است.</p>
+        <p style="margin:0;font-size:14px;color:#56615A">بدون ورود به حساب. شماره‌ی سفارش در پیامک تأیید آمده است.</p>
         <label class="field">شماره‌ی سفارش<input class="input en" name="order" required placeholder="LM-123456" value={val('order')} style="text-align:left" /></label>
         <label class="field">شماره‌ی موبایل<input class="input en" type="tel" name="phone" inputmode="numeric" required placeholder="09121234567" value={val('phone', u?.phone ?? '')} style="text-align:left" /></label>
-        {trackErr && <p role="alert" class="err-t" style="margin:0;font-size:13px">{trackErr}</p>}
+        {trackErr && <p role="alert" class="err-t" style="margin:0;font-size:14px">{trackErr}</p>}
         <button class="btn btn-dark">پیگیری</button>
         {tracked && (
           <div role="status" style="border-top:1px solid #E4E6E0;padding-top:14px;display:flex;flex-direction:column;gap:10px">
             <p style="margin:0;font-size:15px;font-weight:700">سفارش <span class="en">{tracked.o.code}</span> · {CUSTOMER_STATUS[tracked.o.status].label}</p>
             <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
               {tracked.steps.map((x) => (
-                <li style={`display:flex;gap:12px;align-items:center;padding:6px 0;font-size:13px;color:${x.reached ? '#16291F' : '#8E9A91'}`}>
+                <li style={`display:flex;gap:12px;align-items:center;padding:6px 0;font-size:14px;color:${x.reached ? '#16291F' : '#8E9A91'}`}>
                   <span aria-hidden="true" style={`width:12px;height:12px;border:1.5px solid currentColor;background:${x.reached ? '#16291F' : '#FFFFFF'};border-radius:50%`}></span>
                   <span style={`flex:1 1 auto;font-weight:${x.current ? 800 : 500}`}>{x.label}</span><span>{x.time}</span>
                 </li>
               ))}
             </ol>
-            {tracked.o.trackingCode && <p style="margin:0;font-size:12px;color:#56615A">کد رهگیری: <span class="en">{tracked.o.trackingCode}</span></p>}
-            <a href="/login?next=/account/orders" style="font-size:13px;text-decoration:underline">جزئیات کامل و فاکتور در حساب کاربری</a>
+            {tracked.o.trackingCode && <p style="margin:0;font-size:13px;color:#56615A">کد رهگیری: <span class="en">{tracked.o.trackingCode}</span></p>}
+            <a href="/login?next=/account/orders" style="font-size:14px;text-decoration:underline">جزئیات کامل و فاکتور در حساب کاربری</a>
           </div>
         )}
       </form>
@@ -178,8 +178,8 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
         </table>
       </div>
       <p style="margin:14px 0 0;font-size:14px;line-height:2;color:#3B4740">
-        ارسال همه‌ی روش‌ها برای خریدهای بالای {free} رایگان است. کالای باز نشده تا {days} روز و در صورت حساسیت پوستی، کالای باز شده هم تا {days} روز قابل بازگشت است.
-        <a href="/returns" style="text-decoration:underline">شرایط کامل مرجوعی</a>
+        ارسال همه‌ی روش‌ها برای خریدهای بالای {free} رایگان است. کالای کاملاً آکبند (پلمپ و سلفون باز نشده) تا {days} روز کاری پس از تحویل قابل بازگشت است. کالای اشتباه، آسیب‌دیده در ارسال یا غیراصل با هزینه‌ی فروشگاه تعویض یا بازپرداخت می‌شود.
+        <a href="/returns" style="text-decoration:underline">شرایط کامل مرجوعی</a> · <a href="/guide" style="text-decoration:underline">راهنمای خرید و ارسال</a>
       </p>
     </div>
   </section>
@@ -205,7 +205,7 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
               <select class="input" name="topic">{TOPICS.map((t) => <option selected={val('topic') === t}>{t}</option>)}</select>
             </label>
             <label class="field" style="grid-column:1 / -1">پیام<textarea class="input" name="message" rows="4" required minlength="5" maxlength="3000" style="min-height:120px">{val('message')}</textarea></label>
-            {contactErr && <p role="alert" class="err-t" style="margin:0;grid-column:1 / -1;font-size:13px">{contactErr}</p>}
+            {contactErr && <p role="alert" class="err-t" style="margin:0;grid-column:1 / -1;font-size:14px">{contactErr}</p>}
             <div style="grid-column:1 / -1"><button class="btn btn-dark">ارسال پیام</button></div>
           </form>
         )}

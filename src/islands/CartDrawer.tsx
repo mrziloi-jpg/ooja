@@ -25,7 +25,7 @@ export default function CartDrawer() {
       {s.toast && !s.drawerOpen && (
         <div class="toast" role="status">
           <span>{s.toast}</span>
-          <button class="btn btn-white" style="min-height:36px;padding:0 14px;font-size:13px" onClick={openDrawer}>مشاهده‌ی سبد</button>
+          <button class="btn btn-white" style="min-height:36px;padding:0 14px;font-size:14px" onClick={openDrawer}>مشاهده‌ی سبد</button>
         </div>
       )}
       {s.drawerOpen && (
@@ -40,7 +40,7 @@ export default function CartDrawer() {
             </div>
             {c && (
               <div style="padding:14px 22px 16px;background:#F7F7F5">
-                <p style="margin:0 0 10px;font-size:13px">{c.toFreeShip === 0 ? 'ارسال رایگان برای سفارش شما فعال شد.' : `فقط ${money(c.toFreeShip)} تا ارسال رایگان فاصله دارید.`}</p>
+                <p style="margin:0 0 10px;font-size:14px">{c.toFreeShip === 0 ? 'ارسال رایگان برای سفارش شما فعال شد.' : `فقط ${money(c.toFreeShip)} تا ارسال رایگان فاصله دارید.`}</p>
                 <div style="height:3px;background:#DDE1D9;display:flex"><div style={`height:100%;width:${c.freeShipPct}%;background:#16291F;transition:width .4s ease`} /></div>
               </div>
             )}
@@ -66,7 +66,7 @@ export default function CartDrawer() {
                         <p class="en r" style="margin:0;font-size:14px;font-weight:600;line-height:1.4">{l.nameEn}</p>
                         <p style="margin:0;font-size:14px;font-weight:700;white-space:nowrap">{money(l.price * l.qty)}</p>
                       </div>
-                      <p style="margin:0;font-size:12px;color:#56615A">{l.nameFa} · {l.label}</p>
+                      <p style="margin:0;font-size:13px;color:#56615A">{l.nameFa} · {l.label}</p>
                       <div style="margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between">
                         <div style="display:inline-flex;align-items:center;border:1px solid #D8DDD4">
                           <button class="step-btn" aria-label={`افزایش تعداد ${l.nameFa}`} disabled={l.qty >= Math.min(10, l.stock)} onClick={() => setQty(l.variantId, l.qty + 1)}>
@@ -90,7 +90,7 @@ export default function CartDrawer() {
                   <span style="font-size:14px">جمع کل</span>
                   <span style="font-size:20px;font-weight:700">{money(c.subtotal)}</span>
                 </div>
-                <p style="margin:0;font-size:12px;line-height:1.8;color:#56615A">هزینه‌ی ارسال در مرحله‌ی بعد محاسبه می‌شود. دو نمونه‌ی رایگان همراه سفارش شماست.</p>
+                <p style="margin:0;font-size:13px;line-height:1.8;color:#56615A">هزینه‌ی ارسال در مرحله‌ی بعد محاسبه می‌شود. دو نمونه‌ی رایگان همراه سفارش شماست.</p>
                 <a class="btn btn-dark" style="width:100%" href="/checkout">ادامه و پرداخت</a>
                 <a class="btn btn-line" style="width:100%;min-height:44px" href="/cart">مشاهده‌ی سبد کامل</a>
                 <button class="btn btn-line" style="width:100%;min-height:44px" onClick={closeDrawer}>ادامه‌ی خرید</button>

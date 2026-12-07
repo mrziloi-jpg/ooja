@@ -27,12 +27,12 @@ const jsonLd = [
   <section style="background:#F7F7F5">
     <div class="wrap" style="padding-top:64px;padding-bottom:56px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end;justify-content:space-between">
       <div style="flex:1 1 480px;display:flex;flex-direction:column;gap:14px">
-        <p class="kicker" style="font-size:13px">واژه‌نامه‌ی ترکیبات</p>
+        <p class="kicker" style="font-size:14px">واژه‌نامه‌ی ترکیبات</p>
         <h1 style="margin:0;font-size:clamp(34px,4.4vw,58px);font-weight:700;line-height:1.25;letter-spacing:-.02em">بدانید روی پوستتان<br />چه می‌زنید.</h1>
         <p style="margin:0;max-width:520px;font-size:16px;line-height:2;color:#3B4740">هر ترکیبی که در محصولات ما به کار می‌رود، با کارکرد، غلظت و سازگاری‌اش با ترکیبات دیگر.</p>
       </div>
       <div style="flex:0 1 440px;min-width:260px">
-        <label for="iq" style="display:block;font-size:13px;font-weight:600;margin-bottom:8px">جستجوی ترکیب</label>
+        <label for="iq" style="display:block;font-size:14px;font-weight:600;margin-bottom:8px">جستجوی ترکیب</label>
         <input id="iq" class="input" type="search" placeholder="مثلاً رتینال یا Niacinamide" autocomplete="off" />
       </div>
     </div>
@@ -48,11 +48,11 @@ const jsonLd = [
       {list.map((g, i) => (
         <li data-funcs={g.functions.join(' ')} data-search={`${g.nameEn} ${g.nameFa}`.toLowerCase()}>
           <a class="ing" href={`/ingredients/${g.slug}`}>
-            <span class="sym" aria-hidden="true"><span style="font-size:9px;font-weight:600">{String(i + 1).padStart(2, '0')}</span><span class="en" style="font-size:22px;font-weight:700;line-height:.9">{g.sym ?? g.nameEn.slice(0, 2)}</span></span>
+            <span class="sym" aria-hidden="true"><span style="font-size:10px;font-weight:600">{String(i + 1).padStart(2, '0')}</span><span class="en" style="font-size:22px;font-weight:700;line-height:.9">{g.sym ?? g.nameEn.slice(0, 2)}</span></span>
             <span class="en r" style="font-size:16px;font-weight:700">{g.nameEn}</span>
             <span style="font-size:14px;font-weight:500">{g.nameFa}</span>
-            <span class="sub" style="font-size:12px">{functionLabel(g.functions)}{g.pct && ` · ${g.pct}`}</span>
-            <span class="sub" style="font-size:13px;line-height:1.8">{g.does}</span>
+            <span class="sub" style="font-size:13px">{functionLabel(g.functions)}{g.pct && ` · ${g.pct}`}</span>
+            <span class="sub" style="font-size:14px;line-height:1.8">{g.does}</span>
           </a>
         </li>
       ))}
@@ -62,11 +62,11 @@ const jsonLd = [
   <section style="border-top:1px solid #16291F">
     <div class="wrap" style="padding-top:64px;padding-bottom:88px;display:flex;flex-direction:column;gap:28px">
       <div style="display:flex;flex-direction:column;gap:8px">
-        <p class="kicker" style="font-size:13px">بررسی سازگاری</p>
+        <p class="kicker" style="font-size:14px">بررسی سازگاری</p>
         <h2 class="h2">می‌توانم این دو را با هم استفاده کنم؟</h2>
       </div>
       <Compat client:visible ingredients={list.map((g) => ({ slug: g.slug, nameEn: g.nameEn, nameFa: g.nameFa }))} />
-      <p style="margin:0;font-size:13px;color:#56615A">این راهنما کلی است. اگر پوست حساس دارید یا تحت درمان هستید، <a href="/consultation" style="text-decoration:underline">با کارشناس ما مشورت کنید</a>.</p>
+      <p style="margin:0;font-size:14px;color:#56615A">این راهنما کلی است. اگر پوست حساس دارید یا تحت درمان هستید، <a href="/consultation" style="text-decoration:underline">با کارشناس ما مشورت کنید</a>.</p>
     </div>
   </section>
 </Layout>

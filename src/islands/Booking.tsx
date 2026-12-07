@@ -95,12 +95,12 @@ export default function Booking({ days, taken: initialTaken, user: initialUser }
           </span>
           <h2 style="margin:0;font-size:28px;font-weight:700">وقت مشاوره‌ی شما رزرو شد.</h2>
           <dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));border-top:1px solid #E4E6E0">
-            <div style="padding:14px 0;border-bottom:1px solid #E4E6E0"><dt style="font-size:12px;color:#56615A">نوع</dt><dd style="margin:4px 0 0;font-size:15px;font-weight:700">{done.kind}</dd></div>
-            <div style="padding:14px 0;border-bottom:1px solid #E4E6E0"><dt style="font-size:12px;color:#56615A">زمان</dt><dd style="margin:4px 0 0;font-size:15px;font-weight:700">{done.label}</dd></div>
-            <div style="padding:14px 0;border-bottom:1px solid #E4E6E0"><dt style="font-size:12px;color:#56615A">کد رزرو</dt><dd class="en r" style="margin:4px 0 0;font-size:15px;font-weight:700">{done.code}</dd></div>
+            <div style="padding:14px 0;border-bottom:1px solid #E4E6E0"><dt style="font-size:13px;color:#56615A">نوع</dt><dd style="margin:4px 0 0;font-size:15px;font-weight:700">{done.kind}</dd></div>
+            <div style="padding:14px 0;border-bottom:1px solid #E4E6E0"><dt style="font-size:13px;color:#56615A">زمان</dt><dd style="margin:4px 0 0;font-size:15px;font-weight:700">{done.label}</dd></div>
+            <div style="padding:14px 0;border-bottom:1px solid #E4E6E0"><dt style="font-size:13px;color:#56615A">کد رزرو</dt><dd class="en r" style="margin:4px 0 0;font-size:15px;font-weight:700">{done.code}</dd></div>
           </dl>
           <p style="margin:0;font-size:14px;line-height:1.9;color:#3B4740">تأیید رزرو به <span class="en">{done.phone}</span> پیامک شد و یک ساعت قبل از جلسه یادآوری می‌گیرید. برای بهتر شدن جلسه، فهرست محصولاتی را که الان استفاده می‌کنید آماده کنید.</p>
-          {err && <p role="alert" class="err-t" style="margin:0;font-size:13px">{err}</p>}
+          {err && <p role="alert" class="err-t" style="margin:0;font-size:14px">{err}</p>}
           <div style="display:flex;flex-wrap:wrap;gap:10px">
             <button type="button" class="btn btn-line" disabled={busy} onClick={cancel}>لغو این وقت</button>
             <a class="btn btn-line" href="/account">وقت‌های من در حساب کاربری</a>
@@ -119,7 +119,7 @@ export default function Booking({ days, taken: initialTaken, user: initialUser }
           {CONSULT.types.map((t) => (
             <button type="button" class="ctype" role="radio" aria-checked={kind === t.id} onClick={() => setKind(t.id)}>
               <span style="font-size:17px;font-weight:700">{t.name}</span>
-              <span style="font-size:13px;color:#56615A">{t.len}</span>
+              <span style="font-size:14px;color:#56615A">{t.len}</span>
               <span style="font-size:14px;line-height:1.8;color:#3B4740">{t.desc}</span>
             </button>
           ))}
@@ -131,9 +131,9 @@ export default function Booking({ days, taken: initialTaken, user: initialUser }
         <div role="radiogroup" aria-label="روز" class="scroll-x" style="display:flex;gap:8px;padding-bottom:4px">
           {days.map((x, i) => (
             <button type="button" class="cday" role="radio" aria-checked={dayIdx === i} disabled={x.closed} onClick={() => { setDayIdx(i); setSlot(null); }}>
-              <span style="font-size:12px">{x.week}</span>
+              <span style="font-size:13px">{x.week}</span>
               <span style="font-size:16px;font-weight:700">{x.date}</span>
-              <span style="font-size:11px">{x.closed ? 'تعطیل' : i === 0 ? 'فردا' : ''}</span>
+              <span style="font-size:12px">{x.closed ? 'تعطیل' : i === 0 ? 'فردا' : ''}</span>
             </button>
           ))}
         </div>
@@ -145,7 +145,7 @@ export default function Booking({ days, taken: initialTaken, user: initialUser }
             );
           })}
         </div>
-        <p style="margin:0;font-size:13px;color:#56615A">ساعت‌های خط‌خورده رزرو شده‌اند. زمان‌ها به وقت تهران است.</p>
+        <p style="margin:0;font-size:14px;color:#56615A">ساعت‌های خط‌خورده رزرو شده‌اند. زمان‌ها به وقت تهران است.</p>
       </div>
 
       <form onSubmit={submit} style="display:flex;flex-direction:column;gap:16px" novalidate>
@@ -168,14 +168,14 @@ export default function Booking({ days, taken: initialTaken, user: initialUser }
             </label>
           )}
         </div>
-        {err && <p role="alert" class="err-t" style="margin:0;font-size:13px">{err}</p>}
+        {err && <p role="alert" class="err-t" style="margin:0;font-size:14px">{err}</p>}
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #16291F;padding-top:20px">
           <p style="margin:0;font-size:14px">{type.name} · {d.label}{slot ? `، ساعت ${fa(slot)}` : ' · ساعت را انتخاب کنید'}</p>
           <button type="submit" class="btn btn-dark" disabled={busy}>
             {busy ? 'لطفاً صبر کنید…' : user ? 'رزرو وقت مشاوره' : otp ? 'تأیید کد و رزرو' : 'دریافت کد تأیید و رزرو'}
           </button>
         </div>
-        {!user && !otp && <p style="margin:0;font-size:12px;color:#56615A">برای جلوگیری از رزروهای جعلی، شماره‌ی موبایل با یک کد پیامکی تأیید می‌شود و حساب کاربری شما ساخته می‌شود.</p>}
+        {!user && !otp && <p style="margin:0;font-size:13px;color:#56615A">برای جلوگیری از رزروهای جعلی، شماره‌ی موبایل با یک کد پیامکی تأیید می‌شود و حساب کاربری شما ساخته می‌شود.</p>}
       </form>
     </section>
   );

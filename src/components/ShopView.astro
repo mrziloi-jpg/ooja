@@ -73,7 +73,7 @@ const jsonLd = [
 ---
 <Layout title={seoTitle ?? pageTitle} description={seoDescription} canonical={basePath} noindex={filtered} jsonLd={jsonLd} active="shop" cache={60}>
   <div class="wrap" style="padding-top:24px;padding-bottom:96px">
-    <nav aria-label="مسیر" style="font-size:13px;color:#56615A;display:flex;gap:8px;margin-bottom:20px">
+    <nav aria-label="مسیر" style="font-size:14px;color:#56615A;display:flex;gap:8px;margin-bottom:20px">
       <a href="/" style="color:#56615A">خانه</a><span aria-hidden="true">/</span>
       {crumb ? <><a href="/shop" style="color:#56615A">فروشگاه</a><span aria-hidden="true">/</span><span style="color:#16291F">{crumb}</span></> : <span style="color:#16291F">فروشگاه</span>}
     </nav>
@@ -96,7 +96,7 @@ const jsonLd = [
           <summary class="btn btn-line filter-sum">فیلترها{chips.length ? ` (${fa(chips.length)})` : ''}</summary>
           <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px">
             <p style="margin:0;font-size:16px;font-weight:700">فیلترها</p>
-            {chips.length > 0 && <a href={basePath} style="font-size:13px;text-decoration:underline;text-underline-offset:4px">پاک کردن همه</a>}
+            {chips.length > 0 && <a href={basePath} style="font-size:14px;text-decoration:underline;text-underline-offset:4px">پاک کردن همه</a>}
           </div>
           {groups.map((g) => (
             <fieldset class="fgroup">
@@ -125,7 +125,7 @@ const jsonLd = [
         <section aria-label="نتایج" style="flex:999 1 560px;min-width:0">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid #E4E6E0;margin-bottom:16px">
             <p aria-live="polite" style="margin:0;font-size:14px;font-weight:600">{fa(list.length)} محصول</p>
-            <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:#56615A">مرتب‌سازی
+            <label style="display:flex;align-items:center;gap:10px;font-size:14px;color:#56615A">مرتب‌سازی
               <select name="sort" style="min-height:40px;padding:0 12px;border:1px solid #D3D8CF;background:#FFFFFF;font-size:14px;color:#16291F">
                 {[['rec', 'پیشنهاد ما'], ['new', 'جدیدترین'], ['best', 'پرفروش‌ترین'], ['rating', 'بیشترین امتیاز'], ['low', 'ارزان‌ترین'], ['high', 'گران‌ترین']].map(([v, l]) => <option value={v} selected={q.sort === v}>{l}</option>)}
               </select>
@@ -177,18 +177,18 @@ const jsonLd = [
   .fgroup legend { float: right; width: 100%; padding: 0 0 8px; font-size: 14px; font-weight: 700; }
   .cbx { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 14px; cursor: pointer; }
   .cbx input { width: 18px; height: 18px; accent-color: #16291F; margin: 0; }
-  .cbx .n { margin-inline-start: auto; font-size: 12px; color: #56615A; }
+  .cbx .n { margin-inline-start: auto; font-size: 13px; color: #56615A; }
   .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 36px 16px; }
   @media (max-width: 760px) {
     .filters { max-width: none; flex-basis: 100%; }
     .filters:not([open]) > :not(summary) { display: none; }
     .filters[open] { border: 1px solid #16291F; padding: 16px; }
-    .filter-sum { display: inline-flex; min-height: 40px; padding: 0 14px; font-size: 13px; margin-bottom: 8px; }
+    .filter-sum { display: inline-flex; min-height: 40px; padding: 0 14px; font-size: 14px; margin-bottom: 8px; }
     .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
     .pgrid :global(.stage) { height: 220px !important; }
     .pgrid :global(.pshape) { transform: scale(.72); }
-    .pgrid :global(.add) { font-size: 13px; min-height: 42px; }
-    .pgrid :global(.pcard h2), .pgrid :global(.pcard h3) { font-size: 13px !important; }
+    .pgrid :global(.add) { font-size: 14px; min-height: 44px; border-radius: 10px; }
+    .pgrid :global(.pcard h2), .pgrid :global(.pcard h3) { font-size: 14px !important; }
   }
 </style>
 

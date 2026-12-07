@@ -48,9 +48,9 @@ const items = rows.map((r) => cat.byId.get(r.productId)).filter((p) => !!p);
               <button type="button" class="btn btn-dark" data-add={v.id} data-name={p.nameFa}>افزودن به سبد</button>
             ) : (
               <>
-                <span style="font-size:12px;color:#A3261B;font-weight:600">ناموجود</span>
+                <span style="font-size:13px;color:#A3261B;font-weight:600">ناموجود</span>
                 {alerted.has(p.id)
-                  ? <span style="font-size:13px;font-weight:600">موجود شد، پیامک می‌گیرید ✓</span>
+                  ? <span style="font-size:14px;font-weight:600">موجود شد، پیامک می‌گیرید ✓</span>
                   : <form method="post"><input type="hidden" name="productId" value={p.id} /><button class="btn btn-line" name="action" value="alert" style="width:100%">موجود شد خبرم کن</button></form>}
               </>
             )}

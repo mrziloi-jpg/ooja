@@ -54,7 +54,7 @@ const now = new Date();
               const expired = d.expiresAt && d.expiresAt < now;
               return (
                 <tr>
-                  <td><span class="en" style="font-weight:700">{d.code}</span>{d.source && <span class="mute" style="display:block;font-size:12px">{d.source}</span>}</td>
+                  <td><span class="en" style="font-weight:700">{d.code}</span>{d.source && <span class="mute" style="display:block;font-size:13px">{d.source}</span>}</td>
                   <td>{d.percent ? `${fa(d.percent)}٪` : money(d.amount ?? 0)}</td>
                   <td style="white-space:nowrap">{d.minSubtotal ? money(d.minSubtotal) : '—'}</td>
                   <td style="min-width:140px">

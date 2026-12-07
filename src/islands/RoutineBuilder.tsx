@@ -28,9 +28,9 @@ export default function RoutineBuilder({ products, goals }: Props) {
     <ol style="list-style:none;margin:0;padding:0">
       {list.map((p, i) => (
         <li key={i} style="display:flex;gap:14px;padding:12px 0;border-top:1px solid #ECEDE8">
-          <span style="flex:0 0 26px;height:26px;border:1px solid #16291F;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">{fa(i + 1)}</span>
+          <span style="flex:0 0 26px;height:26px;border:1px solid #16291F;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{fa(i + 1)}</span>
           <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
-            <span style="font-size:12px;color:#56615A">{p.role}</span>
+            <span style="font-size:13px;color:#56615A">{p.role}</span>
             <span class="en r" style="font-size:14px;font-weight:600">{p.nameEn}</span>
           </span>
         </li>
@@ -66,7 +66,7 @@ export default function RoutineBuilder({ products, goals }: Props) {
           <div><p style="margin:0 0 8px;font-size:14px;font-weight:700">صبح</p>{steps(am)}</div>
           <div><p style="margin:0 0 8px;font-size:14px;font-weight:700">شب</p>{steps(pm)}</div>
         </div>
-        <p style="margin:0 0 18px;padding:12px 14px;background:#F7F7F5;font-size:13px;line-height:1.9;color:#3B4740">{note}</p>
+        <p style="margin:0 0 18px;padding:12px 14px;background:#F7F7F5;font-size:14px;line-height:1.9;color:#3B4740">{note}</p>
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-top:18px;border-top:1px solid #E4E6E0">
           <p style="margin:0;font-size:14px;color:#56615A">{fa(uniq.length)} محصول · <span style="color:#16291F;font-weight:700">{money(total)}</span></p>
           <button type="button" class="btn btn-dark" disabled={busy} onClick={async () => {

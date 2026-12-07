@@ -43,7 +43,7 @@ const jsonLd = [
 ---
 <Layout title={`${short} چیست؟ خواص، نحوه‌ی مصرف و سازگاری ${g.nameEn}`} description={`${short} (${g.nameEn}): ${g.does}`.slice(0, 160)} active="ingredients" jsonLd={jsonLd} ogType="article" cache={300}>
   <div class="wrap" style="padding-top:20px">
-    <nav aria-label="مسیر" style="font-size:13px;color:#56615A;display:flex;flex-wrap:wrap;gap:8px">
+    <nav aria-label="مسیر" style="font-size:14px;color:#56615A;display:flex;flex-wrap:wrap;gap:8px">
       <a href="/" style="color:#56615A">خانه</a><span aria-hidden="true">/</span>
       <a href="/ingredients" style="color:#56615A">واژه‌نامه‌ی ترکیبات</a><span aria-hidden="true">/</span>
       <span style="color:#16291F">{short}</span>
@@ -54,8 +54,8 @@ const jsonLd = [
     <header class="wrap" style="padding-top:32px;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
       <div style="flex:2 1 480px;display:flex;flex-direction:column;gap:16px">
         <div style="display:flex;align-items:center;gap:16px">
-          <span class="sym" aria-hidden="true" style="width:72px;height:72px"><span style="font-size:10px;font-weight:600">{g.pct ?? ''}</span><span class="en" style="font-size:30px;font-weight:700;line-height:.9">{g.sym ?? g.nameEn.slice(0, 2)}</span></span>
-          <p class="kicker" style="font-size:13px">{functionLabel(g.functions)}</p>
+          <span class="sym" aria-hidden="true" style="width:72px;height:72px"><span style="font-size:11px;font-weight:600">{g.pct ?? ''}</span><span class="en" style="font-size:30px;font-weight:700;line-height:.9">{g.sym ?? g.nameEn.slice(0, 2)}</span></span>
+          <p class="kicker" style="font-size:14px">{functionLabel(g.functions)}</p>
         </div>
         <h1 style="margin:0;font-size:clamp(32px,4vw,52px);font-weight:700;line-height:1.3">{g.nameFa}</h1>
         <p class="en r" style="margin:0;font-size:20px;font-weight:600;color:#3B4740">{g.nameEn}</p>
@@ -68,7 +68,7 @@ const jsonLd = [
         <div><dt>غلظت در محصولات ما</dt><dd>{g.pct ?? '—'}</dd></div>
         <div><dt>بارداری</dt><dd>{g.pregnancy ?? '—'}</dd></div>
       </dl>
-      <p style="margin:0;padding-top:10px;font-size:12px;color:#56615A">* در دوران بارداری و شیردهی، پیش از استفاده از هر محصول جدید با پزشک خود مشورت کنید.</p>
+      <p style="margin:0;padding-top:10px;font-size:13px;color:#56615A">* در دوران بارداری و شیردهی، پیش از استفاده از هر محصول جدید با پزشک خود مشورت کنید.</p>
       </div>
     </header>
 
@@ -140,7 +140,7 @@ const jsonLd = [
   .facts { flex: 1 1 320px; max-width: 460px; border: 1px solid #16291F; padding: 8px 24px 20px; }
   .facts dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
   .facts dl > div { padding: 14px 0; border-bottom: 1px solid #E4E6E0; }
-  .facts dt { font-size: 12px; color: #56615A; }
+  .facts dt { font-size: 13px; color: #56615A; }
   .facts dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; }
   .faq { border-top: 1px solid #E4E6E0; }
   .faq summary { min-height: 60px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 16px; font-weight: 600; cursor: pointer; list-style: none; }

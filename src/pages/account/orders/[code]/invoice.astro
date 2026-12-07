@@ -32,7 +32,7 @@ const { o, items } = found;
   <header style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #16291F;padding-bottom:16px">
     <div>
       <p style="margin:0"><Logo size={38} /></p>
-      <p style="margin:4px 0 0;font-size:13px;color:#56615A">فاکتور فروش</p>
+      <p style="margin:4px 0 0;font-size:14px;color:#56615A">فاکتور فروش</p>
     </div>
     <div style="text-align:left;font-size:14px;line-height:1.9">
       <div>شماره: <strong class="en">{o.code}</strong></div>
@@ -46,7 +46,7 @@ const { o, items } = found;
   <table>
     <thead><tr><th>کالا</th><th>حجم</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
     <tbody>
-      {items.map(({ it }) => <tr><td><span class="en">{it.nameEn}</span><br /><span style="font-size:12px;color:#56615A">{it.nameFa}</span></td><td>{it.label}</td><td>{fa(it.qty)}</td><td>{money(it.price)}</td><td>{money(it.price * it.qty)}</td></tr>)}
+      {items.map(({ it }) => <tr><td><span class="en">{it.nameEn}</span><br /><span style="font-size:13px;color:#56615A">{it.nameFa}</span></td><td>{it.label}</td><td>{fa(it.qty)}</td><td>{money(it.price)}</td><td>{money(it.price * it.qty)}</td></tr>)}
     </tbody>
   </table>
   <dl style="margin:16px 0 0 0;max-width:320px;margin-inline-start:auto;display:flex;flex-direction:column;gap:6px;font-size:14px">
@@ -56,7 +56,7 @@ const { o, items } = found;
     {o.creditUsed > 0 && <div style="display:flex;justify-content:space-between"><dt>اعتبار باشگاه</dt><dd style="margin:0">− {money(o.creditUsed)}</dd></div>}
     <div style="display:flex;justify-content:space-between;border-top:1px solid #16291F;padding-top:8px;font-weight:700"><dt>مبلغ کل</dt><dd style="margin:0">{money(o.total)}</dd></div>
   </dl>
-  <p style="margin-top:24px;font-size:12px;color:#56615A">
+  <p style="margin-top:24px;font-size:13px;color:#56615A">
     روش پرداخت: {PAY_LABELS[o.payMethod] ?? o.payMethod}{o.gatewayRef && o.gatewayRef !== 'CREDIT' && <> · کد پیگیری: <span class="en">{o.gatewayRef}</span></>} · قیمت‌ها شامل مالیات بر ارزش افزوده است.
   </p>
 </body>

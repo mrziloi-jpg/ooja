@@ -62,7 +62,7 @@ export default function CartPage({ initial, samples }: Props) {
               <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:4px">
                 <a href={`/p/${l.slug}`} class="en r" style="font-size:17px;font-weight:600">{l.nameEn}</a>
                 <span style="font-size:14px;color:#24402F">{l.nameFa}</span>
-                <span style="font-size:13px;color:#56615A">حجم: {l.label} · {money(l.price)}</span>
+                <span style="font-size:14px;color:#56615A">حجم: {l.label} · {money(l.price)}</span>
                 <div style="display:flex;gap:18px;margin-top:6px">
                   <button class="rm" onClick={() => { toggleWish(l.productId); setQty(l.variantId, 0); }}>انتقال به علاقه‌مندی‌ها</button>
                   <button class="rm" onClick={() => setQty(l.variantId, 0)}>حذف</button>
@@ -82,7 +82,7 @@ export default function CartPage({ initial, samples }: Props) {
           <section aria-labelledby="samples-h" style="border:1px solid #E4E6E0;padding:24px">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:16px">
               <h2 id="samples-h" style="margin:0;font-size:18px;font-weight:700">دو نمونه‌ی رایگان انتخاب کنید</h2>
-              <span style="font-size:13px;color:#56615A">{fa(c.samples.length)} از ۲ انتخاب شده</span>
+              <span style="font-size:14px;color:#56615A">{fa(c.samples.length)} از ۲ انتخاب شده</span>
             </div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">
               {samples.map((s) => {
@@ -104,14 +104,14 @@ export default function CartPage({ initial, samples }: Props) {
         <div style="border:1px solid #16291F;padding:24px;display:flex;flex-direction:column;gap:14px">
           <h2 style="margin:0;font-size:20px;font-weight:700">خلاصه‌ی سفارش</h2>
           <form onSubmit={applyCode} style="display:flex;flex-direction:column;gap:8px">
-            <label for="code" style="font-size:13px;font-weight:600">کد تخفیف</label>
+            <label for="code" style="font-size:14px;font-weight:600">کد تخفیف</label>
             <div style="display:flex;gap:8px">
               <input id="code" class="input en" type="text" value={code} onInput={(e) => setCode((e.target as HTMLInputElement).value)} style="text-align:left" />
               <button type="submit" class="btn btn-line" style="min-height:48px;padding:0 18px">اعمال</button>
             </div>
-            {codeErr && <p role="alert" style="margin:0;font-size:13px;color:#A3261B">{codeErr}</p>}
+            {codeErr && <p role="alert" style="margin:0;font-size:14px;color:#A3261B">{codeErr}</p>}
             {c.discount && (
-              <p role="status" style="margin:0;font-size:13px;font-weight:600;display:flex;justify-content:space-between">
+              <p role="status" style="margin:0;font-size:14px;font-weight:600;display:flex;justify-content:space-between">
                 کد <span class="en">{c.discount.code}</span> اعمال شد
                 <button type="button" class="rm" style="padding:0" onClick={() => { setCode(''); setCodeErr(null); setCartMeta({ discountCode: null }); }}>حذف</button>
               </p>
@@ -127,10 +127,10 @@ export default function CartPage({ initial, samples }: Props) {
             <span style="font-size:15px;font-weight:700">مبلغ قابل پرداخت</span>
             <span style="font-size:22px;font-weight:700">{money(c.total)}</span>
           </div>
-          <p style="margin:0;font-size:12px;color:#56615A">قیمت‌ها شامل مالیات بر ارزش افزوده است.</p>
+          <p style="margin:0;font-size:13px;color:#56615A">قیمت‌ها شامل مالیات بر ارزش افزوده است.</p>
           <a class="btn btn-dark" href="/checkout">ادامه و تسویه حساب</a>
         </div>
-        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:13px;color:#3B4740">
+        <ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#3B4740">
           <li>پرداخت امن از طریق درگاه شاپرک</li>
           <li>۷ روز ضمانت بازگشت کالا</li>
           <li>ضمانت اصالت کالا</li>

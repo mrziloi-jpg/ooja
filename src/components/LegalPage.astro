@@ -13,13 +13,19 @@ const others = (Object.keys(LEGAL_TITLES) as LegalKey[]).filter((k) => k !== pag
 <Layout title={title} description={`${title} فروشگاه اینترنتی OOJA SHOP.`} cache={300}>
   <div class="wrap" style="padding-top:48px;padding-bottom:96px;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
     <article style="flex:999 1 560px;min-width:0;max-width:780px;display:flex;flex-direction:column;gap:16px">
-      <nav aria-label="مسیر" style="font-size:13px;color:#56615A;display:flex;gap:8px">
+      <nav aria-label="مسیر" style="font-size:14px;color:#56615A;display:flex;gap:8px">
         <a href="/" style="color:#56615A">خانه</a><span aria-hidden="true">/</span><a href="/help" style="color:#56615A">پشتیبانی</a><span aria-hidden="true">/</span><span style="color:#16291F">{title}</span>
       </nav>
       <h1 style="margin:0;font-size:clamp(30px,3.4vw,44px);font-weight:700">{title}</h1>
       {blocks.map((b) => ('h' in b
         ? <h2 style="margin:16px 0 0;font-size:20px;font-weight:700">{b.h}</h2>
-        : <p style="margin:0;font-size:15px;line-height:2.1;color:#24332A">{b.p}</p>))}
+        : 'ul' in b
+          ? <ul class="legal-ul">{b.ul.map((li) => {
+              // "Label: text" items show the label in bold.
+              const i = li.indexOf(':');
+              return <li>{i > 0 && i < 60 ? <Fragment><strong>{li.slice(0, i + 1)}</strong>{li.slice(i + 1)}</Fragment> : li}</li>;
+            })}</ul>
+          : <p style="margin:0;font-size:15px;line-height:2.1;color:#24332A">{b.p}</p>))}
     </article>
     <aside style="flex:1 1 240px;max-width:300px;border-top:1px solid #16291F;padding-top:16px;display:flex;flex-direction:column;gap:10px;font-size:14px">
       <p style="margin:0;font-weight:700">صفحه‌های مرتبط</p>
@@ -28,3 +34,9 @@ const others = (Object.keys(LEGAL_TITLES) as LegalKey[]).filter((k) => k !== pag
     </aside>
   </div>
 </Layout>
+
+<style>
+  .legal-ul { margin: 0; padding: 0 22px 0 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 2.1; color: #24332A; }
+  .legal-ul li::marker { color: #5A7A50; }
+  .legal-ul strong { color: #16291F; font-weight: 600; }
+</style>

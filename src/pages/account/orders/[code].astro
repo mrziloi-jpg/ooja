@@ -46,8 +46,8 @@ const returnable = canRequestReturn(o, events);
   <ol class="track" aria-label="وضعیت ارسال" style={`grid-template-columns:repeat(${steps.length},minmax(0,1fr))`}>
     {steps.map((st) => (
       <li style={`border-top-color:${st.reached ? '#16291F' : '#E4E6E0'}`} aria-current={st.current ? 'step' : undefined}>
-        <span style={`font-size:13px;font-weight:${st.current ? 800 : 500};color:${st.reached ? '#16291F' : '#8E9A91'}`}>{st.label}</span>
-        <span style="font-size:12px;color:#56615A">{st.time}</span>
+        <span style={`font-size:14px;font-weight:${st.current ? 800 : 500};color:${st.reached ? '#16291F' : '#8E9A91'}`}>{st.label}</span>
+        <span style="font-size:13px;color:#56615A">{st.time}</span>
       </li>
     ))}
   </ol>
@@ -62,7 +62,7 @@ const returnable = canRequestReturn(o, events);
           </a>
           <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px">
             <span class="en r" style="font-size:14px;font-weight:600">{it.nameEn}</span>
-            <span style="font-size:12px;color:#56615A">{it.label} · {fa(it.qty)} عدد</span>
+            <span style="font-size:13px;color:#56615A">{it.label} · {fa(it.qty)} عدد</span>
           </span>
           <span style="font-size:14px;font-weight:700;white-space:nowrap">{money(it.price * it.qty)}</span>
         </div>
@@ -103,5 +103,5 @@ const returnable = canRequestReturn(o, events);
 <style>
   .track { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 0; }
   .track li { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 3px solid #E4E6E0; }
-  @media (max-width: 760px) { .track span { font-size: 11px !important; } }
+  @media (max-width: 760px) { .track span { font-size: 12px !important; } }
 </style>
