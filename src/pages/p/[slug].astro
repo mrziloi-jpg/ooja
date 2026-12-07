@@ -3,7 +3,7 @@ import Layout from '~/layouts/Layout.astro';
 import ProductArt from '~/components/ProductArt.astro';
 import ProductCard from '~/components/ProductCard.astro';
 import Stars from '~/components/Stars.astro';
-import { getCatalog } from '~/lib/catalog';
+import { getCatalog, variantSalePct } from '~/lib/catalog';
 import { BADGES, fa, group, jalaliDate, money, rating as fmtRating } from '~/lib/format';
 import { config } from '~/lib/config';
 import { getStore } from '~/lib/settings';
@@ -17,6 +17,7 @@ if (!p) return new Response(null, { status: 404 });
 const d = p.details;
 const store = await getStore();
 const first = p.variants.find((v) => v.stock > 0) ?? p.variants[0];
+const firstOff = variantSalePct(first);
 const badge = p.badge ? BADGES[p.badge] : null;
 const reviews = await db.select().from(s.reviews)
   .where(and(eq(s.reviews.productId, p.id), eq(s.reviews.approved, true)))
@@ -132,13 +133,15 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
         <div style="border-top:1px solid #E4E6E0;padding-top:18px;display:flex;flex-direction:column;gap:12px">
           <p id="size-l" style="margin:0;font-size:14px;font-weight:700">حجم</p>
           <div role="group" aria-labelledby="size-l" style="display:flex;gap:8px">
-            {p.variants.map((v) => <button type="button" class="size" style="min-height:44px;padding:0 16px" data-size={v.id} data-price={v.price} aria-pressed={v.id === first.id} disabled={v.stock <= 0}>{v.label}</button>)}
+            {p.variants.map((v) => <button type="button" class="size" style="min-height:44px;padding:0 16px" data-size={v.id} data-price={v.price} data-compare={v.compareAt ?? ''} aria-pressed={v.id === first.id} disabled={v.stock <= 0}>{v.label}</button>)}
           </div>
         </div>
       )}
 
       <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
         <p style="margin:0;font-size:26px;font-weight:700" data-price-label>{money(first.price)}</p>
+        <s data-compare-label hidden={!firstOff} style="font-size:17px;color:#6B756E">{firstOff ? money(first.compareAt!) : ''}</s>
+        <span data-off-label data-suffix=" تخفیف" hidden={!firstOff} style="font-size:15px;font-weight:700;color:#5A7A50;background:#E6EFE3;padding:3px 10px;border-radius:999px">{firstOff ? `${fa(firstOff)}٪ تخفیف` : ''}</span>
         {d.sizeNote && p.variants.length > 1 && <span style="font-size:14px;font-weight:600;background:#F7F7F5;padding:4px 10px">{d.sizeNote}</span>}
       </div>
 
@@ -206,7 +209,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
       <div role="tabpanel" id="pn-ingr" aria-labelledby="t-ingr" hidden style="display:flex;flex-direction:column;gap:16px;max-width:900px">
         {p.inci ? <p class="en r" style="margin:0;font-size:15px;line-height:2">{p.inci}</p> : <p style="margin:0;font-size:14px;color:#56615A">فهرست کامل ترکیبات (INCI) به‌زودی اضافه می‌شود.</p>}
         <div style="display:flex;flex-wrap:wrap;gap:12px">
-          {ingredients.map((i) => <a href={`/ingredients/${i!.slug}`} style="font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:5px">درباره‌ی {i!.nameFa} در واژه‌نامه بخوانید</a>)}
+          {ingredients.map((i) => <a href={`/shop?ing=${i!.slug}`} style="font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:5px">محصولات دیگر با {i!.nameFa}</a>)}
         </div>
       </div>
     )}
@@ -215,7 +218,6 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
       <div role="tabpanel" id="pn-compat" aria-labelledby="t-compat" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
         {d.compatGood && <div style="border:1px solid #16291F;padding:24px;display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-size:15px;font-weight:700">به‌خوبی ترکیب می‌شود با</p><p class="en r" style="margin:0;font-size:14px;line-height:2">{d.compatGood}</p></div>}
         {d.compatAvoid && <div style="border:1px solid #D8DDD4;padding:24px;display:flex;flex-direction:column;gap:10px;background:#F7F7F5"><p style="margin:0;font-size:15px;font-weight:700">در یک مرحله استفاده نکنید با</p><p style="margin:0;font-size:14px;line-height:2">{d.compatAvoid}</p></div>}
-        <a href="/ingredients" style="border:1px solid #E4E6E0;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:10px"><span style="font-size:15px;font-weight:700">جدول کامل سازگاری ترکیبات</span><span style="font-size:14px;text-decoration:underline;text-underline-offset:5px">مشاهده در واژه‌نامه</span></a>
       </div>
     )}
 

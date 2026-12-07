@@ -8,9 +8,8 @@ const cat = await getCatalog();
 const { promos } = await getStore();
 const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></svg>';
 const links = [
-  { href: '/shop?cat=makeup', label: 'آرایش پوست‌محور', key: 'makeup' },
+  { href: '/shop/makeup', label: 'آرایشی', key: 'makeup' },
   { href: '/quiz', label: 'روتین‌ساز', key: 'quiz' },
-  { href: '/ingredients', label: 'واژه‌نامه‌ی ترکیبات', key: 'ingredients' },
   { href: '/consultation', label: 'مشاوره', key: 'consultation' },
   { href: '/help', label: 'پشتیبانی', key: 'help' },
 ];
@@ -46,8 +45,9 @@ const links = [
                 <a href="/shop" style="font-weight:700">همه‌ی محصولات</a>
                 <a href="/shop?sort=new">جدیدترین‌ها</a>
                 <a href="/shop?sort=best">پرفروش‌ترین‌ها</a>
+                <a href="/shop?sale=1&sort=sale">تخفیف‌دارها</a>
                 <a href="/shop?sort=low">ارزان‌ترین‌ها</a>
-                <a href="/shop/makeup">آرایش پوست‌محور</a>
+                <a href="/shop/makeup">آرایشی</a>
               </div>
               <div style="display:flex;flex-direction:column;gap:10px">
                 <p class="kicker" style="margin-bottom:6px">بر اساس نیاز پوست</p>
@@ -59,7 +59,7 @@ const links = [
               </div>
               <div style="display:flex;flex-direction:column;gap:10px">
                 <p class="kicker" style="margin-bottom:6px">بر اساس ترکیب</p>
-                {cat.ingredients.slice(0, 6).map((i) => <a href={`/ingredients/${i.slug}`}>{i.nameFa}</a>)}
+                {cat.ingredients.slice(0, 6).map((i) => <a href={`/shop?ing=${i.slug}`}>{i.nameFa}</a>)}
               </div>
               <a href="/quiz" style="background:#F7F7F5;padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;text-decoration:none">
                 <span style="font-size:13px;font-weight:600;color:#56615A">ابزار</span>

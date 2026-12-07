@@ -72,7 +72,7 @@ confirm() {
 }
 
 # Pages that must return 200 after a release (DEPLOY.md, verify step).
-SMOKE_PAGES="/ /shop /shop/serums /concern/acne /p/niacinamide-10-zinc-1 /quiz /ingredients /ingredients/retinal
+SMOKE_PAGES="/ /shop /shop/serums /shop/makeup /concern/acne /p/niacinamide-10-zinc-1 /quiz /guide
 /consultation /help /about /terms /privacy /returns /cart /login /sitemap.xml /robots.txt /feeds/products.json"
 
 # Requests every smoke page through the edge (resolved to this server, so no hairpin DNS needed).

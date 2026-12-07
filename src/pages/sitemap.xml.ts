@@ -9,7 +9,6 @@ export const GET: APIRoute = async () => {
     { loc: '/', priority: '1.0' },
     { loc: '/shop', priority: '0.9' },
     { loc: '/quiz', priority: '0.7' },
-    { loc: '/ingredients', priority: '0.8' },
     { loc: '/consultation', priority: '0.6' },
     { loc: '/help', priority: '0.4' },
     { loc: '/about', priority: '0.4' },
@@ -19,7 +18,6 @@ export const GET: APIRoute = async () => {
     { loc: '/guide', priority: '0.4' },
     ...cat.categories.map((c) => ({ loc: `/shop/${c.slug}`, priority: '0.8' })),
     ...cat.concerns.map((c) => ({ loc: `/concern/${c.slug}`, priority: '0.8' })),
-    ...cat.ingredients.map((i) => ({ loc: `/ingredients/${i.slug}`, priority: '0.7' })),
     ...cat.products.map((p) => ({ loc: `/p/${p.slug}`, lastmod: p.updatedAt, priority: '0.9' })),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

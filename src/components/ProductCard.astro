@@ -1,6 +1,6 @@
 ---
-import type { Product } from '~/lib/catalog';
-import { BADGES, group, money } from '~/lib/format';
+import { variantSalePct, type Product } from '~/lib/catalog';
+import { BADGES, fa, group, money } from '~/lib/format';
 import ProductArt from './ProductArt.astro';
 import Stars from './Stars.astro';
 
@@ -9,12 +9,14 @@ const { p, height = 340, eager = false, headingLevel = 'h3' } = Astro.props;
 const badge = p.badge ? BADGES[p.badge] : null;
 const first = p.variants.find((v) => v.stock > 0) ?? p.variants[0];
 const H = headingLevel;
+const off = variantSalePct(first);
 ---
 <article class="pcard" data-product={p.id}>
   <div style="position:relative">
     <a href={`/p/${p.slug}`} tabindex="-1" aria-hidden="true" style="display:block">
       <div class="stage" style={`height:${height}px`}>
         {badge && <span class="badge" class:list={{ solid: badge[1] }}>{badge[0]}</span>}
+        {p.salePct > 0 && <span class="sale-tag">{fa(p.salePct)}٪ تخفیف</span>}
         {!p.image && <div class="glow" aria-hidden="true"></div>}
         {!p.image && <div class="floor" aria-hidden="true"></div>}
         <ProductArt shape={p.shape} glass={p.glass} nameEn={p.nameEn} image={p.image} eager={eager} />
@@ -37,11 +39,15 @@ const H = headingLevel;
     {p.variants.length > 1 && (
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-top:8px" role="group" aria-label="انتخاب حجم">
         {p.variants.map((v) => (
-          <button type="button" class="size" data-size={v.id} data-price={v.price} aria-pressed={v.id === first.id} disabled={v.stock <= 0}>{v.label}</button>
+          <button type="button" class="size" data-size={v.id} data-price={v.price} data-compare={v.compareAt ?? ''} aria-pressed={v.id === first.id} disabled={v.stock <= 0}>{v.label}</button>
         ))}
       </div>
     )}
-    <p style="margin:8px 0 10px;font-size:16px;font-weight:700" data-price-label>{money(first.price)}</p>
+    <p class="price-row">
+      <span data-price-label>{money(first.price)}</span>
+      <s data-compare-label hidden={!off}>{off ? money(first.compareAt!) : ''}</s>
+      <span class="off" data-off-label hidden={!off}>{off ? `${fa(off)}٪` : ''}</span>
+    </p>
     {p.inStock ? (
       <button type="button" class="add" style="margin-top:auto" data-add={first.id} data-name={p.nameFa} aria-label={`افزودن ${p.nameFa} به سبد خرید`}>افزودن به سبد</button>
     ) : (

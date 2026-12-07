@@ -2,6 +2,7 @@
 import Logo from './Logo.astro';
 import { fa } from '~/lib/format';
 import { getSettings } from '~/lib/settings';
+import { FEATURES } from '~/lib/config';
 const st = await getSettings();
 const year = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date()).replace(/\D/g, '');
 ---
@@ -29,7 +30,7 @@ const year = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', timeZ
       <nav aria-label="شرکت" style="display:flex;flex-direction:column;gap:10px">
         <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#CFE0C7">شرکت</p>
         <a class="flink" href="/about">درباره‌ی ما</a>
-        <a class="flink" href="/about#careers">فرصت‌های شغلی</a>
+        {FEATURES.careers && <a class="flink" href="/about#careers">فرصت‌های شغلی</a>}
         <a class="flink" href="/help#contact">تماس با ما</a>
       </nav>
       <nav aria-label="تعهدات" style="display:flex;flex-direction:column;gap:10px">
@@ -48,9 +49,8 @@ const year = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', timeZ
       <div style="display:flex;flex-direction:column;gap:10px">
         <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#CFE0C7">مجوزها</p>
         <div style="display:flex;gap:8px">
-          <!-- Replace with the official eNamad and Samandehi embed snippets once issued. -->
+          <!-- Replace with the official eNamad embed snippet once issued. -->
           <div style="width:78px;height:88px;border:0;background:rgba(255,255,255,.08);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.6;color:#B9C4BD;padding:6px">[نماد اعتماد]</div>
-          <div style="width:78px;height:88px;border:0;background:rgba(255,255,255,.08);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.6;color:#B9C4BD;padding:6px">[مجوز غذا و دارو]</div>
         </div>
       </div>
     </div>

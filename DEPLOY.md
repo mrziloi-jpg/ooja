@@ -481,11 +481,11 @@ sh deploy/dc.sh prod exec app sh -c 'touch /media/.w && rm /media/.w && echo med
 docker ps --format '{{.Names}}\t{{.Ports}}'      # only lumiere-edge-nginx-1 publishes ports
 ```
 
-Smoke pages (all 200): `/ /shop /shop/serums /concern/acne /p/niacinamide-10-zinc-1 /quiz /ingredients /ingredients/retinal /consultation /help /about /terms /privacy /returns /cart /login /sitemap.xml /robots.txt /feeds/products.json`
+Smoke pages (all 200): `/ /shop /shop/serums /shop/makeup /concern/acne /p/niacinamide-10-zinc-1 /quiz /guide /consultation /help /about /terms /privacy /returns /cart /login /sitemap.xml /robots.txt /feeds/products.json`
 
 Browser checks (staging after each release; production before launch):
 
-1. The home page renders right-to-left in the Vazirmatn font.
+1. The home page renders right-to-left in the IBM Plex Sans Arabic font, with the green theme and the "اوجا" logo.
 2. Adding to the cart opens the drawer and updates the header count.
 3. Log in at `/login` with an `ADMIN_PHONES` number. On staging, the code is in `sh deploy/dc.sh staging logs app`. You should land on `/admin`.
 4. Admin › Products: upload a photo and save. It shows on the product page.
@@ -495,10 +495,10 @@ Browser checks (staging after each release; production before launch):
 ## 14. Hand-over: what the owner must do
 
 List these in your report:
-- **Admin › Settings › Legal pages:** terms, privacy and returns are drafts until saved. eNamad reviews the terms page.
+- **Admin › Settings › Legal pages:** terms, privacy, returns and the shopping guide hold the store's own texts; review them before launch. eNamad reviews the terms page.
 - **Admin › Settings › Contact:** phone, email, Telegram, hours, social links, founding year.
-- **Admin › Products:** real photos, prices, stock, IRC codes, INCI lists. **Admin › Ingredient glossary:** write the articles.
-- **Footer trust badges:** replace the `[نماد اعتماد]` / `[مجوز غذا و دارو]` placeholders in `src/components/Footer.astro` with the eNamad and Samandehi embed codes, then release.
+- **Admin › Products:** real photos, prices, "price before discount" for sales (shown in the home page's «تخفیف‌دار» row), stock, IRC codes, INCI lists. The public ingredient glossary was removed (old `/ingredients` links redirect to the shop); **Admin › Ingredients** still drives the shop's ingredient filter.
+- **Footer trust badge:** replace the `[نماد اعتماد]` placeholder in `src/components/Footer.astro` with the eNamad embed code, then release.
 - Provide the Zarinpal merchant ID, the Kavenegar key, template and sender, and the off-server backup destination.
 - Hold the staging and pre-launch logins, and decide the launch date (§12).
 

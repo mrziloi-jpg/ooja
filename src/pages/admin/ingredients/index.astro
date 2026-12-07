@@ -28,7 +28,7 @@ const words = (t: string | null) => (t ? t.trim().split(/\s+/).length : 0);
                 <td>{functionLabel(g.functions) || '—'}</td>
                 <td>{fa(g.products)}</td>
                 <td>{w === 0 ? <span class="st s-canceled">ندارد</span> : w < 300 ? <span class="st s-ready">{fa(w)} کلمه</span> : <span class="st s-delivered">{fa(w)} کلمه</span>}</td>
-                <td style="white-space:nowrap"><a class="rowbtn" href={`/admin/ingredients/${g.id}`}>ویرایش</a> · <a class="rowbtn" href={`/ingredients/${g.slug}`} target="_blank">مشاهده</a></td>
+                <td style="white-space:nowrap"><a class="rowbtn" href={`/admin/ingredients/${g.id}`}>ویرایش</a> · <a class="rowbtn" href={`/shop?ing=${g.slug}`} target="_blank">محصولات در سایت</a></td>
               </tr>
             );
           })}

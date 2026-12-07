@@ -23,7 +23,7 @@ const CATEGORIES = [
   { slug: 'serums', name: 'سرم‌ها', role: 'سرم درمانی', sort: 2 },
   { slug: 'moisturizers', name: 'مرطوب‌کننده‌ها', role: 'مرطوب‌سازی', sort: 3 },
   { slug: 'spf', name: 'ضدآفتاب', role: 'محافظت از آفتاب', sort: 4 },
-  { slug: 'makeup', name: 'آرایش پوست‌محور', role: 'آرایش', sort: 5 },
+  { slug: 'makeup', name: 'آرایشی', role: 'آرایش', sort: 5 },
 ];
 
 const CONCERNS = [

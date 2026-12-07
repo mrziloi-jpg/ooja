@@ -3,7 +3,7 @@ import Layout from '~/layouts/Layout.astro';
 import ProductArt from '~/components/ProductArt.astro';
 import { getSettings } from '~/lib/settings';
 import { fa } from '~/lib/format';
-import { config } from '~/lib/config';
+import { config, FEATURES } from '~/lib/config';
 
 const st = await getSettings();
 const ADVICE = [
@@ -87,7 +87,7 @@ const jsonLd = {
     </div>
   </section>
 
-  {st.supportEmail && (
+  {FEATURES.careers && st.supportEmail && (
     <section id="careers" class="wrap" style="padding-top:64px;padding-bottom:16px">
       <div style="border:1px solid #16291F;padding:28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
         <div style="display:flex;flex-direction:column;gap:6px">

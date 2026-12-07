@@ -1,18 +1,20 @@
 ---
 import Layout from '~/layouts/Layout.astro';
-import ProductCard from '~/components/ProductCard.astro';
+import ProductRail from '~/components/ProductRail.astro';
 import ProductArt from '~/components/ProductArt.astro';
 import Stars from '~/components/Stars.astro';
 import { getCatalog } from '~/lib/catalog';
-import { fa, money } from '~/lib/format';
+import { fa } from '~/lib/format';
 import { config } from '~/lib/config';
 import { db, schema as s } from '~/db';
 import { and, desc, eq, gte } from 'drizzle-orm';
 
 const cat = await getCatalog();
 const bestsellers = [...cat.products].sort((a, b) => a.sort - b.sort).slice(0, 10);
-const makeup = cat.products.filter((p) => p.category === 'makeup');
-const glossary = cat.ingredients.slice(0, 6);
+// On sale = a size with a "price before discount" set in Admin › Products; biggest discount first.
+const onSale = cat.products.filter((p) => p.salePct > 0).sort((a, b) => b.salePct - a.salePct).slice(0, 10);
+// Trends: products the store marks "ترند" first, then the newest arrivals.
+const trends = [...cat.products].sort((a, b) => Number(b.badge === 'trend') - Number(a.badge === 'trend') || b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id).slice(0, 10);
 const reviews = await db.select({ r: s.reviews, slug: s.products.slug, nameEn: s.products.nameEn })
   .from(s.reviews).innerJoin(s.products, eq(s.products.id, s.reviews.productId))
   .where(and(eq(s.reviews.approved, true), gte(s.reviews.rating, 5))).orderBy(desc(s.reviews.createdAt)).limit(3);
@@ -40,7 +42,6 @@ const jsonLd = [
       <div id="mh-track" class="mh-track" data-mh>
         <div class="mh-slide" role="group" aria-roledescription="slide" aria-label="۱ از ۳" style="background:radial-gradient(ellipse at 50% 42%,#F7F7F5 0%,#F1F6EF 58%,#E6EFE3 100%)">
           <span class="mh-count" dir="ltr" aria-hidden="true">01 / 03</span>
-          <svg class="mh-mark" viewBox="0 0 330 410" aria-hidden="true"><g fill="currentColor"><path d="M255.1 120.8A157 157 0 1 0 310 194.6L297 213.9A136 146 0 1 1 256.9 141.7Z"></path><path d="M297 38Q300 17 319 6L319 248L304 252L297 212Z"></path></g></svg>
           <div class="mh-art" aria-hidden="true">
             <span class="mh-glow" style="background:radial-gradient(circle,#FFFFFF 0%,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 70%)"></span>
             <span class="mh-floor"></span>
@@ -51,8 +52,7 @@ const jsonLd = [
             </div>
           </div>
           <div class="mh-copy">
-            <p class="mh-kick" style="color:#56615A">فرمول‌های بالینی · بدون عطر · وگان</p>
-            <p class="mh-title">اول پوست. بعد آرایش.</p>
+            <p class="mh-title">اول پوست<br />بعد آرایش</p>
             <a class="mh-cta" href="#shop" style="background:#16291F;color:#FFFFFF">خرید پرفروش‌ها</a>
           </div>
         </div>
@@ -80,7 +80,7 @@ const jsonLd = [
             </div>
           </div>
           <div class="mh-copy">
-            <p class="mh-kick" style="color:#56615A">تازه رسیده · آرایش پوست‌محور</p>
+            <p class="mh-kick" style="color:#56615A">تازه رسیده · آرایشی</p>
             <p class="mh-title">جدید: بالم لب پپتیدی</p>
             <a class="mh-cta" href="/p/peptide-lip-treatment" style="background:#16291F;color:#FFFFFF">خرید</a>
           </div>
@@ -93,20 +93,13 @@ const jsonLd = [
     <div class="hero-track" style="display:flex;flex-wrap:wrap;gap:16px">
       <div class="hero-main" style="flex:2 1 640px;min-width:0;min-height:620px">
         <div class="hero-copy">
-          <p class="hero-pill">فرمول‌های بالینی · بدون عطر · وگان</p>
-          <h1 class="hero-h1">اول پوست.<br /><span>بعد آرایش.</span></h1>
-          <ul class="hero-proof">
-            <li><Fragment set:html={check} />درصد دقیق هر ترکیب فعال روی برچسب</li>
-            <li><Fragment set:html={check} />تست‌شده زیر نظر متخصص پوست</li>
-            <li><Fragment set:html={check} />کد ثبت غذا و دارو روی هر محصول</li>
-          </ul>
+          <h1 class="hero-h1">اول پوست<br />بعد آرایش</h1>
           <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:6px">
             <a class="btn btn-dark" href="#shop">خرید پرفروش‌ها</a>
             <a class="btn btn-line hero-line" href="/quiz">ساخت روتین من</a>
           </div>
         </div>
         <div class="hero-art" aria-hidden="true" dir="ltr">
-          <svg class="hero-mark" viewBox="0 0 330 410"><g fill="currentColor"><path d="M255.1 120.8A157 157 0 1 0 310 194.6L297 213.9A136 146 0 1 1 256.9 141.7Z"></path><path d="M297 38Q300 17 319 6L319 248L304 252L297 212Z"></path></g></svg>
           <div class="hero-plinth"></div>
           <div class="hero-trio">
             <div style="position:relative;width:104px;height:268px"><div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%)"><ProductArt shape="tube" glass="#FFFFFF" nameEn="Ceramide + Oat Cleanser" scale={1.4} /></div></div>
@@ -137,37 +130,9 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- Bestsellers with category tabs (client-side toggle; every product is in the HTML for crawlers) -->
-  <section id="shop" aria-labelledby="shop-h" class="wrap" style="padding-bottom:96px;scroll-margin-top:90px">
-    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px">
-      <div style="display:flex;align-items:baseline;gap:16px">
-        <h2 id="shop-h" class="h2">پرفروش‌ها</h2>
-        <a class="ulink" href="/shop">مشاهده‌ی همه</a>
-      </div>
-      <div style="display:flex;align-items:center;gap:16px">
-        <span class="hide-xs" style="font-size:14px;color:#56615A" data-tab-count>{fa(bestsellers.length)} محصول</span>
-        <div class="arrows">
-            <button type="button" class="arr" aria-label="محصولات قبلی" aria-controls="car-best" data-car-prev="car-best"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
-            <button type="button" class="arr" aria-label="محصولات بعدی" aria-controls="car-best" data-car-next="car-best"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
-          </div>
-      </div>
-    </div>
-    <div class="scroll-x" role="tablist" aria-label="دسته‌بندی محصولات" style="display:flex;gap:28px;margin-bottom:28px;border-bottom:1px solid #E4E6E0">
-      <button class="tab" role="tab" aria-selected="true" data-tab="all">همه</button>
-      {cat.categories.map((c) => <button class="tab" role="tab" aria-selected="false" data-tab={c.slug}>{c.name}</button>)}
-    </div>
-    <div id="car-best" class="car" role="region" aria-label="پرفروش‌ها" data-car data-tab-grid>
-      {bestsellers.map((p, i) => <div data-cat={p.category} style="display:flex"><ProductCard p={p} eager={i < 2} /></div>)}
-      <div data-cat="*" style="display:flex">
-        <a class="viewall" href="/shop" data-viewall>
-          <span style="font-size:22px;font-weight:700;line-height:1.5">همه‌ی محصولات</span>
-          <span style="font-size:14px;color:#56615A">{fa(cat.products.length)} محصول در فروشگاه</span>
-          <span class="ulink">مشاهده‌ی فروشگاه <Fragment set:html={arrow} /></span>
-        </a>
-      </div>
-    </div>
-    <div class="cbar" aria-hidden="true" data-cbar="car-best"><span></span></div>
-  </section>
+  <!-- Product rows (shared component: tabs, carousel, "view all" tile) -->
+  <ProductRail id="shop" title="پرفروش‌ها" products={bestsellers} href="/shop" eager />
+  <ProductRail id="sale" title="تخفیف‌دار" kicker="پیشنهاد ویژه" products={onSale} href="/shop?sale=1&sort=sale" allLabel="همه‌ی تخفیف‌دارها" />
 
   <!-- Routine: the builder now lives on /quiz (full test) and /shop (quick version) -->
   <section id="regimen" class="wrap" style="padding-bottom:96px;scroll-margin-top:90px">
@@ -180,82 +145,7 @@ const jsonLd = [
     </a>
   </section>
 
-  <!-- Principles + glossary -->
-  <section id="glossary" aria-labelledby="gl-h" class="wrap" style="padding-top:96px;padding-bottom:96px;scroll-margin-top:72px">
-    <div class="principles">
-      {[
-        ['01', 'فرمول بالینی', 'ترکیبات فعال در همان غلظتی که در پژوهش‌های منتشرشده بررسی شده‌اند.'],
-        ['02', 'صداقت در برچسب', 'نام هر محصول، همان ترکیب و درصد اصلی آن است. بدون اسم‌های فانتزی.'],
-        ['03', 'بدون عطر، وگان', 'بدون عطر افزوده، بدون آزمایش روی حیوانات و بدون ترکیبات حیوانی.'],
-        ['04', 'قیمت منصفانه', 'هزینه را صرف فرمول می‌کنیم، نه بسته‌بندی و تبلیغات پرزرق‌وبرق.'],
-      ].map(([n, h, t]) => (
-        <div>
-          <span class="en r" style="font-size:14px;font-weight:600;color:#56615A">{n}</span>
-          <h3 style="margin:0;font-size:19px;font-weight:700">{h}</h3>
-          <p style="margin:0;font-size:14px;line-height:1.9;color:#47524B">{t}</p>
-        </div>
-      ))}
-    </div>
-
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:10px">
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <p class="kicker">واژه‌نامه‌ی ترکیبات</p>
-        <h2 id="gl-h" class="h2">بدانید روی پوستتان چه می‌زنید.</h2>
-      </div>
-      <a class="ulink" href="/ingredients">همه‌ی ترکیبات <Fragment set:html={arrow} /></a>
-    </div>
-    <div role="table" aria-label="ترکیبات" style="border-bottom:1px solid #E4E6E0">
-      <div role="row" class="grow hide-sm" style="padding:12px 0;border-top:1px solid #16291F;font-size:13px;font-weight:600;color:#56615A">
-        <span role="columnheader">ترکیب</span><span role="columnheader">نام فارسی</span><span role="columnheader">چه می‌کند</span><span role="columnheader">غلظت</span>
-      </div>
-      {glossary.map((g) => (
-        <div role="row" class="grow">
-          <span role="cell" class="en r" style="font-size:16px;font-weight:600"><a href={`/ingredients/${g.slug}`}>{g.nameEn}</a></span>
-          <span role="cell" style="font-size:15px;font-weight:500">{g.nameFa}</span>
-          <span role="cell" class="g-does" style="font-size:14px;line-height:1.8;color:#47524B">{g.does}</span>
-          <span role="cell" style="font-size:15px;font-weight:700">{g.pct ?? '—'}</span>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- Skin-first makeup -->
-  {makeup.length > 0 && (
-    <section id="makeup" aria-labelledby="makeup-h" class="wrap" style="padding-bottom:96px;scroll-margin-top:90px">
-      <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px">
-        <div style="display:flex;flex-direction:column;gap:8px">
-          <p class="kicker">آرایش پوست‌محور</p>
-          <h2 id="makeup-h" class="h2">آرایشی که فرمولش، مراقبت پوست است.</h2>
-        </div>
-        <div style="display:flex;align-items:center;gap:16px">
-          <a class="ulink" href="/shop/makeup">همه‌ی محصولات آرایشی <Fragment set:html={arrow} /></a>
-          <div class="arrows">
-            <button type="button" class="arr" aria-label="قبلی" aria-controls="car-makeup" data-car-prev="car-makeup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
-            <button type="button" class="arr" aria-label="بعدی" aria-controls="car-makeup" data-car-next="car-makeup"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
-          </div>
-        </div>
-      </div>
-      <div id="car-makeup" class="car car3" role="region" aria-label="آرایش پوست‌محور" data-car>
-        {makeup.map((p) => (
-          <article class="pcard" data-product={p.id} style="background:#F7F7F5">
-            <a href={`/p/${p.slug}`} tabindex="-1" aria-hidden="true" class="stage" style="height:300px;background:radial-gradient(ellipse at 50% 45%,#FFFFFF 0%,#F7F7F5 70%)">
-              <div class="glow"></div><div class="floor"></div>
-              <ProductArt shape={p.shape} glass={p.glass} nameEn={p.nameEn} image={p.image} />
-            </a>
-            <div style="padding:20px 22px 24px;display:flex;flex-direction:column;gap:6px;flex:1 1 auto;background:#FFFFFF;border:1px solid #ECEDE8;border-top:0">
-              <h3 class="en r" style="margin:0;font-size:16px;font-weight:600"><a href={`/p/${p.slug}`}>{p.nameEn}</a></h3>
-              <p style="margin:0;font-size:14px;font-weight:500">{p.nameFa}</p>
-              <p style="margin:0;font-size:14px;line-height:1.8;color:#56615A">{p.blurb ?? p.tagline}</p>
-              <div style="margin-top:auto;padding-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
-                <span style="font-size:15px;font-weight:700">{money(p.minPrice)}</span>
-                <button type="button" class="add" style="width:auto;padding:0 20px;min-height:42px" data-add={p.variants[0].id} data-name={p.nameFa} disabled={!p.inStock}>{p.inStock ? 'افزودن به سبد' : 'ناموجود'}</button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  )}
+  <ProductRail id="trends" title="ترندها" kicker="پرطرفدار این روزها" products={trends} href="/shop?sort=new" allLabel="جدیدترین‌ها" />
 
   <!-- Membership + consultation -->
   <section class="wrap" style="padding-bottom:96px">
@@ -338,28 +228,15 @@ const jsonLd = [
 <style>
   .hero-main { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: stretch; background: radial-gradient(ellipse at 25% 55%, #F7F7F5 0%, #F1F6EF 55%, #E6EFE3 100%); }
   .hero-copy { position: relative; z-index: 2; flex: 1 1 380px; min-width: 0; padding: clamp(32px, 4.5vw, 64px); display: flex; flex-direction: column; justify-content: flex-end; gap: 22px; }
-  .hero-pill { margin: 0; align-self: flex-start; font-size: 13px; font-weight: 600; padding: 6px 12px; border: 1px solid #16291F; background: rgba(255,255,255,.6); }
   .hero-h1 { margin: 0; font-size: clamp(40px, 4.8vw, 68px); font-weight:700; line-height: 1.25; letter-spacing: -.02em; }
-  .hero-h1 span { color: #5A7A50; }
-  .hero-proof { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: #3B4740; }
-  .hero-proof li { display: flex; gap: 10px; align-items: flex-start; }
   .hero-line { background: transparent; }
   .hero-art { position: relative; flex: 1 1 400px; min-width: 0; min-height: 440px; color: #CFE0C7; }
-  .hero-mark { position: absolute; left: 50%; top: 46%; height: 88%; width: auto; transform: translate(-50%, -50%); opacity: .55; }
   .hero-plinth { position: absolute; left: 50%; bottom: 9%; width: 400px; max-width: 92%; height: 54px; transform: translateX(-50%); border-radius: 50%; background: linear-gradient(180deg, #FAFCF9 0%, #DCE7D7 100%); box-shadow: 0 26px 40px -24px rgba(22,41,31,.35); }
   .hero-trio { position: absolute; left: 50%; bottom: calc(9% + 26px); transform: translateX(-50%) scale(.86); transform-origin: bottom center; display: flex; align-items: flex-end; gap: 14px; }
-  .mh-mark { position: absolute; left: 50%; top: 40%; height: 300px; width: auto; transform: translate(-50%, -50%); color: #CFE0C7; opacity: .5; }
-  .viewall { flex: 1 1 auto; min-height: 340px; background: #F7F7F5; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; padding: 28px; text-decoration: none; color: #16291F; }
-  .viewall:hover { background: #ECEDE8; text-decoration: none; }
   .rbanner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(22px, 3vw, 36px); background: #16291F; color: #FFFFFF; text-decoration: none; }
   .rbanner:hover { text-decoration: none; color: #FFFFFF; }
   .rbanner:hover .btn-white { background: #E6EFE3; }
   @media (max-width: 760px) { .rbanner .btn-white { width: 100%; } }
-  .principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid #16291F; margin-bottom: 88px; }
-  .principles > div { padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; }
-  .principles > div + div { border-inline-start: 1px solid #E4E6E0; }
-  .grow { display: grid; grid-template-columns: minmax(150px,1.1fr) minmax(120px,1fr) minmax(200px,2fr) 90px; gap: 20px; align-items: center; padding: 20px 0; border-top: 1px solid #E4E6E0; }
-  @media (max-width: 760px) { .grow { grid-template-columns: 1fr 1fr; } .grow .g-does { grid-column: 1 / -1; } }
   .benefits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 24px; }
   @media (max-width: 760px) {
     .hero-sec { padding-top: 0 !important; padding-bottom: 28px !important; }
@@ -373,20 +250,6 @@ const jsonLd = [
 </style>
 
 <script>
-  // Category tabs for the bestsellers grid
-  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-tab]');
-  const items = document.querySelectorAll<HTMLElement>('[data-tab-grid] > [data-cat]');
-  const count = document.querySelector('[data-tab-count]');
-  tabs.forEach((t) => t.addEventListener('click', () => {
-    tabs.forEach((x) => x.setAttribute('aria-selected', String(x === t)));
-    let n = 0;
-    items.forEach((el) => { const show = t.dataset.tab === 'all' || el.dataset.cat === t.dataset.tab; if (el.dataset.cat === '*') return;
-      el.style.display = show ? 'flex' : 'none'; if (show) n++; });
-    const va = document.querySelector<HTMLAnchorElement>('[data-viewall]'); if (va) va.href = t.dataset.tab === 'all' ? '/shop' : '/shop/' + t.dataset.tab;
-    const track = document.getElementById('car-best')!; track.scrollTo({ left: 0 }); track.dispatchEvent(new Event('scroll'));
-    if (count) count.textContent = String(n).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[+d]) + ' محصول';
-  }));
-
   // Newsletter
   const form = document.getElementById('newsletter') as HTMLFormElement;
   form.addEventListener('submit', async (e) => {

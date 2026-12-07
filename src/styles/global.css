@@ -91,6 +91,11 @@ textarea.input{padding:12px 14px;line-height:1.8}
 .pcard{display:flex;flex-direction:column;background:#FFFFFF}
 .badge{position:absolute;top:12px;inset-inline-start:12px;z-index:3;font-size:12px;font-weight:600;padding:4px 9px;background:#FFFFFF;color:#16291F;border:1px solid #16291F}
 .badge.solid{background:#16291F;color:#FFFFFF}
+/* Discounts: corner tag on the photo, then price, struck-through old price and percent in the price row */
+.sale-tag{position:absolute;bottom:12px;inset-inline-start:12px;z-index:3;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:#5A7A50;color:#FFFFFF}
+.price-row{margin:8px 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:16px;font-weight:700}
+.price-row s{font-size:14px;font-weight:400;color:#6B756E}
+.price-row .off{font-size:13px;font-weight:700;color:#5A7A50;background:#E6EFE3;padding:2px 8px;border-radius:999px}
 .wish{position:absolute;top:6px;inset-inline-end:6px;z-index:3}
 .heart{fill:none;stroke:#16291F;stroke-width:1.5}
 .heart.on,[aria-pressed=true] .heart{fill:#16291F}

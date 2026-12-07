@@ -57,6 +57,13 @@
       "when": 1796408213987,
       "tag": "0007_routine_history",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796675991722,
+      "tag": "0008_rename_makeup_category",
+      "breakpoints": true
     }
   ]
 }

@@ -9,7 +9,13 @@ export type Product = {
   shape: string; glass: string; image: string | null; badge: string | null; rating: number; reviewsCount: number;
   ircCode: string | null; skinTypes: string[]; salesScore: number; details: ProductDetails; sort: number;
   variants: Variant[]; concerns: string[]; ingredients: string[]; minPrice: number; inStock: boolean; updatedAt: Date; createdAt: Date;
+  /** Biggest discount (whole percent) among in-stock sizes with a "price before discount"; 0 when not on sale. */
+  salePct: number;
 };
+
+/** Whole-percent discount of one size, or 0 when it has no valid "price before discount". */
+export const variantSalePct = (v: Pick<Variant, 'price' | 'compareAt'>) =>
+  v.compareAt && v.compareAt > v.price ? Math.round((1 - v.price / v.compareAt) * 100) : 0;
 export type Category = typeof s.categories.$inferSelect;
 export type Concern = typeof s.concerns.$inferSelect;
 export type Ingredient = typeof s.ingredients.$inferSelect;
@@ -51,6 +57,7 @@ async function load(): Promise<Catalog> {
       salesScore: p.salesScore, details: p.details ?? {}, sort: p.sort, variants: vs,
       concerns: cBy.get(p.id) ?? [], ingredients: iBy.get(p.id) ?? [],
       minPrice: vs.length ? Math.min(...vs.map((v) => v.price)) : 0, inStock: vs.some((v) => v.stock > 0), updatedAt: p.updatedAt, createdAt: p.createdAt,
+      salePct: Math.max(0, ...vs.filter((v) => v.stock > 0).map(variantSalePct)),
     };
   }).filter((p) => p.variants.length > 0);
 
@@ -76,7 +83,7 @@ export function invalidateCatalog() {
 
 // ---- Shop filtering (pure; runs over the in-memory catalog) ----
 
-export type ShopQuery = { q: string; cat: string[]; concern: string[]; skin: string[]; ing: string[]; price: string; sort: string };
+export type ShopQuery = { q: string; cat: string[]; concern: string[]; skin: string[]; ing: string[]; price: string; sort: string; sale: boolean };
 
 export const PRICE_RANGES: [string, string, number, number][] = [
   ['all', 'همه', 0, Infinity],
@@ -92,6 +99,7 @@ export function parseShopQuery(u: URL): ShopQuery {
     cat: list('cat'), concern: list('concern'), skin: list('skin'), ing: list('ing'),
     price: u.searchParams.get('price') ?? 'all',
     sort: u.searchParams.get('sort') ?? 'rec',
+    sale: u.searchParams.get('sale') === '1',
   };
 }
 
@@ -108,6 +116,7 @@ export function matches(p: Product, q: ShopQuery, cat: Catalog, skip?: keyof Sho
   if (skip !== 'concern' && q.concern.length && !q.concern.some((c) => p.concerns.includes(c))) return false;
   if (skip !== 'skin' && q.skin.length && !q.skin.some((c) => p.skinTypes.includes(c))) return false;
   if (skip !== 'ing' && q.ing.length && !q.ing.some((c) => p.ingredients.includes(c))) return false;
+  if (skip !== 'sale' && q.sale && !p.salePct) return false;
   if (skip !== 'price') {
     const r = PRICE_RANGES.find((x) => x[0] === q.price) ?? PRICE_RANGES[0];
     if (p.minPrice < r[2] || p.minPrice > r[3]) return false;
@@ -120,6 +129,7 @@ const SORTS: Record<string, (a: Product, b: Product) => number> = {
   // Newest first; products created in the same moment (e.g. the initial seed) fall back to the newest id.
   new: (a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id,
   best: (a, b) => b.salesScore - a.salesScore,
+  sale: (a, b) => b.salePct - a.salePct,
   rating: (a, b) => b.rating - a.rating,
   low: (a, b) => a.minPrice - b.minPrice,
   high: (a, b) => b.minPrice - a.minPrice,

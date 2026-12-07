@@ -17,6 +17,11 @@ export const config = {
   mediaDir: env('MEDIA_DIR', './media'),
 };
 
+// Parts of the site that are switched off for now but kept for later.
+export const FEATURES = {
+  careers: false, // "فرصت‌های شغلی": footer link + the section on /about (also needs a support email in Admin › Settings)
+};
+
 // Store rules, kept in one place so cart, checkout and copy agree.
 export const STORE = {
   freeShipFrom: 1_500_000,

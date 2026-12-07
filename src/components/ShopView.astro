@@ -51,6 +51,8 @@ for (const g of groups) for (const v of fromUrl[g.key]) {
 }
 if (q.price !== 'all') chips.push({ label: PRICE_RANGES.find((r) => r[0] === q.price)?.[1] ?? '', href: without('price') });
 if (q.q) chips.push({ label: `«${q.q}»`, href: without('q') });
+if (q.sale) chips.push({ label: 'تخفیف‌دار', href: without('sale') });
+const saleCount = cat.products.filter((p) => p.salePct > 0 && matches(p, q, cat, 'sale')).length;
 
 const pageTitle = title ?? (q.q ? `نتایج جستجو برای «${q.q}»` : 'همه‌ی محصولات');
 // Only the unfiltered landing page is indexable; filter/sort/search combinations are noindex to avoid thin duplicates.
@@ -114,6 +116,10 @@ const jsonLd = [
             </fieldset>
           ))}
           <fieldset class="fgroup">
+            <legend>پیشنهاد ویژه</legend>
+            <label class="cbx"><input type="checkbox" name="sale" value="1" checked={q.sale} /><span>فقط تخفیف‌دارها</span><span class="n">{fa(saleCount)}</span></label>
+          </fieldset>
+          <fieldset class="fgroup">
             <legend>محدوده‌ی قیمت</legend>
             {PRICE_RANGES.map(([v, label]) => (
               <label class="cbx"><input type="radio" name="price" value={v} checked={q.price === v} /><span>{label}</span></label>
@@ -127,7 +133,7 @@ const jsonLd = [
             <p aria-live="polite" style="margin:0;font-size:14px;font-weight:600">{fa(list.length)} محصول</p>
             <label style="display:flex;align-items:center;gap:10px;font-size:14px;color:#56615A">مرتب‌سازی
               <select name="sort" style="min-height:40px;padding:0 12px;border:1px solid #D3D8CF;background:#FFFFFF;font-size:14px;color:#16291F">
-                {[['rec', 'پیشنهاد ما'], ['new', 'جدیدترین'], ['best', 'پرفروش‌ترین'], ['rating', 'بیشترین امتیاز'], ['low', 'ارزان‌ترین'], ['high', 'گران‌ترین']].map(([v, l]) => <option value={v} selected={q.sort === v}>{l}</option>)}
+                {[['rec', 'پیشنهاد ما'], ['new', 'جدیدترین'], ['best', 'پرفروش‌ترین'], ['sale', 'بیشترین تخفیف'], ['rating', 'بیشترین امتیاز'], ['low', 'ارزان‌ترین'], ['high', 'گران‌ترین']].map(([v, l]) => <option value={v} selected={q.sort === v}>{l}</option>)}
               </select>
             </label>
           </div>

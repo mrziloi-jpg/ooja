@@ -14,8 +14,14 @@ document.addEventListener('click', async (e) => {
     card.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === size)));
     const add = card.querySelector<HTMLButtonElement>('[data-add]');
     if (add) add.dataset.add = size.dataset.size;
+    const price = Number(size.dataset.price), was = Number(size.dataset.compare) || 0;
     const label = card.querySelector('[data-price-label]');
-    if (label) label.textContent = money(Number(size.dataset.price));
+    if (label) label.textContent = money(price);
+    // Struck-through "price before discount" and the percent, only for sizes that are on sale.
+    const off = was > price ? Math.round((1 - price / was) * 100) : 0;
+    const wasEl = card.querySelector<HTMLElement>('[data-compare-label]'), offEl = card.querySelector<HTMLElement>('[data-off-label]');
+    if (wasEl) { wasEl.hidden = !off; wasEl.textContent = off ? money(was) : ''; }
+    if (offEl) { offEl.hidden = !off; offEl.textContent = off ? fa(off) + '٪' + (offEl.dataset.suffix ?? '') : ''; }
     return;
   }
 

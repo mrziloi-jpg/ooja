@@ -51,7 +51,7 @@ const funcs = submitted ? submitted.getAll('functions').map(String) : g?.functio
   {error && <p class="flash err" role="alert">{error}</p>}
   <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
     <a href="/admin/ingredients" class="rowbtn">→ بازگشت به واژه‌نامه</a>
-    {g && <a href={`/ingredients/${g.slug}`} target="_blank" class="rowbtn">مشاهده در سایت</a>}
+    {g && <a href={`/shop?ing=${g.slug}`} target="_blank" class="rowbtn">محصولات با این ترکیب در سایت</a>}
   </div>
   <form method="post" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
     <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
