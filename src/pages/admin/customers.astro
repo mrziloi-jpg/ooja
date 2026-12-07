@@ -32,7 +32,7 @@ if (Astro.url.searchParams.get('format') === 'csv') {
 ---
 <AdminLayout title="مشتریان" section="customers" searchAction="/admin/customers">
   <section class="panel">
-    <form method="get" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid #EFEFED">
+    <form method="get" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid #ECEDE8">
       <label class="sr-only" for="cq">جستجوی مشتری</label>
       <input id="cq" class="input" type="search" name="q" placeholder="نام یا شماره‌ی موبایل" value={q} style="flex:1 1 220px" />
       <button class="btn btn-line btn-sm">جستجو</button>
@@ -60,6 +60,6 @@ if (Astro.url.searchParams.get('format') === 'csv') {
         </tbody>
       </table>
     </div>
-    {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#5C5C5C">مشتری‌ای پیدا نشد.</p>}
+    {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#56615A">مشتری‌ای پیدا نشد.</p>}
   </section>
 </AdminLayout>

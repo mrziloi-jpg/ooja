@@ -15,7 +15,7 @@ const [address] = u ? await db.select().from(s.addresses).where(eq(s.addresses.u
 ---
 <Layout title="تسویه حساب" noindex>
   <div class="wrap" style="padding-top:32px;padding-bottom:96px">
-    <h1 style="margin:0 0 24px;font-size:clamp(26px,3vw,36px);font-weight:800">تسویه حساب</h1>
+    <h1 style="margin:0 0 24px;font-size:clamp(26px,3vw,36px);font-weight:700">تسویه حساب</h1>
     <Checkout
       client:load
       cart={cart}
@@ -30,8 +30,8 @@ const [address] = u ? await db.select().from(s.addresses).where(eq(s.addresses.u
 </Layout>
 
 <style is:global>
-  .opt { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid #D6D6D4; background: #FFFFFF; cursor: pointer; }
-  .opt:has(input:checked) { border-color: #111111; box-shadow: inset 0 0 0 1px #111111; }
+  .opt { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid #D8DDD4; background: #FFFFFF; cursor: pointer; }
+  .opt:has(input:checked) { border-color: #16291F; box-shadow: inset 0 0 0 1px #16291F; }
   .opt[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
-  .opt input { width: 18px; height: 18px; accent-color: #111111; margin: 0; }
+  .opt input { width: 18px; height: 18px; accent-color: #16291F; margin: 0; }
 </style>

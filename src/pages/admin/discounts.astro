@@ -60,7 +60,7 @@ const now = new Date();
                   <td style="min-width:140px">
                     <span style="display:flex;flex-direction:column;gap:4px">
                       <span>{fa(d.used)}{d.maxUses ? ` از ${fa(d.maxUses)}` : ''}</span>
-                      {d.maxUses && <span style="height:4px;background:#EFEFED;display:flex"><span style={`width:${Math.min(100, Math.round((d.used / d.maxUses) * 100))}%;background:#111111`}></span></span>}
+                      {d.maxUses && <span style="height:4px;background:#ECEDE8;display:flex"><span style={`width:${Math.min(100, Math.round((d.used / d.maxUses) * 100))}%;background:#16291F`}></span></span>}
                     </span>
                   </td>
                   <td style="white-space:nowrap">{r ? <>{money(Number(r.total))} <span class="mute">({fa(r.n)})</span></> : '—'}</td>
@@ -76,7 +76,7 @@ const now = new Date();
           </tbody>
         </table>
       </div>
-      {codes.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#5C5C5C">هنوز کدی ساخته نشده است.</p>}
+      {codes.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#56615A">هنوز کدی ساخته نشده است.</p>}
     </section>
 
     <form class="panel" method="post" style="flex:1 1 320px;max-width:420px">

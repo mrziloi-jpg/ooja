@@ -54,23 +54,23 @@ export default function Login({ next }: { next: string }) {
       {step === 'phone' && (
         <form onSubmit={(e) => { e.preventDefault(); send(); }} style="display:flex;flex-direction:column;gap:20px">
           <div style="display:flex;flex-direction:column;gap:8px">
-            <h1 style="margin:0;font-size:clamp(26px,3vw,36px);font-weight:800">ورود یا ثبت‌نام</h1>
-            <p style="margin:0;font-size:15px;line-height:1.9;color:#3A3A3A">شماره‌ی موبایل خود را وارد کنید. اگر حساب ندارید، با همین شماره ساخته می‌شود.</p>
+            <h1 style="margin:0;font-size:clamp(26px,3vw,36px);font-weight:700">ورود یا ثبت‌نام</h1>
+            <p style="margin:0;font-size:15px;line-height:1.9;color:#3B4740">شماره‌ی موبایل خود را وارد کنید. اگر حساب ندارید، با همین شماره ساخته می‌شود.</p>
           </div>
           <label class="field">شماره‌ی موبایل
             <input class={`input en ${err ? 'err' : ''}`} type="tel" inputMode="numeric" autoComplete="tel" placeholder="09121234567" value={phone} onInput={(e) => setPhone((e.target as HTMLInputElement).value)} style="text-align:left" required />
           </label>
           {err && <p role="alert" class="err-t" style="margin:0">{err}</p>}
           <button type="submit" class="btn btn-dark" disabled={busy}>{busy ? 'در حال ارسال…' : 'دریافت کد تأیید'}</button>
-          <p style="margin:0;font-size:12px;line-height:1.9;color:#5C5C5C">با ورود، <a href="/terms" style="text-decoration:underline">قوانین و حریم خصوصی</a> OOJA SHOP را می‌پذیرید.</p>
+          <p style="margin:0;font-size:12px;line-height:1.9;color:#56615A">با ورود، <a href="/terms" style="text-decoration:underline">قوانین و حریم خصوصی</a> OOJA SHOP را می‌پذیرید.</p>
         </form>
       )}
 
       {step === 'code' && (
         <form onSubmit={(e) => { e.preventDefault(); verify(); }} style="display:flex;flex-direction:column;gap:20px">
           <div style="display:flex;flex-direction:column;gap:8px">
-            <h1 style="margin:0;font-size:clamp(26px,3vw,36px);font-weight:800">کد تأیید را وارد کنید</h1>
-            <p style="margin:0;font-size:15px;line-height:1.9;color:#3A3A3A">کد ۵ رقمی به <span class="en" style="font-weight:600">{phone}</span> پیامک شد. <button type="button" class="rm" onClick={() => { setStep('phone'); setCode(''); setErr(null); }}>تغییر شماره</button></p>
+            <h1 style="margin:0;font-size:clamp(26px,3vw,36px);font-weight:700">کد تأیید را وارد کنید</h1>
+            <p style="margin:0;font-size:15px;line-height:1.9;color:#3B4740">کد ۵ رقمی به <span class="en" style="font-weight:600">{phone}</span> پیامک شد. <button type="button" class="rm" onClick={() => { setStep('phone'); setCode(''); setErr(null); }}>تغییر شماره</button></p>
           </div>
           <label class="field">کد تأیید
             <input ref={codeRef} class={`input en ${err ? 'err' : ''}`} type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={5} placeholder="•••••" value={code}
@@ -78,7 +78,7 @@ export default function Login({ next }: { next: string }) {
               style="text-align:center;font-size:24px;letter-spacing:.4em" />
           </label>
           {err && <p role="alert" class="err-t" style="margin:0">{err}</p>}
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#5C5C5C">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#56615A">
             <span aria-live="polite">{timer > 0 ? `ارسال دوباره تا ${fa(Math.floor(timer / 60))}:${fa(String(timer % 60).padStart(2, '0'))}` : 'کد را دریافت نکردید؟'}</span>
             <button type="button" class="rm" disabled={timer > 0 || busy} onClick={send}>ارسال دوباره‌ی کد</button>
           </div>
@@ -89,8 +89,8 @@ export default function Login({ next }: { next: string }) {
       {step === 'profile' && (
         <form onSubmit={(e) => { e.preventDefault(); saveProfile(); }} style="display:flex;flex-direction:column;gap:18px">
           <div style="display:flex;flex-direction:column;gap:8px">
-            <h1 style="margin:0;font-size:clamp(26px,3vw,36px);font-weight:800">خوش آمدید! حساب‌تان را کامل کنید.</h1>
-            <p style="margin:0;font-size:15px;line-height:1.9;color:#3A3A3A">فقط نام لازم است؛ بقیه به ما کمک می‌کند پیشنهادهای دقیق‌تری بدهیم.</p>
+            <h1 style="margin:0;font-size:clamp(26px,3vw,36px);font-weight:700">خوش آمدید! حساب‌تان را کامل کنید.</h1>
+            <p style="margin:0;font-size:15px;line-height:1.9;color:#3B4740">فقط نام لازم است؛ بقیه به ما کمک می‌کند پیشنهادهای دقیق‌تری بدهیم.</p>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
             <label class="field">نام<input class="input" autoComplete="given-name" value={profile.firstName} onInput={(e) => setProfile({ ...profile, firstName: (e.target as HTMLInputElement).value })} required /></label>
@@ -105,7 +105,7 @@ export default function Login({ next }: { next: string }) {
           <label class="field">تاریخ تولد (اختیاری، برای هدیه‌ی تولد)
             <input class="input" placeholder="مثلاً ۱۲ اردیبهشت" value={profile.birthDate} onInput={(e) => setProfile({ ...profile, birthDate: (e.target as HTMLInputElement).value })} />
           </label>
-          <label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" checked={profile.smsOptIn} onChange={(e) => setProfile({ ...profile, smsOptIn: (e.target as HTMLInputElement).checked })} style="width:18px;height:18px;accent-color:#111111" />اخبار و تخفیف‌ها را پیامک کنید</label>
+          <label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" checked={profile.smsOptIn} onChange={(e) => setProfile({ ...profile, smsOptIn: (e.target as HTMLInputElement).checked })} style="width:18px;height:18px;accent-color:#16291F" />اخبار و تخفیف‌ها را پیامک کنید</label>
           {err && <p role="alert" class="err-t" style="margin:0">{err}</p>}
           <button type="submit" class="btn btn-dark" disabled={busy}>ساخت حساب</button>
         </form>

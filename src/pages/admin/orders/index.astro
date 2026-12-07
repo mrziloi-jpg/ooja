@@ -90,7 +90,7 @@ const utm = od?.utm as Record<string, string> | null;
           </a>
         ))}
       </nav>
-      <form method="get" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid #EFEFED">
+      <form method="get" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid #ECEDE8">
         {status !== 'all' && <input type="hidden" name="status" value={status} />}
         <label class="sr-only" for="oq">جستجو در سفارش‌ها</label>
         <input id="oq" class="input" type="search" name="q" placeholder="شماره سفارش، نام یا موبایل مشتری" value={q} style="flex:1 1 220px" />
@@ -99,7 +99,7 @@ const utm = od?.utm as Record<string, string> | null;
 
       <form method="post" id="bulk">
         <input type="hidden" name="action" value="bulk_ship" />
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 20px;border-bottom:1px solid #EFEFED;font-size:13px">
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 20px;border-bottom:1px solid #ECEDE8;font-size:13px">
           <span class="mute">موارد انتخاب‌شده:</span>
           <button class="btn btn-dark btn-sm" data-confirm="سفارش‌های انتخاب‌شده «ارسال شده» شوند و به مشتریان پیامک برود؟">علامت: ارسال شده</button>
           <button class="btn btn-line btn-sm" type="submit" formmethod="get" formaction="/admin/orders/labels" formtarget="_blank">چاپ برچسب‌ها</button>
@@ -110,7 +110,7 @@ const utm = od?.utm as Record<string, string> | null;
             <tbody>
               {rows.map((o) => (
                 <tr class:list={{ sel: o.code === openCode }}>
-                  <td><input type="checkbox" name="ids" value={o.id} aria-label={`انتخاب سفارش ${o.code}`} style="width:16px;height:16px;accent-color:#111111" /></td>
+                  <td><input type="checkbox" name="ids" value={o.id} aria-label={`انتخاب سفارش ${o.code}`} style="width:16px;height:16px;accent-color:#16291F" /></td>
                   <td><a class="rowbtn en" href={link({ open: o.code })}>{o.code}</a></td>
                   <td>{o.firstName} {o.lastName}</td>
                   <td>{o.city}</td>
@@ -124,7 +124,7 @@ const utm = od?.utm as Record<string, string> | null;
           </table>
         </div>
       </form>
-      {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#5C5C5C">سفارشی با این شرایط نیست.</p>}
+      {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#56615A">سفارشی با این شرایط نیست.</p>}
       {pages > 1 && (
         <nav aria-label="صفحه‌بندی" style="display:flex;gap:8px;justify-content:center;padding:14px">
           {page > 1 && <a class="btn btn-line btn-sm" href={link({ page: String(page - 1) })}>قبلی</a>}
@@ -140,23 +140,23 @@ const utm = od?.utm as Record<string, string> | null;
         <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;font-size:13px">
           <div style="display:flex;flex-direction:column;gap:4px">
             <span style="font-weight:700;font-size:14px">{od.firstName} {od.lastName}</span>
-            <a class="en r" href={`tel:${od.phone}`} style="color:#5C5C5C">{od.phone}</a>
+            <a class="en r" href={`tel:${od.phone}`} style="color:#56615A">{od.phone}</a>
             {od.email && <span class="en r mute">{od.email}</span>}
             <span style="line-height:1.8">{od.province}، {od.city}، {od.address}</span>
             <span class="mute">کد پستی: <span class="en">{od.postal}</span>{od.landline && <> · تلفن: <span class="en">{od.landline}</span></>}</span>
           </div>
-          <div style="border-top:1px solid #EFEFED;padding-top:12px;display:flex;flex-direction:column;gap:8px">
+          <div style="border-top:1px solid #ECEDE8;padding-top:12px;display:flex;flex-direction:column;gap:8px">
             {items.map((it) => (
               <div style="display:flex;justify-content:space-between;gap:10px"><span><span class="en">{it.nameEn}</span> <span class="mute">· {it.label}</span></span><span style="white-space:nowrap">×{fa(it.qty)}</span></div>
             ))}
             {od.samples.length > 0 && <span class="mute">نمونه‌ها: <span class="en">{od.samples.join('، ')}</span></span>}
-            <dl style="margin:0;display:flex;flex-direction:column;gap:4px;border-top:1px solid #EFEFED;padding-top:8px">
+            <dl style="margin:0;display:flex;flex-direction:column;gap:4px;border-top:1px solid #ECEDE8;padding-top:8px">
               <div style="display:flex;justify-content:space-between"><dt>جمع کالاها</dt><dd style="margin:0">{money(od.subtotal)}</dd></div>
               {od.discount > 0 && <div style="display:flex;justify-content:space-between"><dt>تخفیف <span class="en">{od.discountCode}</span></dt><dd style="margin:0">− {money(od.discount)}</dd></div>}
               <div style="display:flex;justify-content:space-between"><dt>ارسال</dt><dd style="margin:0">{od.shipCost ? money(od.shipCost) : 'رایگان'}</dd></div>
               {od.creditUsed > 0 && <div style="display:flex;justify-content:space-between"><dt>اعتبار باشگاه</dt><dd style="margin:0">− {money(od.creditUsed)}</dd></div>}
             </dl>
-            <div style="display:flex;justify-content:space-between;font-weight:800;border-top:1px solid #111111;padding-top:8px"><span>جمع</span><span>{money(od.total)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid #16291F;padding-top:8px"><span>جمع</span><span>{money(od.total)}</span></div>
             <span class="mute">پرداخت: {PAY_LABELS[od.payMethod] ?? od.payMethod}{od.gatewayRef && <> · کد پیگیری: <span class="en">{od.gatewayRef}</span></>} · ارسال: {SHIP_LABELS[od.shipMethod]}</span>
             {utm && (utm.utm_source || utm.ref) && <span class="mute">منبع: <span class="en">{[utm.utm_source, utm.utm_campaign, utm.ref].filter(Boolean).join(' / ')}</span></span>}
           </div>
@@ -183,7 +183,7 @@ const utm = od?.utm as Record<string, string> | null;
           )}
 
           {events.length > 0 && (
-            <div style="border-top:1px solid #EFEFED;padding-top:12px">
+            <div style="border-top:1px solid #ECEDE8;padding-top:12px">
               <p style="margin:0 0 6px;font-weight:700">تاریخچه</p>
               <ol style="margin:0;padding:0 16px 0 0;display:flex;flex-direction:column;gap:4px">
                 {events.map((e) => <li>{ADMIN_STATUS_LABELS[e.status] ?? e.status} · {jalaliDate(e.createdAt, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}{e.by && <span class="mute"> · {e.by}</span>}</li>)}

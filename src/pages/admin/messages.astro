@@ -41,15 +41,15 @@ const countOf = (t: string) => counts.find((c) => c.status === t)?.n ?? 0;
     <nav class="tabs" aria-label="وضعیت پیام">
       {(Object.keys(TABS) as Tab[]).map((t) => <a class="tab" href={`/admin/messages?tab=${t}`} aria-current={tab === t ? 'page' : undefined}>{TABS[t]} ({fa(countOf(t))})</a>)}
     </nav>
-    {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#5C5C5C">پیامی نیست.</p>}
+    {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#56615A">پیامی نیست.</p>}
     {rows.map((m) => (
-      <article style="padding:18px 20px;border-bottom:1px solid #EFEFED;display:flex;flex-direction:column;gap:10px">
+      <article style="padding:18px 20px;border-bottom:1px solid #ECEDE8;display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px">
           <span><strong>{m.name}</strong> · <a class="en" href={`tel:${m.phone}`}>{m.phone}</a> · {m.topic} · <a class="rowbtn" href={`/admin/orders?q=${m.phone}`}>سفارش‌ها</a></span>
           <span class="mute"><span class="en">{code(m.id)}</span> · {jalaliDate(m.createdAt, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
         </div>
         <p style="margin:0;font-size:14px;line-height:1.9;white-space:pre-line">{m.body}</p>
-        {m.reply && <p style="margin:0;padding:10px 12px;background:#F4F4F2;font-size:13px;line-height:1.8"><strong>پاسخ ما{m.answeredAt && <> ({jalaliDate(m.answeredAt, { month: 'short', day: 'numeric' })})</>}:</strong> {m.reply}</p>}
+        {m.reply && <p style="margin:0;padding:10px 12px;background:#F7F7F5;font-size:13px;line-height:1.8"><strong>پاسخ ما{m.answeredAt && <> ({jalaliDate(m.answeredAt, { month: 'short', day: 'numeric' })})</>}:</strong> {m.reply}</p>}
         <form method="post" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start">
           <input type="hidden" name="id" value={m.id} />
           {tab !== 'closed' && (

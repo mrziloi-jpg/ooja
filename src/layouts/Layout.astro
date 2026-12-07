@@ -1,10 +1,10 @@
 ---
-import '@fontsource-variable/vazirmatn';
+import '~/styles/fonts';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-600.css';
 import '@fontsource/inter/latin-700.css';
 import '~/styles/global.css';
-import vazirArabic from '@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url';
+import plexArabic from '@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2?url';
 import Header from '~/components/Header.astro';
 import Footer from '~/components/Footer.astro';
 import CartDrawer from '~/islands/CartDrawer';
@@ -49,10 +49,10 @@ const path = Astro.url.pathname;
   <meta name="description" content={description} />
   <link rel="canonical" href={canonicalUrl} />
   {noindex && <meta name="robots" content="noindex, follow" />}
-  <meta name="theme-color" content="#111111" />
+  <meta name="theme-color" content="#16291F" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="preload" href={vazirArabic} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={plexArabic} as="font" type="font/woff2" crossorigin />
   <meta property="og:site_name" content="OOJA SHOP" />
   <meta property="og:locale" content="fa_IR" />
   <meta property="og:type" content={ogType} />

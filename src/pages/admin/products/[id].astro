@@ -221,7 +221,7 @@ const variantRows = [...variants.map((v) => ({ ...v, isNew: false })), ...[0, 1]
         <div class="ph"><h2>سؤالات متداول</h2><span class="mute" style="font-size:12px">در گوگل هم نمایش داده می‌شود</span></div>
         <div class="pb" style="display:flex;flex-direction:column;gap:12px">
           {faqRows.map((x, i) => (
-            <div class="grid2" style="border-bottom:1px solid #EFEFED;padding-bottom:12px">
+            <div class="grid2" style="border-bottom:1px solid #ECEDE8;padding-bottom:12px">
               <label class="field full">سؤال {i + 1}<input class="input" name={`faq_${i}_q`} value={v(`faq_${i}_q`, x.q)} /></label>
               <label class="field full">پاسخ<textarea class="input" name={`faq_${i}_a`} rows="2">{v(`faq_${i}_a`, x.a)}</textarea></label>
             </div>
@@ -246,7 +246,7 @@ const variantRows = [...variants.map((v) => ({ ...v, isNew: false })), ...[0, 1]
         <div class="pb" style="display:flex;flex-direction:column;gap:10px">
           {p?.image && (
             <>
-              <img src={`${p.image}-480.webp`} alt="" width="480" height="600" style="width:100%;height:auto;background:#F4F4F2" />
+              <img src={`${p.image}-480.webp`} alt="" width="480" height="600" style="width:100%;height:auto;background:#F7F7F5" />
               <label class="cbx"><input type="checkbox" name="removeImage" />حذف تصویر (نمایش طرح بطری)</label>
             </>
           )}

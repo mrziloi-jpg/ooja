@@ -1,7 +1,7 @@
 ---
 import Logo from '../../../../components/Logo.astro';
 // Printable invoice for a customer's own order.
-import '@fontsource-variable/vazirmatn';
+import '~/styles/fonts';
 import '@fontsource/inter/latin-400.css';
 import '~/styles/global.css';
 import { getOrder } from '~/lib/account';
@@ -22,17 +22,17 @@ const { o, items } = found;
   <style>
     body { padding: 32px; max-width: 820px; margin: 0 auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #E5E5E3; text-align: right; }
-    th { color: #5C5C5C; font-weight: 600; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #E4E6E0; text-align: right; }
+    th { color: #56615A; font-weight: 600; }
     @media print { .no-print { display: none; } body { padding: 0; } }
   </style>
 </head>
 <body>
   <div class="no-print" style="margin-bottom:24px"><button class="btn btn-dark" onclick="print()">چاپ / ذخیره‌ی PDF</button></div>
-  <header style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111111;padding-bottom:16px">
+  <header style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #16291F;padding-bottom:16px">
     <div>
-      <p style="margin:0"><Logo size={48} /></p>
-      <p style="margin:4px 0 0;font-size:13px;color:#5C5C5C">فاکتور فروش</p>
+      <p style="margin:0"><Logo size={38} /></p>
+      <p style="margin:4px 0 0;font-size:13px;color:#56615A">فاکتور فروش</p>
     </div>
     <div style="text-align:left;font-size:14px;line-height:1.9">
       <div>شماره: <strong class="en">{o.code}</strong></div>
@@ -46,7 +46,7 @@ const { o, items } = found;
   <table>
     <thead><tr><th>کالا</th><th>حجم</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
     <tbody>
-      {items.map(({ it }) => <tr><td><span class="en">{it.nameEn}</span><br /><span style="font-size:12px;color:#5C5C5C">{it.nameFa}</span></td><td>{it.label}</td><td>{fa(it.qty)}</td><td>{money(it.price)}</td><td>{money(it.price * it.qty)}</td></tr>)}
+      {items.map(({ it }) => <tr><td><span class="en">{it.nameEn}</span><br /><span style="font-size:12px;color:#56615A">{it.nameFa}</span></td><td>{it.label}</td><td>{fa(it.qty)}</td><td>{money(it.price)}</td><td>{money(it.price * it.qty)}</td></tr>)}
     </tbody>
   </table>
   <dl style="margin:16px 0 0 0;max-width:320px;margin-inline-start:auto;display:flex;flex-direction:column;gap:6px;font-size:14px">
@@ -54,9 +54,9 @@ const { o, items } = found;
     {o.discount > 0 && <div style="display:flex;justify-content:space-between"><dt>تخفیف</dt><dd style="margin:0">− {money(o.discount)}</dd></div>}
     <div style="display:flex;justify-content:space-between"><dt>ارسال ({SHIP_LABELS[o.shipMethod]})</dt><dd style="margin:0">{o.shipCost ? money(o.shipCost) : 'رایگان'}</dd></div>
     {o.creditUsed > 0 && <div style="display:flex;justify-content:space-between"><dt>اعتبار باشگاه</dt><dd style="margin:0">− {money(o.creditUsed)}</dd></div>}
-    <div style="display:flex;justify-content:space-between;border-top:1px solid #111111;padding-top:8px;font-weight:800"><dt>مبلغ کل</dt><dd style="margin:0">{money(o.total)}</dd></div>
+    <div style="display:flex;justify-content:space-between;border-top:1px solid #16291F;padding-top:8px;font-weight:700"><dt>مبلغ کل</dt><dd style="margin:0">{money(o.total)}</dd></div>
   </dl>
-  <p style="margin-top:24px;font-size:12px;color:#5C5C5C">
+  <p style="margin-top:24px;font-size:12px;color:#56615A">
     روش پرداخت: {PAY_LABELS[o.payMethod] ?? o.payMethod}{o.gatewayRef && o.gatewayRef !== 'CREDIT' && <> · کد پیگیری: <span class="en">{o.gatewayRef}</span></>} · قیمت‌ها شامل مالیات بر ارزش افزوده است.
   </p>
 </body>

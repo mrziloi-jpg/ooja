@@ -24,12 +24,12 @@ const jsonLd = [
 ];
 ---
 <Layout title="واژه‌نامه‌ی ترکیبات مراقبت پوست — کارکرد، غلظت و سازگاری" description="نیاسینامید، رتینال، ویتامین C، هیالورونیک اسید و سرامید چه می‌کنند؟ کارکرد، زمان مصرف، غلظت مناسب و جدول سازگاری ترکیبات مراقبت پوست." active="ingredients" jsonLd={jsonLd} cache={300}>
-  <section style="background:#F4F4F2">
+  <section style="background:#F7F7F5">
     <div class="wrap" style="padding-top:64px;padding-bottom:56px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end;justify-content:space-between">
       <div style="flex:1 1 480px;display:flex;flex-direction:column;gap:14px">
         <p class="kicker" style="font-size:13px">واژه‌نامه‌ی ترکیبات</p>
-        <h1 style="margin:0;font-size:clamp(34px,4.4vw,58px);font-weight:800;line-height:1.25;letter-spacing:-.02em">بدانید روی پوستتان<br />چه می‌زنید.</h1>
-        <p style="margin:0;max-width:520px;font-size:16px;line-height:2;color:#3A3A3A">هر ترکیبی که در محصولات ما به کار می‌رود، با کارکرد، غلظت و سازگاری‌اش با ترکیبات دیگر.</p>
+        <h1 style="margin:0;font-size:clamp(34px,4.4vw,58px);font-weight:700;line-height:1.25;letter-spacing:-.02em">بدانید روی پوستتان<br />چه می‌زنید.</h1>
+        <p style="margin:0;max-width:520px;font-size:16px;line-height:2;color:#3B4740">هر ترکیبی که در محصولات ما به کار می‌رود، با کارکرد، غلظت و سازگاری‌اش با ترکیبات دیگر.</p>
       </div>
       <div style="flex:0 1 440px;min-width:260px">
         <label for="iq" style="display:block;font-size:13px;font-weight:600;margin-bottom:8px">جستجوی ترکیب</label>
@@ -43,7 +43,7 @@ const jsonLd = [
       <button type="button" class="chip" aria-pressed="true" data-func="all">همه</button>
       {FUNCTIONS.map(([k, l]) => <button type="button" class="chip" aria-pressed="false" data-func={k}>{l}</button>)}
     </div>
-    <p data-empty hidden style="margin:0;padding:40px;background:#F4F4F2;text-align:center;font-size:15px">ترکیبی با این مشخصات پیدا نشد.</p>
+    <p data-empty hidden style="margin:0;padding:40px;background:#F7F7F5;text-align:center;font-size:15px">ترکیبی با این مشخصات پیدا نشد.</p>
     <ul class="ing-grid">
       {list.map((g, i) => (
         <li data-funcs={g.functions.join(' ')} data-search={`${g.nameEn} ${g.nameFa}`.toLowerCase()}>
@@ -59,23 +59,23 @@ const jsonLd = [
     </ul>
   </section>
 
-  <section style="border-top:1px solid #111111">
+  <section style="border-top:1px solid #16291F">
     <div class="wrap" style="padding-top:64px;padding-bottom:88px;display:flex;flex-direction:column;gap:28px">
       <div style="display:flex;flex-direction:column;gap:8px">
         <p class="kicker" style="font-size:13px">بررسی سازگاری</p>
         <h2 class="h2">می‌توانم این دو را با هم استفاده کنم؟</h2>
       </div>
       <Compat client:visible ingredients={list.map((g) => ({ slug: g.slug, nameEn: g.nameEn, nameFa: g.nameFa }))} />
-      <p style="margin:0;font-size:13px;color:#5C5C5C">این راهنما کلی است. اگر پوست حساس دارید یا تحت درمان هستید، <a href="/consultation" style="text-decoration:underline">با کارشناس ما مشورت کنید</a>.</p>
+      <p style="margin:0;font-size:13px;color:#56615A">این راهنما کلی است. اگر پوست حساس دارید یا تحت درمان هستید، <a href="/consultation" style="text-decoration:underline">با کارشناس ما مشورت کنید</a>.</p>
     </div>
   </section>
 </Layout>
 
 <style>
-  .ing-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); border-bottom: 1px solid #E5E5E3; border-inline-end: 1px solid #E5E5E3; }
-  .ing { height: 100%; border-top: 1px solid #E5E5E3; border-inline-start: 1px solid #E5E5E3; background: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 10px; min-height: 170px; color: #111111; transition: background .2s; text-decoration: none; }
-  .ing:hover { background: #F6F6F4; text-decoration: none; }
-  .ing .sub { color: #5C5C5C; }
+  .ing-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); border-bottom: 1px solid #E4E6E0; border-inline-end: 1px solid #E4E6E0; }
+  .ing { height: 100%; border-top: 1px solid #E4E6E0; border-inline-start: 1px solid #E4E6E0; background: #FFFFFF; padding: 22px; display: flex; flex-direction: column; gap: 10px; min-height: 170px; color: #16291F; transition: background .2s; text-decoration: none; }
+  .ing:hover { background: #F7F7F5; text-decoration: none; }
+  .ing .sub { color: #56615A; }
 </style>
 
 <script>

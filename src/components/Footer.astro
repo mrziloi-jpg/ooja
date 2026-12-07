@@ -5,12 +5,12 @@ import { getSettings } from '~/lib/settings';
 const st = await getSettings();
 const year = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date()).replace(/\D/g, '');
 ---
-<footer style="background:#FFFFFF;border-top:1px solid #111111">
+<footer style="background:#16291F;color:#FFFFFF">
   <div class="wrap" style="padding-top:64px;padding-bottom:32px">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:40px;padding-bottom:48px">
       <div style="display:flex;flex-direction:column;gap:16px">
-        <p style="margin:0"><Logo size={44} /></p>
-        <p style="margin:0;font-size:13px;line-height:2;color:#4A4A4A">فرمول‌های بالینی با صداقت. مراقبت پوست و آرایش پوست‌محور.</p>
+        <p style="margin:0"><Logo size={32} light /></p>
+        <p style="margin:0;font-size:14px;line-height:2;color:#B9C4BD">فرمول‌های بالینی با صداقت. مراقبت پوست و آرایش پوست‌محور.</p>
         {(st.instagram || st.telegramChannel) && (
           <div style="display:flex;gap:8px">
             {st.instagram && (
@@ -27,36 +27,36 @@ const year = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', timeZ
         )}
       </div>
       <nav aria-label="شرکت" style="display:flex;flex-direction:column;gap:10px">
-        <p style="margin:0 0 6px;font-size:14px;font-weight:700">شرکت</p>
+        <p style="margin:0 0 6px;font-size:13px;font-weight:500;color:#CFE0C7">شرکت</p>
         <a class="flink" href="/about">درباره‌ی ما</a>
         <a class="flink" href="/about#careers">فرصت‌های شغلی</a>
         <a class="flink" href="/help#contact">تماس با ما</a>
       </nav>
       <nav aria-label="تعهدات" style="display:flex;flex-direction:column;gap:10px">
-        <p style="margin:0 0 6px;font-size:14px;font-weight:700">تعهدات</p>
+        <p style="margin:0 0 6px;font-size:13px;font-weight:500;color:#CFE0C7">تعهدات</p>
         <a class="flink" href="/ingredients">شفافیت ترکیبات</a>
         <a class="flink" href="/about#cruelty-free">بدون آزمایش حیوانی</a>
         <a class="flink" href="/about#sustainability">پایداری</a>
       </nav>
       <nav aria-label="خدمات مشتریان" style="display:flex;flex-direction:column;gap:10px">
-        <p style="margin:0 0 6px;font-size:14px;font-weight:700">خدمات مشتریان</p>
+        <p style="margin:0 0 6px;font-size:13px;font-weight:500;color:#CFE0C7">خدمات مشتریان</p>
         <a class="flink" href="/help#shipping">ارسال و مرجوعی</a>
         <a class="flink" href="/help#track">پیگیری سفارش</a>
         <a class="flink" href="/help#faq">سؤالات متداول</a>
         <a class="flink" href="/returns">شرایط مرجوعی</a>
       </nav>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <p style="margin:0 0 6px;font-size:14px;font-weight:700">مجوزها</p>
+        <p style="margin:0 0 6px;font-size:13px;font-weight:500;color:#CFE0C7">مجوزها</p>
         <div style="display:flex;gap:8px">
           <!-- Replace with the official eNamad and Samandehi embed snippets once issued. -->
-          <div style="width:78px;height:88px;border:1px dashed #BDBDBD;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.6;color:#5C5C5C;padding:6px">[نماد اعتماد]</div>
-          <div style="width:78px;height:88px;border:1px dashed #BDBDBD;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.6;color:#5C5C5C;padding:6px">[مجوز غذا و دارو]</div>
+          <div style="width:78px;height:88px;border:0;background:rgba(255,255,255,.08);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.6;color:#B9C4BD;padding:6px">[نماد اعتماد]</div>
+          <div style="width:78px;height:88px;border:0;background:rgba(255,255,255,.08);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:1.6;color:#B9C4BD;padding:6px">[مجوز غذا و دارو]</div>
         </div>
       </div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:24px;border-top:1px solid #E5E5E3;font-size:13px;color:#4A4A4A">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:24px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:#B9C4BD">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px">
-        <span style="display:inline-flex;align-items:center;gap:8px;border:1px solid #D6D6D4;padding:6px 12px">
+        <span style="display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.2);padding:6px 12px">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"></path></svg>
           ایران · فارسی · تومان
         </span>

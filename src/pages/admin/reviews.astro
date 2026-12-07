@@ -39,12 +39,12 @@ const countOf = Object.fromEntries(counts);
     <nav class="tabs" aria-label="وضعیت نظر">
       {(Object.keys(TABS) as Tab[]).map((t) => <a class="tab" href={`/admin/reviews?tab=${t}`} aria-current={tab === t ? 'page' : undefined}>{TABS[t]} ({fa(countOf[t])})</a>)}
     </nav>
-    {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#5C5C5C">موردی نیست.</p>}
+    {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#56615A">موردی نیست.</p>}
     {rows.map(({ r, product, slug }) => (
-      <article style="padding:18px 20px;border-bottom:1px solid #EFEFED;display:flex;flex-direction:column;gap:10px">
+      <article style="padding:18px 20px;border-bottom:1px solid #ECEDE8;display:flex;flex-direction:column;gap:10px">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;font-size:13px">
           <span><strong>{r.name}</strong>{r.skin && <> · پوست {r.skin}</>} · <a class="en" href={`/p/${slug}#reviews`} target="_blank">{product}</a>{r.verified && <span class="st s-ready" style="margin-inline-start:6px">خریدار تأییدشده</span>}</span>
-          <span>{'★'.repeat(r.rating)}<span style="color:#CFCFCD">{'★'.repeat(5 - r.rating)}</span> · {jalaliDate(r.createdAt)}</span>
+          <span>{'★'.repeat(r.rating)}<span style="color:#D3D8CF">{'★'.repeat(5 - r.rating)}</span> · {jalaliDate(r.createdAt)}</span>
         </div>
         <p style="margin:0;font-size:14px;line-height:1.9">{r.body}</p>
         <form method="post" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">

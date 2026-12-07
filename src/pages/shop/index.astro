@@ -8,7 +8,7 @@ const cat = await getCatalog();
 const routineProducts = Object.fromEntries(cat.products.map((p) => [p.slug, { variantId: p.variants[0].id, nameEn: p.nameEn, role: p.role ?? '', price: p.variants[0].price }]));
 ---
 <ShopView seoTitle="فروشگاه مراقبت پوست" seoDescription="خرید سرم، شوینده، مرطوب‌کننده و ضدآفتاب با ترکیبات فعال و درصد دقیق؛ فیلتر بر اساس نوع پوست، نگرانی و ترکیب کلیدی.">
-  <section slot="after" id="regimen" aria-labelledby="reg-h" style="background:#F4F4F2;scroll-margin-top:72px">
+  <section slot="after" id="regimen" aria-labelledby="reg-h" style="background:#F7F7F5;scroll-margin-top:72px">
     <RoutineBuilder client:visible products={routineProducts} goals={GOALS.map((g) => ({ id: g.id, label: g.label }))} />
   </section>
 </ShopView>
