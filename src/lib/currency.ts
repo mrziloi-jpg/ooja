@@ -1,7 +1,8 @@
 // Multi-currency pricing. Toman products are priced directly. Imported products are priced in their currency (dollar,
 // dirham, ...): each size keeps a base price and its toman price = base × rate, rounded UP to the next 10,000 toman.
 // The toman price is stored on the variant, so cart, checkout, feeds and orders keep working in toman only.
-// Rates come from Navasan twice a day (09:00 and 21:00 Tehran) or are typed in Admin › Currencies.
+// Rates are fetched twice a day (09:00 and 21:00 Tehran) from free sources (priceto.day, Wallex; Navasan if a key is
+// set) or typed in Admin › Currencies.
 import { asc, desc, eq } from 'drizzle-orm';
 import { db, sql, schema as s } from '~/db';
 import { invalidateCatalog } from './catalog';
@@ -37,8 +38,10 @@ export async function repriceCurrency(code: string) {
   return rows.length;
 }
 
+export type RateSource = 'manual' | 'pricetoday' | 'navasan' | 'wallex';
+
 /** Sets a currency's rate (manual or fetched), records it in the history and reprices its products. */
-export async function setRate(code: string, rate: number, source: 'manual' | 'navasan') {
+export async function setRate(code: string, rate: number, source: RateSource) {
   if (code === TOMAN) throw new Error('نرخ تومان ثابت است.');
   if (!(rate > 0)) throw new Error('نرخ باید عددی بزرگ‌تر از صفر باشد.');
   await db.update(s.currencies).set({ rate, rateAt: new Date(), note: null }).where(eq(s.currencies.code, code));
@@ -51,56 +54,103 @@ export async function setRate(code: string, rate: number, source: 'manual' | 'na
 export const rateHistory = (code: string, limit = 10) =>
   db.select().from(s.currencyRates).where(eq(s.currencyRates.code, code)).orderBy(desc(s.currencyRates.createdAt)).limit(limit);
 
-// ---- Navasan (https://www.navasan.tech/webserviceguide/): one request returns every item as
-// { "<symbol>": { "value": "186500", "change": -250, "timestamp": 1765000000, "date": "1405-09-16 21:00:00" }, ... }
+// ---- Rate sources, tried in this order for each automatic currency:
+// 1. priceto.day (free, no key; free-market cash rates from tgju.org, every 30 min in market hours; values in rial).
+//    https://github.com/margani/pricedb  —  GET https://api.priceto.day/v1/latest/irr/usd → { success, price, time }
+// 2. Navasan, only if NAVASAN_API_KEY is set (paid after the free 3 months; `source` = its symbol, e.g. usd_sell).
+//    https://www.navasan.tech/webserviceguide/  —  { "<symbol>": { "value": "186500", ... }, ... }
+// 3. Wallex exchange (free, no key): the USDT/toman market. Dollar ≈ USDT; dirham = dollar ÷ 3.6725 (fixed peg).
+//    GET https://api.wallex.ir/v1/markets → result.symbols.USDTTMN.stats.{bidPrice,askPrice}
+// Wallex also cross-checks the others: if a dollar/dirham rate differs from it by more than MAX_SPREAD, it is held back.
 
-export type FetchResult = { ok: boolean; message: string; updated: { code: string; rate: number; repriced: number }[]; held: { code: string; rate: number }[] };
+export const MAX_SPREAD = 0.1;
+const AED_PER_USD = 3.6725;
+export const SOURCE_LABELS: Record<string, string> = { pricetoday: 'priceto.day', navasan: 'نوسان', wallex: 'والکس (تتر)', manual: 'دستی', held: 'نگه داشته شد' };
+
+async function getJson(url: string): Promise<any> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(20_000), headers: { accept: 'application/json' } });
+    if (!res.ok) { console.error(`[rates] ${new URL(url).host} answered ${res.status}`); return null; }
+    return await res.json();
+  } catch (e) {
+    console.error(`[rates] ${new URL(url).host} unreachable`, (e as Error).message);
+    return null;
+  }
+}
+const positive = (v: unknown) => { const n = Number(String(v ?? '').replace(/[,٬\s]/g, '')); return n > 0 ? n : null; };
+
+async function fromPriceToDay(code: string) {
+  const j = await getJson(`https://api.priceto.day/v1/latest/irr/${code.toLowerCase()}`);
+  const rial = j?.success ? positive(j.price) : null;
+  return rial ? rial / 10 : null;
+}
+
+async function wallexUsd() {
+  const st = (await getJson('https://api.wallex.ir/v1/markets'))?.result?.symbols?.USDTTMN?.stats;
+  const bid = positive(st?.bidPrice), ask = positive(st?.askPrice);
+  return bid && ask ? (bid + ask) / 2 : bid ?? ask ?? positive(st?.lastPrice);
+}
+
+export type FetchResult = {
+  ok: boolean; message: string;
+  updated: { code: string; rate: number; via: string; repriced: number }[];
+  held: { code: string; rate: number }[];
+  failed: string[];
+};
 
 export async function fetchRates(): Promise<FetchResult> {
-  const result: FetchResult = { ok: false, message: '', updated: [], held: [] };
-  if (!config.navasanKey) { result.message = 'کلید API نوسان (NAVASAN_API_KEY) روی سرور تنظیم نشده است.'; return result; }
-  const targets = (await listCurrencies()).filter((c) => c.code !== TOMAN && c.auto && c.source);
+  const result: FetchResult = { ok: false, message: '', updated: [], held: [], failed: [] };
+  const targets = (await listCurrencies()).filter((c) => c.code !== TOMAN && c.auto);
   if (!targets.length) { result.message = 'هیچ ارزی برای به‌روزرسانی خودکار تنظیم نشده است.'; return result; }
 
-  let data: Record<string, { value?: string | number } | undefined>;
-  try {
-    const res = await fetch(`https://api.navasan.tech/latest/?api_key=${encodeURIComponent(config.navasanKey)}`, { signal: AbortSignal.timeout(20_000) });
-    if (!res.ok) {
-      const why = res.status === 401 ? 'کلید API نامعتبر است' : res.status === 429 || res.status === 503 ? 'سقف درخواست‌های نوسان پر شده است' : `خطای ${res.status}`;
-      result.message = `دریافت نرخ از نوسان انجام نشد: ${why}.`;
-      return result;
-    }
-    data = await res.json();
-  } catch (e) {
-    result.message = 'ارتباط با نوسان برقرار نشد.';
-    console.error('[rates] navasan fetch failed', e);
-    return result;
-  }
+  // Fetched once per run and shared by all currencies.
+  const usdt = await wallexUsd();
+  let navasan: Record<string, { value?: unknown } | undefined> | null | undefined;
+  const navasanRate = async (symbol: string | null) => {
+    if (!config.navasanKey || !symbol) return null;
+    if (navasan === undefined) navasan = await getJson(`https://api.navasan.tech/latest/?api_key=${encodeURIComponent(config.navasanKey)}`);
+    return positive(navasan?.[symbol]?.value);
+  };
 
   for (const c of targets) {
-    const raw = data?.[c.source!]?.value;
-    const rate = Number(String(raw ?? '').replace(/[,٬\s]/g, ''));
-    if (!(rate > 0)) {
-      await db.update(s.currencies).set({ note: `نماد «${c.source}» در پاسخ نوسان پیدا نشد.` }).where(eq(s.currencies.code, c.code));
+    const check = c.code === 'USD' ? usdt : c.code === 'AED' && usdt ? usdt / AED_PER_USD : null;
+    let rate: number | null = null;
+    let via: RateSource = 'pricetoday';
+    if ((rate = await fromPriceToDay(c.code))) via = 'pricetoday';
+    else if ((rate = await navasanRate(c.source))) via = 'navasan';
+    else if ((rate = check)) via = 'wallex';
+    if (!rate) {
+      result.failed.push(c.code);
+      await db.update(s.currencies).set({ note: 'هیچ منبعی نرخ این ارز را برنگرداند؛ نرخ فعلی حفظ شد. در صورت نیاز آن را دستی وارد کنید.' }).where(eq(s.currencies.code, c.code));
       continue;
     }
-    // Safety check: a big jump is more likely a bad value than a real move; keep the current rate and let the admin decide.
-    if (c.rate && Math.abs(rate / c.rate - 1) > MAX_JUMP) {
-      await db.insert(s.currencyRates).values({ code: c.code, rate, source: 'held' });
-      await db.update(s.currencies).set({ note: `نرخ جدید ${rate.toLocaleString('fa-IR')} تومان بیش از ${(MAX_JUMP * 100).toLocaleString('fa-IR')}٪ با نرخ فعلی فاصله داشت و اعمال نشد. در صورت درستی، آن را دستی ثبت کنید.` }).where(eq(s.currencies.code, c.code));
-      result.held.push({ code: c.code, rate });
+    const r = Math.round(rate);
+    const fmt = (n: number) => Math.round(n).toLocaleString('fa-IR');
+    const hold = async (note: string) => {
+      await db.insert(s.currencyRates).values({ code: c.code, rate: r, source: 'held' });
+      await db.update(s.currencies).set({ note }).where(eq(s.currencies.code, c.code));
+      result.held.push({ code: c.code, rate: r });
+    };
+    // Two independent sources should roughly agree; if not, one of them is probably wrong.
+    if (check && via !== 'wallex' && Math.abs(r / check - 1) > MAX_SPREAD) {
+      await hold(`نرخ ${SOURCE_LABELS[via]} (${fmt(r)} تومان) با نرخ والکس (${fmt(check)} تومان) بیش از ${(MAX_SPREAD * 100).toLocaleString('fa-IR')}٪ اختلاف داشت و اعمال نشد. نرخ درست را دستی وارد کنید.`);
       continue;
     }
-    if (rate === c.rate) { await db.update(s.currencies).set({ rateAt: new Date(), note: null }).where(eq(s.currencies.code, c.code)); continue; }
-    result.updated.push({ code: c.code, rate, repriced: await setRate(c.code, rate, 'navasan') });
+    // A big jump from the current rate is more likely a bad value than a real move.
+    if (c.rate && Math.abs(r / c.rate - 1) > MAX_JUMP) {
+      await hold(`نرخ جدید ${fmt(r)} تومان (${SOURCE_LABELS[via]}) بیش از ${(MAX_JUMP * 100).toLocaleString('fa-IR')}٪ با نرخ فعلی فاصله داشت و اعمال نشد. در صورت درستی، آن را دستی ثبت کنید.`);
+      continue;
+    }
+    if (r === c.rate) { await db.update(s.currencies).set({ rateAt: new Date(), note: null }).where(eq(s.currencies.code, c.code)); continue; }
+    result.updated.push({ code: c.code, rate: r, via, repriced: await setRate(c.code, r, via) });
   }
-  result.ok = true;
-  result.message = 'نرخ‌ها از نوسان دریافت شد.';
+  result.ok = result.failed.length < targets.length;
+  result.message = result.ok ? 'نرخ‌ها دریافت شد.' : 'هیچ منبعی در دسترس نبود؛ نرخ‌ها تغییری نکردند.';
   return result;
 }
 
 // ---- Schedule: two slots a day, 09:00 and 21:00 Tehran. The last handled slot is kept in the database so restarts
-// don't fetch again, and each slot gets at most 3 attempts (20 minutes apart) so an outage can't burn the monthly quota.
+// don't fetch again, and each slot gets at most 3 attempts (20 minutes apart) if every source is down.
 
 const MAX_ATTEMPTS = 3;
 
@@ -113,7 +163,6 @@ export function currentSlot(now = new Date()) {
 }
 
 export async function scheduledRateFetch() {
-  if (!config.navasanKey) return;
   const slot = currentSlot();
   const [row] = await sql<{ value: { slot: string; attempts: number; done: boolean } }[]>`SELECT value FROM settings WHERE key = 'rates.fetch'`;
   const st = row?.value?.slot === slot ? row.value : { slot, attempts: 0, done: false };
@@ -123,5 +172,5 @@ export async function scheduledRateFetch() {
   await sql`INSERT INTO settings (key, value, updated_at) VALUES ('rates.fetch', ${JSON.stringify(next)}::jsonb, now())
     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`;
   if (!r.ok) console.error('[rates]', r.message);
-  else console.log(`[rates] ${r.updated.map((u) => `${u.code}=${u.rate} (${u.repriced} sizes)`).join(', ') || 'no change'}${r.held.length ? `; held: ${r.held.map((h) => `${h.code}=${h.rate}`).join(', ')}` : ''}`);
+  else console.log(`[rates] ${r.updated.map((u) => `${u.code}=${u.rate} via ${u.via} (${u.repriced} sizes)`).join(', ') || 'no change'}${r.held.length ? `; held: ${r.held.map((h) => `${h.code}=${h.rate}`).join(', ')}` : ''}${r.failed.length ? `; failed: ${r.failed.join(', ')}` : ''}`);
 }

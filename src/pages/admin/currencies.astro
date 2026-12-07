@@ -7,7 +7,7 @@ import { db, sql, schema as s } from '~/db';
 import { isUniqueViolation, num, str } from '~/lib/admin';
 import { config } from '~/lib/config';
 import { fa } from '~/lib/format';
-import { fetchRates, listCurrencies, MAX_JUMP, rateHistory, ROUND_TO, setRate, TOMAN } from '~/lib/currency';
+import { fetchRates, listCurrencies, MAX_JUMP, MAX_SPREAD, rateHistory, ROUND_TO, setRate, SOURCE_LABELS, TOMAN } from '~/lib/currency';
 
 const back = (key: 'ok' | 'err', msg: string) => Astro.redirect(`/admin/currencies?${key}=${encodeURIComponent(msg)}`, 303);
 let error: string | null = null;
@@ -21,8 +21,9 @@ if (Astro.request.method === 'POST') {
       const r = await fetchRates();
       if (!r.ok) return back('err', r.message);
       const parts = [
-        r.updated.length ? r.updated.map((u) => `${u.code}: ${u.rate.toLocaleString('fa-IR')} تومان (${fa(u.repriced)} قیمت به‌روز شد)`).join('، ') : 'نرخ‌ها تغییری نکرده بودند',
+        r.updated.length ? r.updated.map((u) => `${u.code}: ${u.rate.toLocaleString('fa-IR')} تومان از ${SOURCE_LABELS[u.via] ?? u.via} (${fa(u.repriced)} قیمت به‌روز شد)`).join('، ') : 'نرخ‌ها تغییری نکرده بودند',
         ...(r.held.length ? [`نگه داشته شد: ${r.held.map((h) => h.code).join('، ')}`] : []),
+        ...(r.failed.length ? [`بدون نرخ: ${r.failed.join('، ')}`] : []),
       ];
       return back('ok', `${r.message} ${parts.join(' · ')}`);
     }
@@ -70,7 +71,7 @@ const history = Object.fromEntries(await Promise.all(currencies.filter((c) => c.
 const [fetchState] = await sql<{ value: { slot: string; attempts: number; done: boolean } }[]>`SELECT value FROM settings WHERE key = 'rates.fetch'`;
 const when = (d: Date | null) => (d ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran', dateStyle: 'medium', timeStyle: 'short' }).format(d) : '—');
 const rateText = (n: number | null) => (n == null ? 'ثبت نشده' : `${n.toLocaleString('fa-IR')} تومان`);
-const SOURCES: Record<string, string> = { navasan: 'نوسان', manual: 'دستی', held: 'نگه داشته شد' };
+
 ---
 <AdminLayout title="ارزها و نرخ‌ها" section="currencies">
   {error && <p class="flash err" role="alert">{error}</p>}
@@ -79,13 +80,11 @@ const SOURCES: Record<string, string> = { navasan: 'نوسان', manual: 'دست
     <div class="ph"><h2>دریافت خودکار نرخ</h2></div>
     <div class="pb" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
       <div style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.9;max-width:720px">
-        {config.navasanKey
-          ? <p style="margin:0">نرخ ارزهای «خودکار» هر روز ساعت <b>۹ صبح</b> و <b>۹ شب</b> (به وقت تهران) از نوسان دریافت می‌شود و قیمت محصولات همان ارز به‌روز می‌شود.</p>
-          : <p style="margin:0;color:#A3261B">کلید API نوسان روی سرور تنظیم نشده است (NAVASAN_API_KEY)؛ تا آن زمان نرخ‌ها را دستی وارد کنید.</p>}
-        <p class="mute" style="margin:0">قیمت تومانی = قیمت ارزی × نرخ، گرد به بالا تا {ROUND_TO.toLocaleString('fa-IR')} تومان. اگر نرخ جدید بیش از {fa(MAX_JUMP * 100)}٪ با نرخ فعلی فاصله داشته باشد، اعمال نمی‌شود تا شما تأیید کنید.{fetchState && <> آخرین نوبت: <span dir="ltr">{fetchState.value.slot}</span> ({fetchState.value.done ? 'انجام شد' : `ناموفق، ${fa(fetchState.value.attempts)} تلاش`}).</>}</p>
+        <p style="margin:0">نرخ ارزهای «خودکار» هر روز ساعت <b>۹ صبح</b> و <b>۹ شب</b> (به وقت تهران) دریافت می‌شود و قیمت محصولات همان ارز به‌روز می‌شود. منبع اصلی <b>priceto.day</b> (رایگان، نرخ بازار آزاد از tgju) است{config.navasanKey ? '، سپس نوسان' : ''}؛ اگر در دسترس نباشد، دلار از قیمت تتر در <b>والکس</b> و درهم از دلار (÷ ۳٫۶۷۲۵) محاسبه می‌شود.</p>
+        <p class="mute" style="margin:0">قیمت تومانی = قیمت ارزی × نرخ، گرد به بالا تا {ROUND_TO.toLocaleString('fa-IR')} تومان. اگر نرخ جدید بیش از {fa(MAX_JUMP * 100)}٪ با نرخ فعلی فاصله داشته باشد، اعمال نمی‌شود تا شما تأیید کنید. نرخ دلار و درهم با قیمت تتر در والکس هم مقایسه می‌شود و اگر بیش از {fa(MAX_SPREAD * 100)}٪ اختلاف داشته باشد، اعمال نمی‌شود.{fetchState && <> آخرین نوبت: <span dir="ltr">{fetchState.value.slot}</span> ({fetchState.value.done ? 'انجام شد' : `ناموفق، ${fa(fetchState.value.attempts)} تلاش`}).</>}</p>
       </div>
       <form method="post"><input type="hidden" name="action" value="fetch" />
-        <button class="btn btn-dark" disabled={!config.navasanKey}>دریافت نرخ‌ها از نوسان (همین حالا)</button>
+        <button class="btn btn-dark">دریافت نرخ‌ها (همین حالا)</button>
       </form>
     </div>
   </section>
@@ -102,7 +101,7 @@ const SOURCES: Record<string, string> = { navasan: 'نوسان', manual: 'دست
             ? <p style="margin:0;font-size:14px;line-height:1.9" class="mute">ارز پایه‌ی سایت. قیمت محصولات تومانی همان عددی است که وارد می‌کنید (بدون گرد کردن).</p>
             : <>
                 <p style="margin:0;font-size:22px;font-weight:700">۱ {c.symbol} = {rateText(c.rate)}</p>
-                <p class="mute" style="margin:0;font-size:13px">آخرین تغییر: {when(c.rateAt)}{c.auto && c.source ? ` · خودکار از نوسان (${c.source})` : ' · فقط دستی'}</p>
+                <p class="mute" style="margin:0;font-size:13px">آخرین تغییر: {when(c.rateAt)}{c.auto ? ' · خودکار (دو بار در روز)' : ' · فقط دستی'}</p>
                 {c.note && <p class="flash err" style="margin:0">{c.note}</p>}
               </>}
           <form method="post" class="grid2">
@@ -111,8 +110,8 @@ const SOURCES: Record<string, string> = { navasan: 'نوسان', manual: 'دست
             <label class="field">نماد<input class="input" name="symbol" value={c.symbol} required /></label>
             {c.code !== TOMAN && <>
               <label class="field">نرخ دستی (تومان)<input class="input en" name="rate" inputmode="decimal" value={c.rate ?? ''} style="text-align:left" placeholder="مثلاً 186500" /></label>
-              <label class="field">نماد در نوسان<input class="input en" name="source" value={c.source ?? ''} style="text-align:left" placeholder="usd_sell" /></label>
-              <label class="cbx full"><input type="checkbox" name="auto" checked={c.auto} />به‌روزرسانی خودکار از نوسان (دو بار در روز)</label>
+              <label class="field">نماد در نوسان <span class="hint">اختیاری؛ فقط با کلید نوسان</span><input class="input en" name="source" value={c.source ?? ''} style="text-align:left" placeholder="usd_sell" /></label>
+              <label class="cbx full"><input type="checkbox" name="auto" checked={c.auto} />به‌روزرسانی خودکار (دو بار در روز)</label>
             </>}
             <div class="full" style="display:flex;flex-wrap:wrap;gap:8px">
               <button class="btn btn-dark btn-sm">ذخیره</button>
@@ -127,7 +126,7 @@ const SOURCES: Record<string, string> = { navasan: 'نوسان', manual: 'دست
             <details>
               <summary style="cursor:pointer;font-size:13px;font-weight:600">تاریخچه‌ی نرخ</summary>
               <ul style="list-style:none;margin:8px 0 0;padding:0;font-size:13px">
-                {history[c.code].map((h) => <li style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #ECEDE8"><span>{rateText(h.rate)} <span class="mute">· {SOURCES[h.source] ?? h.source}</span></span><span class="mute">{when(h.createdAt)}</span></li>)}
+                {history[c.code].map((h) => <li style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #ECEDE8"><span>{rateText(h.rate)} <span class="mute">· {SOURCE_LABELS[h.source] ?? h.source}</span></span><span class="mute">{when(h.createdAt)}</span></li>)}
               </ul>
             </details>
           )}
@@ -143,8 +142,8 @@ const SOURCES: Record<string, string> = { navasan: 'نوسان', manual: 'دست
         <label class="field">نام<input class="input" name="name" required placeholder="یورو" /></label>
         <label class="field">نماد<input class="input" name="symbol" placeholder="€" /></label>
         <label class="field">نرخ (تومان)<input class="input en" name="rate" inputmode="decimal" style="text-align:left" /></label>
-        <label class="field full">نماد در نوسان <span class="hint">مثلاً eur؛ خالی = فقط دستی</span><input class="input en" name="source" style="text-align:left" /></label>
-        <label class="cbx full"><input type="checkbox" name="auto" checked />به‌روزرسانی خودکار از نوسان</label>
+        <label class="field full">نماد در نوسان <span class="hint">اختیاری؛ فقط با کلید نوسان</span><input class="input en" name="source" style="text-align:left" /></label>
+        <label class="cbx full"><input type="checkbox" name="auto" checked />به‌روزرسانی خودکار <span class="hint">(priceto.day همه‌ی ارزها را ندارد؛ اگر نرخی نیامد، دستی وارد کنید)</span></label>
         <div class="full"><button class="btn btn-dark btn-sm">افزودن</button></div>
       </div>
     </form>
