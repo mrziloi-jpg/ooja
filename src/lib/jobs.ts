@@ -2,6 +2,7 @@ import { sql } from '~/db';
 import { config, STORE } from './config';
 import { releaseStaleOrders } from './orders';
 import { notify } from './sms';
+import { scheduledRateFetch } from './currency';
 
 // Runs inside the single app process. If you ever run several app instances,
 // enable jobs on exactly one of them (JOBS=off on the others).
@@ -19,6 +20,7 @@ export function startJobs() {
   every(60, 'refill-reminders', remindRefills);
   every(10, 'consult-reminders', remindConsultations);
   every(60, 'cleanup', cleanup);
+  every(20, 'exchange-rates', scheduledRateFetch); // fetches only at the 09:00 / 21:00 Tehran slots
 }
 
 const tehranHour = () => Number(new Intl.DateTimeFormat('en', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Tehran' }).format(new Date()));

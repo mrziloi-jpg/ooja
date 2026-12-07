@@ -8,6 +8,7 @@ import { invalidateCatalog } from '~/lib/catalog';
 import { isUniqueViolation, num, str } from '~/lib/admin';
 import { SKIN_TYPES } from '~/lib/format';
 import { deleteProductImage, saveProductImage } from '~/lib/media';
+import { getCurrency, listCurrencies, ROUND_TO, TOMAN, toToman } from '~/lib/currency';
 
 const isNew = Astro.params.id === 'new';
 const id = isNew ? null : Number(Astro.params.id);
@@ -30,6 +31,11 @@ if (Astro.request.method === 'POST') {
     if (!slug) throw new Error('نامک (slug) معتبر نیست.');
     const categoryId = num(f.get('categoryId'));
     if (!categoryId) throw new Error('دسته را انتخاب کنید.');
+    // Imported products are priced in their currency; the toman price follows the currency's current rate.
+    const cur = await getCurrency(str(f.get('currency')) || TOMAN);
+    if (!cur) throw new Error('ارز انتخاب‌شده پیدا نشد.');
+    const foreign = cur.code !== TOMAN;
+    if (foreign && !cur.rate) throw new Error(`نرخ ${cur.name} هنوز ثبت نشده است. اول در «ارزها و نرخ‌ها» نرخ آن را وارد کنید.`);
 
     // Variants: rows v_<i>_*; a row with an id is updated (or deleted if marked), a new row needs label + price.
     const rows = [...new Set([...f.keys()].filter((k) => /^v_\d+_label$/.test(k)).map((k) => k.split('_')[1]))].map((i) => ({
@@ -44,7 +50,8 @@ if (Astro.request.method === 'POST') {
     const keep = rows.filter((r) => !r.remove && (r.id || r.label));
     if (!keep.length) throw new Error('حداقل یک حجم/قیمت لازم است.');
     for (const r of keep) {
-      if (!r.label || !r.price || r.price <= 0) throw new Error('برای هر حجم، عنوان و قیمت (تومان) لازم است.');
+      if (!r.label || !r.price || r.price <= 0) throw new Error(`برای هر حجم، عنوان و قیمت (${cur.name}) لازم است.`);
+      if (r.compareAt != null && r.compareAt <= r.price) throw new Error('«قیمت قبل از تخفیف» باید بیشتر از قیمت باشد (یا خالی بماند).');
       if (r.stock < 0 || !Number.isInteger(r.stock)) throw new Error('موجودی باید عدد صحیح و نامنفی باشد.');
     }
 
@@ -69,7 +76,7 @@ if (Astro.request.method === 'POST') {
       inci: str(f.get('inci')) || null, ircCode: str(f.get('ircCode')) || null,
       badge: str(f.get('badge')) || null, shape: str(f.get('shape')) || 'dropper', glass: str(f.get('glass')) || '#FFFFFF',
       skinTypes: f.getAll('skinTypes').map(String).filter((x) => x in SKIN_TYPES),
-      sort: num(f.get('sort')) ?? 0, active: f.get('active') === 'on', details, updatedAt: new Date(),
+      sort: num(f.get('sort')) ?? 0, active: f.get('active') === 'on', details, updatedAt: new Date(), currency: cur.code,
     };
     const concernIds = f.getAll('concerns').map(Number).filter(Boolean);
     const ingredientIds = f.getAll('ingredients').map(Number).filter(Boolean);
@@ -82,7 +89,10 @@ if (Astro.request.method === 'POST') {
       const removeIds = rows.filter((r) => r.remove && r.id).map((r) => r.id!);
       if (removeIds.length) await tx.delete(s.variants).where(and(eq(s.variants.productId, pid!), inArray(s.variants.id, removeIds)));
       for (const [i, r] of keep.entries()) {
-        const v = { label: r.label, price: r.price!, compareAt: r.compareAt || null, stock: r.stock, sku: r.sku, sort: i };
+        const pricing = foreign
+          ? { basePrice: r.price!, baseCompareAt: r.compareAt || null, price: toToman(r.price!, cur.rate!), compareAt: r.compareAt ? toToman(r.compareAt, cur.rate!) : null }
+          : { basePrice: null, baseCompareAt: null, price: Math.round(r.price!), compareAt: r.compareAt ? Math.round(r.compareAt) : null };
+        const v = { label: r.label, ...pricing, stock: r.stock, sku: r.sku, sort: i };
         if (r.id) await tx.update(s.variants).set(v).where(and(eq(s.variants.id, r.id), eq(s.variants.productId, pid!)));
         else await tx.insert(s.variants).values({ ...v, productId: pid! });
       }
@@ -115,10 +125,11 @@ if (Astro.request.method === 'POST') {
   }
 }
 
-const [categories, concerns, ingredients] = await Promise.all([
+const [categories, concerns, ingredients, currencies] = await Promise.all([
   db.select().from(s.categories).orderBy(asc(s.categories.sort)),
   db.select().from(s.concerns).orderBy(asc(s.concerns.sort)),
   db.select().from(s.ingredients).orderBy(asc(s.ingredients.id)),
+  listCurrencies(),
 ]);
 const [p] = id ? await db.select().from(s.products).where(eq(s.products.id, id)) : [];
 if (id && !p) return new Response(null, { status: 404 });
@@ -129,7 +140,13 @@ const d: ProductDetails = p?.details ?? {};
 // After a failed save, re-show what the admin typed instead of the stored values.
 const v = (name: string, stored: unknown) => (submitted?.has(name) ? String(submitted.get(name)) : String(stored ?? ''));
 const faqRows = [...(d.faqs ?? []), ...Array(Math.max(2, 5 - (d.faqs?.length ?? 0))).fill({ q: '', a: '' })].slice(0, 10);
-const variantRows = [...variants.map((v) => ({ ...v, isNew: false })), ...[0, 1].map(() => ({ id: 0, label: '', price: 0, compareAt: null, stock: 0, sku: null, isNew: true }))];
+const currencyCode = submitted ? str(submitted.get('currency')) || TOMAN : p?.currency ?? TOMAN;
+const curNow = currencies.find((c) => c.code === currencyCode) ?? currencies.find((c) => c.code === TOMAN)!;
+// Inputs show the base price for foreign-currency products, the toman price otherwise.
+const variantRows = [
+  ...variants.map((v) => ({ ...v, shownPrice: p.currency !== TOMAN ? v.basePrice : v.price, shownCompare: p.currency !== TOMAN ? v.baseCompareAt : v.compareAt, isNew: false })),
+  ...[0, 1].map(() => ({ id: 0, label: '', price: 0, compareAt: null, shownPrice: null, shownCompare: null, stock: 0, sku: null, isNew: true })),
+];
 ---
 <AdminLayout title={isNew ? 'محصول جدید' : `ویرایش: ${p.nameEn}`} section="products" searchAction="/admin/products">
   {error && <p class="flash err" role="alert">{error}</p>}
@@ -164,16 +181,22 @@ const variantRows = [...variants.map((v) => ({ ...v, isNew: false })), ...[0, 1]
       </section>
 
       <section class="panel">
-        <div class="ph"><h2>حجم، قیمت و موجودی</h2></div>
+        <div class="ph"><h2>حجم، قیمت و موجودی</h2>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600">ارز قیمت‌گذاری
+            <select class="input" name="currency" data-currency style="min-height:36px;width:auto">
+              {currencies.map((c) => <option value={c.code} data-rate={c.rate ?? ''} data-name={c.name} selected={c.code === curNow.code} disabled={c.code !== TOMAN && !c.rate}>{c.name}{c.code !== TOMAN ? (c.rate ? ` (${c.rate.toLocaleString('fa-IR')} تومان)` : ' (نرخ ثبت نشده)') : ''}</option>)}
+            </select>
+          </label>
+        </div>
         <div class="scroll-x">
           <table class="tbl t-vars" style="min-width:640px">
-            <thead><tr><th>عنوان حجم</th><th>قیمت (تومان)</th><th>قیمت قبل از تخفیف</th><th>موجودی</th><th>SKU</th><th>حذف</th></tr></thead>
+            <thead><tr><th>عنوان حجم</th><th>قیمت (<span data-cur-name>{curNow.name}</span>)</th><th>قیمت قبل از تخفیف</th><th>موجودی</th><th>SKU</th><th>حذف</th></tr></thead>
             <tbody>
               {variantRows.map((row, i) => (
                 <tr>
                   <td><input type="hidden" name={`v_${i}_id`} value={row.isNew ? '' : row.id} /><input class="input" name={`v_${i}_label`} value={v(`v_${i}_label`, row.label)} placeholder={row.isNew ? 'حجم جدید، مثلاً ۳۰ میلی‌لیتر' : ''} aria-label="عنوان حجم" /></td>
-                  <td><input class="input en" name={`v_${i}_price`} inputmode="numeric" value={v(`v_${i}_price`, row.price || '')} style="text-align:left" aria-label="قیمت" /></td>
-                  <td><input class="input en" name={`v_${i}_compareAt`} inputmode="numeric" value={v(`v_${i}_compareAt`, row.compareAt ?? '')} style="text-align:left" aria-label="قیمت قبل از تخفیف" /></td>
+                  <td><input class="input en" name={`v_${i}_price`} inputmode="numeric" value={v(`v_${i}_price`, row.shownPrice ?? '')} style="text-align:left" aria-label="قیمت" data-amount /><span class="hint" data-toman style="display:block;margin-top:4px"></span></td>
+                  <td><input class="input en" name={`v_${i}_compareAt`} inputmode="numeric" value={v(`v_${i}_compareAt`, row.shownCompare ?? '')} style="text-align:left" aria-label="قیمت قبل از تخفیف" data-amount /><span class="hint" data-toman style="display:block;margin-top:4px"></span></td>
                   <td><input class="input en" name={`v_${i}_stock`} inputmode="numeric" value={v(`v_${i}_stock`, row.isNew ? '' : row.stock)} style="text-align:left;width:90px" aria-label="موجودی" /></td>
                   <td><input class="input en" name={`v_${i}_sku`} value={v(`v_${i}_sku`, row.sku ?? '')} style="text-align:left;width:120px" aria-label="SKU" /></td>
                   <td>{!row.isNew && <input type="checkbox" name={`v_${i}_remove`} aria-label="حذف این حجم" style="width:16px;height:16px;accent-color:#A3261B" />}</td>
@@ -182,7 +205,7 @@ const variantRows = [...variants.map((v) => ({ ...v, isNew: false })), ...[0, 1]
             </tbody>
           </table>
         </div>
-        <p class="mute pb" style="margin:0;font-size:13px">برای افزودن حجم، یکی از ردیف‌های خالی را پر کنید. «قیمت قبل از تخفیف» برای نمایش تخفیف در ترب و فروشگاه است.</p>
+        <p class="mute pb" style="margin:0;font-size:13px">برای افزودن حجم، یکی از ردیف‌های خالی را پر کنید. «قیمت قبل از تخفیف» برای نمایش تخفیف در ترب و فروشگاه است. برای محصولات وارداتی، قیمت را به ارز انتخاب‌شده وارد کنید؛ قیمت سایت = قیمت ارزی × نرخ، گرد به بالا تا {ROUND_TO.toLocaleString('fa-IR')} تومان، و با هر تغییر نرخ خودکار به‌روز می‌شود.</p>
       </section>
 
       <section class="panel">
@@ -268,3 +291,23 @@ const variantRows = [...variants.map((v) => ({ ...v, isNew: false })), ...[0, 1]
     </div>
   </form>
 </AdminLayout>
+
+<script>
+  // Live toman preview for foreign-currency prices (same rule as lib/currency.ts: round up to the next 10,000).
+  const sel = document.querySelector<HTMLSelectElement>('[data-currency]');
+  const fa = (n: number) => n.toLocaleString('fa-IR');
+  const toEn = (t: string) => t.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[,٬s]/g, '');
+  const update = () => {
+    const opt = sel?.selectedOptions[0];
+    const rate = Number(opt?.dataset.rate) || 0, foreign = sel?.value !== 'IRT';
+    document.querySelectorAll('[data-cur-name]').forEach((el) => { el.textContent = opt?.dataset.name ?? 'تومان'; });
+    document.querySelectorAll<HTMLInputElement>('[data-amount]').forEach((inp) => {
+      const out = inp.parentElement!.querySelector<HTMLElement>('[data-toman]')!;
+      const n = Number(toEn(inp.value));
+      out.textContent = foreign && rate && n > 0 ? '≈ ' + fa(Math.ceil(Math.round(n * rate * 100) / 100 / 10000) * 10000) + ' تومان' : '';
+    });
+  };
+  sel?.addEventListener('change', update);
+  document.querySelectorAll('[data-amount]').forEach((inp) => inp.addEventListener('input', update));
+  update();
+</script>

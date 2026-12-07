@@ -1,0 +1,163 @@
+---
+// Pricing currencies: current rates (toman per unit), automatic fetching from Navasan, manual rates, history.
+// Changing a rate reprices every product in that currency (base × rate, rounded up to 10,000 toman).
+import AdminLayout from '~/layouts/AdminLayout.astro';
+import { eq } from 'drizzle-orm';
+import { db, sql, schema as s } from '~/db';
+import { isUniqueViolation, num, str } from '~/lib/admin';
+import { config } from '~/lib/config';
+import { fa } from '~/lib/format';
+import { fetchRates, listCurrencies, MAX_JUMP, rateHistory, ROUND_TO, setRate, TOMAN } from '~/lib/currency';
+
+const back = (key: 'ok' | 'err', msg: string) => Astro.redirect(`/admin/currencies?${key}=${encodeURIComponent(msg)}`, 303);
+let error: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const action = str(f.get('action'));
+  const code = str(f.get('code')).toUpperCase();
+  try {
+    if (action === 'fetch') {
+      const r = await fetchRates();
+      if (!r.ok) return back('err', r.message);
+      const parts = [
+        r.updated.length ? r.updated.map((u) => `${u.code}: ${u.rate.toLocaleString('fa-IR')} تومان (${fa(u.repriced)} قیمت به‌روز شد)`).join('، ') : 'نرخ‌ها تغییری نکرده بودند',
+        ...(r.held.length ? [`نگه داشته شد: ${r.held.map((h) => h.code).join('، ')}`] : []),
+      ];
+      return back('ok', `${r.message} ${parts.join(' · ')}`);
+    }
+    if (action === 'save') {
+      const [c] = await db.select().from(s.currencies).where(eq(s.currencies.code, code));
+      if (!c) return back('err', 'ارز پیدا نشد.');
+      const name = str(f.get('name')), symbol = str(f.get('symbol'));
+      if (!name || !symbol) throw new Error('نام و نماد ارز لازم است.');
+      await db.update(s.currencies).set({
+        name, symbol, source: c.code === TOMAN ? null : str(f.get('source')) || null, auto: c.code !== TOMAN && f.get('auto') === 'on',
+      }).where(eq(s.currencies.code, code));
+      const rate = num(f.get('rate'));
+      if (c.code !== TOMAN && rate != null && rate !== c.rate) {
+        const n = await setRate(code, rate, 'manual');
+        return back('ok', `نرخ ${name} ثبت شد و ${fa(n)} قیمت به‌روز شد.`);
+      }
+      return back('ok', `${name} ذخیره شد.`);
+    }
+    if (action === 'delete') {
+      if (code === TOMAN) throw new Error('تومان قابل حذف نیست.');
+      const [{ n }] = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM products WHERE currency = ${code}`;
+      if (n > 0) throw new Error(`${fa(n)} محصول با این ارز قیمت‌گذاری شده است؛ اول ارز آن‌ها را عوض کنید.`);
+      await db.delete(s.currencies).where(eq(s.currencies.code, code));
+      return back('ok', `ارز ${code} حذف شد.`);
+    }
+    if (action === 'add') {
+      const name = str(f.get('name')), symbol = str(f.get('symbol')) || code, rate = num(f.get('rate'));
+      if (!/^[A-Z]{3}$/.test(code)) throw new Error('کد ارز باید سه حرف لاتین باشد، مثلاً EUR.');
+      if (!name) throw new Error('نام ارز لازم است.');
+      if (rate != null && !(rate > 0)) throw new Error('نرخ باید عددی بزرگ‌تر از صفر باشد.');
+      const [{ max }] = await sql<{ max: number }[]>`SELECT coalesce(max(sort), 0)::int AS max FROM currencies`;
+      await db.insert(s.currencies).values({ code, name, symbol, source: str(f.get('source')) || null, auto: f.get('auto') === 'on', sort: max + 1 });
+      if (rate) await setRate(code, rate, 'manual');
+      return back('ok', `ارز ${name} اضافه شد.`);
+    }
+  } catch (e: any) {
+    error = isUniqueViolation(e) ? 'این کد ارز قبلاً اضافه شده است.' : e instanceof Error && !(e as any).code ? e.message : 'انجام نشد. لطفاً دوباره تلاش کنید.';
+    if (!(e instanceof Error) || (e as any).code) console.error('[admin] currencies', e);
+  }
+}
+
+const currencies = await listCurrencies();
+const counts = Object.fromEntries((await sql<{ currency: string; n: number }[]>`SELECT currency, count(*)::int AS n FROM products GROUP BY currency`).map((r) => [r.currency, r.n]));
+const history = Object.fromEntries(await Promise.all(currencies.filter((c) => c.code !== TOMAN).map(async (c) => [c.code, await rateHistory(c.code, 6)] as const)));
+const [fetchState] = await sql<{ value: { slot: string; attempts: number; done: boolean } }[]>`SELECT value FROM settings WHERE key = 'rates.fetch'`;
+const when = (d: Date | null) => (d ? new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran', dateStyle: 'medium', timeStyle: 'short' }).format(d) : '—');
+const rateText = (n: number | null) => (n == null ? 'ثبت نشده' : `${n.toLocaleString('fa-IR')} تومان`);
+const SOURCES: Record<string, string> = { navasan: 'نوسان', manual: 'دستی', held: 'نگه داشته شد' };
+---
+<AdminLayout title="ارزها و نرخ‌ها" section="currencies">
+  {error && <p class="flash err" role="alert">{error}</p>}
+
+  <section class="panel">
+    <div class="ph"><h2>دریافت خودکار نرخ</h2></div>
+    <div class="pb" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.9;max-width:720px">
+        {config.navasanKey
+          ? <p style="margin:0">نرخ ارزهای «خودکار» هر روز ساعت <b>۹ صبح</b> و <b>۹ شب</b> (به وقت تهران) از نوسان دریافت می‌شود و قیمت محصولات همان ارز به‌روز می‌شود.</p>
+          : <p style="margin:0;color:#A3261B">کلید API نوسان روی سرور تنظیم نشده است (NAVASAN_API_KEY)؛ تا آن زمان نرخ‌ها را دستی وارد کنید.</p>}
+        <p class="mute" style="margin:0">قیمت تومانی = قیمت ارزی × نرخ، گرد به بالا تا {ROUND_TO.toLocaleString('fa-IR')} تومان. اگر نرخ جدید بیش از {fa(MAX_JUMP * 100)}٪ با نرخ فعلی فاصله داشته باشد، اعمال نمی‌شود تا شما تأیید کنید.{fetchState && <> آخرین نوبت: <span dir="ltr">{fetchState.value.slot}</span> ({fetchState.value.done ? 'انجام شد' : `ناموفق، ${fa(fetchState.value.attempts)} تلاش`}).</>}</p>
+      </div>
+      <form method="post"><input type="hidden" name="action" value="fetch" />
+        <button class="btn btn-dark" disabled={!config.navasanKey}>دریافت نرخ‌ها از نوسان (همین حالا)</button>
+      </form>
+    </div>
+  </section>
+
+  <div class="cur-grid">
+    {currencies.map((c) => (
+      <section class="panel" aria-labelledby={`cur-${c.code}`}>
+        <div class="ph">
+          <h2 id={`cur-${c.code}`}>{c.name} <span class="en mute" style="font-weight:400">{c.code}</span></h2>
+          <span class="mute" style="font-size:13px">{fa(counts[c.code] ?? 0)} محصول</span>
+        </div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:14px">
+          {c.code === TOMAN
+            ? <p style="margin:0;font-size:14px;line-height:1.9" class="mute">ارز پایه‌ی سایت. قیمت محصولات تومانی همان عددی است که وارد می‌کنید (بدون گرد کردن).</p>
+            : <>
+                <p style="margin:0;font-size:22px;font-weight:700">۱ {c.symbol} = {rateText(c.rate)}</p>
+                <p class="mute" style="margin:0;font-size:13px">آخرین تغییر: {when(c.rateAt)}{c.auto && c.source ? ` · خودکار از نوسان (${c.source})` : ' · فقط دستی'}</p>
+                {c.note && <p class="flash err" style="margin:0">{c.note}</p>}
+              </>}
+          <form method="post" class="grid2">
+            <input type="hidden" name="action" value="save" /><input type="hidden" name="code" value={c.code} />
+            <label class="field">نام<input class="input" name="name" value={c.name} required /></label>
+            <label class="field">نماد<input class="input" name="symbol" value={c.symbol} required /></label>
+            {c.code !== TOMAN && <>
+              <label class="field">نرخ دستی (تومان)<input class="input en" name="rate" inputmode="decimal" value={c.rate ?? ''} style="text-align:left" placeholder="مثلاً 186500" /></label>
+              <label class="field">نماد در نوسان<input class="input en" name="source" value={c.source ?? ''} style="text-align:left" placeholder="usd_sell" /></label>
+              <label class="cbx full"><input type="checkbox" name="auto" checked={c.auto} />به‌روزرسانی خودکار از نوسان (دو بار در روز)</label>
+            </>}
+            <div class="full" style="display:flex;flex-wrap:wrap;gap:8px">
+              <button class="btn btn-dark btn-sm">ذخیره</button>
+            </div>
+          </form>
+          {c.code !== TOMAN && !(counts[c.code] > 0) && (
+            <form method="post" data-confirm-delete><input type="hidden" name="action" value="delete" /><input type="hidden" name="code" value={c.code} />
+              <button class="rowbtn" style="color:#A3261B">حذف این ارز</button>
+            </form>
+          )}
+          {history[c.code]?.length > 0 && (
+            <details>
+              <summary style="cursor:pointer;font-size:13px;font-weight:600">تاریخچه‌ی نرخ</summary>
+              <ul style="list-style:none;margin:8px 0 0;padding:0;font-size:13px">
+                {history[c.code].map((h) => <li style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #ECEDE8"><span>{rateText(h.rate)} <span class="mute">· {SOURCES[h.source] ?? h.source}</span></span><span class="mute">{when(h.createdAt)}</span></li>)}
+              </ul>
+            </details>
+          )}
+        </div>
+      </section>
+    ))}
+
+    <form class="panel" method="post">
+      <div class="ph"><h2>افزودن ارز</h2></div>
+      <div class="pb grid2">
+        <input type="hidden" name="action" value="add" />
+        <label class="field">کد (سه حرف)<input class="input en" name="code" required maxlength="3" placeholder="EUR" style="text-align:left;text-transform:uppercase" /></label>
+        <label class="field">نام<input class="input" name="name" required placeholder="یورو" /></label>
+        <label class="field">نماد<input class="input" name="symbol" placeholder="€" /></label>
+        <label class="field">نرخ (تومان)<input class="input en" name="rate" inputmode="decimal" style="text-align:left" /></label>
+        <label class="field full">نماد در نوسان <span class="hint">مثلاً eur؛ خالی = فقط دستی</span><input class="input en" name="source" style="text-align:left" /></label>
+        <label class="cbx full"><input type="checkbox" name="auto" checked />به‌روزرسانی خودکار از نوسان</label>
+        <div class="full"><button class="btn btn-dark btn-sm">افزودن</button></div>
+      </div>
+    </form>
+  </div>
+</AdminLayout>
+
+<style>
+  .cur-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+  @media (max-width: 420px) { .cur-grid { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-confirm-delete]').forEach((f) => f.addEventListener('submit', (e) => {
+    if (!confirm('این ارز حذف شود؟')) e.preventDefault();
+  }));
+</script>

@@ -64,6 +64,13 @@
       "when": 1796675991722,
       "tag": "0008_rename_makeup_category",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796677173928,
+      "tag": "0009_currencies",
+      "breakpoints": true
     }
   ]
 }

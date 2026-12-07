@@ -112,6 +112,7 @@ Each environment directory has its own `.env` (`chmod 600`), copied from `.env.e
 | `SMS_PROVIDER` | `kavenegar` (or `console` before launch) | Ignored (forced to `console`; OTP codes appear in `sh deploy/dc.sh staging logs app`) |
 | `FIXED_OTP_CODE` | Not used (forced empty by `compose.prod.yml`) | **Temporary:** every staging login code is `11111` by default. Admin rights still need the number in `ADMIN_PHONES`. To turn it off, add an empty `FIXED_OTP_CODE=` line and run `sh deploy/dc.sh staging up -d app`. |
 | `KAVENEGAR_API_KEY` / `KAVENEGAR_OTP_TEMPLATE` / `KAVENEGAR_SENDER` | **ASK** (template default `lumiere-otp`) | Not needed |
+| `NAVASAN_API_KEY` | Exchange rates for imported products, fetched at 09:00 and 21:00 Tehran (**ASK**; free key from Telegram `@navasan_contact_bot`: 120 requests/month, valid 3 months) | Optional. Use a **different** key from production, or leave it empty and type rates in Admin › Currencies (the free quota fits one environment only) |
 | `ADMIN_PHONES` | Comma-separated admin mobile numbers, **ASK** | Who may log in as admin on staging. These users also **keep their real data** when staging is refreshed (§9). |
 | `BACKUP_RCLONE_REMOTE` | Off-server backup target, e.g. `remote:bucket/lumiere`, **ASK** | Leave unset |
 | `STAGING_APP_MEM`, `STAGING_DB_MEM`, `STAGING_NGINX_MEM`, `STAGING_NODE_HEAP_MB`, `STAGING_PG_SHARED_BUFFERS`, `STAGING_PG_CACHE_SIZE` | Not used | Optional overrides. Defaults: `384m`, `512m`, `64m`, `256`, `128MB`, `384MB`. If you raise `STAGING_APP_MEM`, keep the heap about 2/3 of it. |

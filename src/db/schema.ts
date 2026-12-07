@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
-  pgTable, serial, integer, bigint, text, varchar, boolean, timestamp, real, primaryKey, index, uniqueIndex, pgEnum, jsonb,
+  pgTable, serial, integer, bigint, text, varchar, boolean, timestamp, real, primaryKey, index, uniqueIndex, pgEnum, jsonb, numeric,
 } from 'drizzle-orm/pg-core';
 
 export type ProductDetails = {
@@ -122,6 +122,9 @@ export const products = pgTable('products', {
   details: jsonb('details').$type<ProductDetails>().notNull().default({}),
   active: boolean('active').notNull().default(true),
   sort: integer('sort').notNull().default(0),
+  // Pricing currency. IRT (toman): sizes are priced directly. Otherwise each size has a base price in this currency and
+  // its toman price is derived from the currency's rate (lib/currency.ts), recomputed whenever the rate changes.
+  currency: text('currency').notNull().default('IRT').references(() => currencies.code),
   createdAt: createdAt(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index('products_category_idx').on(t.categoryId)]);
@@ -130,8 +133,10 @@ export const variants = pgTable('variants', {
   id: serial('id').primaryKey(),
   productId: integer('product_id').notNull().references(() => products.id, { onDelete: 'cascade' }),
   label: text('label').notNull(),
-  price: money('price').notNull(),
+  price: money('price').notNull(), // toman; for foreign-currency products derived from basePrice (lib/currency.ts)
   compareAt: money('compare_at'),
+  basePrice: numeric('base_price', { precision: 14, scale: 2, mode: 'number' }), // in the product's currency; null for toman products
+  baseCompareAt: numeric('base_compare_at', { precision: 14, scale: 2, mode: 'number' }),
   stock: integer('stock').notNull().default(0),
   sku: text('sku'),
   sort: integer('sort').notNull().default(0),
@@ -350,3 +355,27 @@ export const routineHistory = pgTable('routine_history', {
   savedAt: timestamp('saved_at', { withTimezone: true }).notNull(), // when that routine became current
   createdAt: createdAt(), // when it was archived
 }, (t) => [index('routine_history_user_idx').on(t.userId)]);
+
+// Pricing currencies. IRT (toman) is fixed at rate 1; others hold "toman per unit", fetched twice a day from Navasan
+// (source = its symbol, e.g. usd_sell) when auto is on, or typed in Admin › Currencies.
+export const currencies = pgTable('currencies', {
+  code: text('code').primaryKey(), // IRT | USD | AED | ...
+  name: text('name').notNull(),
+  symbol: text('symbol').notNull(),
+  rate: numeric('rate', { precision: 14, scale: 2, mode: 'number' }), // toman per 1 unit; null until first set
+  source: text('source'), // Navasan item symbol; null = manual only
+  auto: boolean('auto').notNull().default(true),
+  rateAt: timestamp('rate_at', { withTimezone: true }),
+  note: text('note'), // last fetch problem shown in the admin, e.g. a held-back jump
+  sort: integer('sort').notNull().default(0),
+  createdAt: createdAt(),
+});
+
+// Every rate change (automatic, manual, or held back by the safety check), newest first in the admin.
+export const currencyRates = pgTable('currency_rates', {
+  id: serial('id').primaryKey(),
+  code: text('code').notNull().references(() => currencies.code, { onDelete: 'cascade' }),
+  rate: numeric('rate', { precision: 14, scale: 2, mode: 'number' }).notNull(),
+  source: text('source').notNull(), // navasan | manual | held
+  createdAt: createdAt(),
+}, (t) => [index('currency_rates_code_idx').on(t.code, t.createdAt)]);
