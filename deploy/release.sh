@@ -56,6 +56,10 @@ fi
 confirm "release commit $SHA ($(git log -1 --format=%s "$SHA")) as $IMAGE, SITE_URL=$SITE_URL, REGISTRY=${REGISTRY:-<none>}"
 
 git checkout --quiet --detach "$SHA"
+# The helpers above came from the old checkout; reload them from the new one, so the smoke test checks
+# the pages of the version being released (its SMOKE_PAGES), not the previous version's.
+# shellcheck source=lib.sh
+. "$ENV_DIR/deploy/lib.sh"
 say "building $IMAGE"
 APP_IMAGE="$IMAGE" dc build app
 

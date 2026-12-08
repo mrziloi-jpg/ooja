@@ -39,6 +39,12 @@ confirm "roll back from ${CURRENT:-<unknown>} to $TARGET"
 since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 dc up -d --no-deps --force-recreate app
 wait_for_migrations "$since"
+# The checkout may be newer than the image: smoke-test the pages of the version rolled back to.
+tmp=$(mktemp)
+if git -C "$ENV_DIR" show "${TARGET#lumiere-app:"$ENV"-}:deploy/lib.sh" > "$tmp" 2>/dev/null; then
+  SMOKE_PAGES=$(. "$tmp"; echo "$SMOKE_PAGES")
+fi
+rm -f "$tmp"
 smoke || die "rolled back to $TARGET but the smoke test fails; check  sh deploy/dc.sh $ENV logs app"
 flush_cache
 say "now running $TARGET on $ENV (was ${CURRENT:-unknown})"
