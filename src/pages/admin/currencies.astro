@@ -80,8 +80,8 @@ const rateText = (n: number | null) => (n == null ? 'ثبت نشده' : `${n.toL
     <div class="ph"><h2>دریافت خودکار نرخ</h2></div>
     <div class="pb" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
       <div style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.9;max-width:720px">
-        <p style="margin:0">نرخ ارزهای «خودکار» هر روز ساعت <b>۹ صبح</b> و <b>۹ شب</b> (به وقت تهران) دریافت می‌شود و قیمت محصولات همان ارز به‌روز می‌شود. منبع اصلی <b>priceto.day</b> (رایگان، نرخ بازار آزاد از tgju) است{config.navasanKey ? '، سپس نوسان' : ''}؛ اگر در دسترس نباشد، دلار از قیمت تتر در <b>والکس</b> و درهم از دلار (÷ ۳٫۶۷۲۵) محاسبه می‌شود.</p>
-        <p class="mute" style="margin:0">قیمت تومانی = قیمت ارزی × نرخ، گرد به بالا تا {ROUND_TO.toLocaleString('fa-IR')} تومان. اگر نرخ جدید بیش از {fa(MAX_JUMP * 100)}٪ با نرخ فعلی فاصله داشته باشد، اعمال نمی‌شود تا شما تأیید کنید. نرخ دلار و درهم با قیمت تتر در والکس هم مقایسه می‌شود و اگر بیش از {fa(MAX_SPREAD * 100)}٪ اختلاف داشته باشد، اعمال نمی‌شود.{fetchState && <> آخرین نوبت: <span dir="ltr">{fetchState.value.slot}</span> ({fetchState.value.done ? 'انجام شد' : `ناموفق، ${fa(fetchState.value.attempts)} تلاش`}).</>}</p>
+        <p style="margin:0">نرخ ارزهای «خودکار» هر روز ساعت <b>۹ صبح</b> و <b>۹ شب</b> (به وقت تهران) دریافت می‌شود و قیمت محصولات همان ارز به‌روز می‌شود. منبع اصلی <b>والکس</b> است: دلار از قیمت تتر و درهم از دلار (÷ ۳٫۶۷۲۵) محاسبه می‌شود. ارزهای دیگر، و دلار و درهم وقتی والکس در دسترس نباشد، از <b>priceto.day</b>{config.navasanKey ? ' یا نوسان' : ''} گرفته می‌شوند.</p>
+        <p class="mute" style="margin:0">قیمت تومانی = قیمت ارزی × نرخ، گرد به بالا تا {ROUND_TO.toLocaleString('fa-IR')} تومان. اگر نرخ جدید بیش از {fa(MAX_JUMP * 100)}٪ با نرخ فعلی فاصله داشته باشد، اعمال نمی‌شود تا شما تأیید کنید. نرخ والکس، اگر منبع دوم در دسترس باشد، با آن هم مقایسه می‌شود و اگر بیش از {fa(MAX_SPREAD * 100)}٪ اختلاف داشته باشد، اعمال نمی‌شود.{fetchState && <> آخرین نوبت: <span dir="ltr">{fetchState.value.slot}</span> ({fetchState.value.done ? 'انجام شد' : `ناموفق، ${fa(fetchState.value.attempts)} تلاش`}).</>}</p>
       </div>
       <form method="post"><input type="hidden" name="action" value="fetch" />
         <button class="btn btn-dark">دریافت نرخ‌ها (همین حالا)</button>
@@ -143,7 +143,7 @@ const rateText = (n: number | null) => (n == null ? 'ثبت نشده' : `${n.toL
         <label class="field">نماد<input class="input" name="symbol" placeholder="€" /></label>
         <label class="field">نرخ (تومان)<input class="input en" name="rate" inputmode="decimal" style="text-align:left" /></label>
         <label class="field full">نماد در نوسان <span class="hint">اختیاری؛ فقط با کلید نوسان</span><input class="input en" name="source" style="text-align:left" /></label>
-        <label class="cbx full"><input type="checkbox" name="auto" checked />به‌روزرسانی خودکار <span class="hint">(priceto.day همه‌ی ارزها را ندارد؛ اگر نرخی نیامد، دستی وارد کنید)</span></label>
+        <label class="cbx full"><input type="checkbox" name="auto" checked />به‌روزرسانی خودکار <span class="hint">(والکس فقط دلار و درهم را دارد و priceto.day همه‌ی ارزها را ندارد؛ اگر نرخی نیامد، دستی وارد کنید)</span></label>
         <div class="full"><button class="btn btn-dark btn-sm">افزودن</button></div>
       </div>
     </form>
