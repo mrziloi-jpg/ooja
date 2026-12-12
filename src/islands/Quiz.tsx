@@ -78,11 +78,11 @@ export default function Quiz({ products }: Props) {
     return (
       <section class="wrap" style="padding-top:40px;max-width:820px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
-          <button type="button" onClick={() => setStep(step - 1)} style="background:none;border:0;font-size:14px;font-weight:600;min-height:44px;color:#4A4244">→ قبلی</button>
+          <button type="button" onClick={() => setStep(step - 1)} style="background:none;border:0;font-size:14px;font-weight:600;min-height:44px;color:#161415">→ قبلی</button>
           <span style="font-size:14px;color:#6E6163">سؤال {fa(step + 1)} از {fa(QUESTIONS.length)}</span>
         </div>
         <div role="progressbar" aria-valuemin={0} aria-valuemax={QUESTIONS.length} aria-valuenow={step + 1} aria-label="پیشرفت تست" style="height:3px;background:#F6DCE2;display:flex;margin-bottom:40px">
-          <div style={`width:${Math.round(((step + (answered ? 1 : 0)) / QUESTIONS.length) * 100)}%;background:#4A4244;transition:width .35s ease`} />
+          <div style={`width:${Math.round(((step + (answered ? 1 : 0)) / QUESTIONS.length) * 100)}%;background:#161415;transition:width .35s ease`} />
         </div>
         <div class="qpop" key={step} style="display:flex;flex-direction:column;gap:18px">
           <h1 ref={heading} tabIndex={-1} style="margin:0;font-size:clamp(26px,3vw,38px);font-weight:700;line-height:1.4;outline:none">{q.title}</h1>
@@ -140,7 +140,7 @@ export default function Quiz({ products }: Props) {
         if (!p) return null;
         return (
           <a href={`/p/${slug}`} style="display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #F8E1E6;text-decoration:none">
-            <span style="flex:0 0 26px;height:26px;border:1px solid #4A4244;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{fa(i + 1)}</span>
+            <span style="flex:0 0 26px;height:26px;border:1px solid #161415;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{fa(i + 1)}</span>
             <span class="qthumb" style="flex:0 0 52px;height:64px">
               {p.image ? <img src={`${p.image}-480.webp`} alt="" width={52} height={64} style="width:52px;height:64px;object-fit:cover" loading="lazy" /> : <span class="qvial" aria-hidden="true" style={`background:${p.glass}`} />}
             </span>
@@ -157,7 +157,7 @@ export default function Quiz({ products }: Props) {
 
   return (
     <section>
-      <div style="background:#4A4244;color:#FFFFFF">
+      <div style="background:#161415;color:#FFFFFF">
         <div class="wrap" style="padding-top:56px;padding-bottom:56px;display:flex;flex-direction:column;gap:16px">
           <button type="button" onClick={() => { setAdded(false); setStep(QUESTIONS.length - 1); }} style="align-self:flex-start;background:none;border:0;padding:0;min-height:44px;font-size:14px;font-weight:600;color:#FFFFFF">→ بازگشت به سؤال قبل و ویرایش پاسخ‌ها</button>
           <p style="margin:0;font-size:14px;font-weight:600;color:#FCC7D5">نتیجه‌ی تست پوست شما</p>
@@ -203,7 +203,7 @@ export default function Quiz({ products }: Props) {
             ))}
           </div>
         )}
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #4A4244;padding-top:20px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #161415;padding-top:20px">
           <p style="margin:0;font-size:15px">{fa(count)} عدد از {fa(chosen.length)} محصول · <strong>{money(total)}</strong></p>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
             <button type="button" class="btn btn-dark" disabled={added || !chosen.length} onClick={async () => {

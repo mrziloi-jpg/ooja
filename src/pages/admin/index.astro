@@ -49,9 +49,9 @@ const [[kpi], [prev], series, top, action, low, consults] = await Promise.all([
 ]);
 
 const delta = (a: number, b: number) => {
-  if (!b) return a ? { text: 'جدید', color: '#4A4244' } : { text: '—', color: '#6E6163' };
+  if (!b) return a ? { text: 'جدید', color: '#161415' } : { text: '—', color: '#6E6163' };
   const d = Math.round(((a - b) / b) * 100);
-  return { text: `${d >= 0 ? '+' : '−'}${fa(Math.abs(d))}٪`, color: d < 0 ? '#A3261B' : '#4A4244' };
+  return { text: `${d >= 0 ? '+' : '−'}${fa(Math.abs(d))}٪`, color: d < 0 ? '#A3261B' : '#161415' };
 };
 const aov = kpi.orders ? Math.round(kpi.sales / kpi.orders) : 0;
 const prevAov = prev.orders ? Math.round(prev.sales / prev.orders) : 0;
@@ -73,9 +73,9 @@ const topMax = Math.max(1, ...top.map((t) => t.units));
 <AdminLayout title="داشبورد" section="dash">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px">
     <p style="margin:0;font-size:14px;color:#6E6163">خلاصه‌ی عملکرد فروشگاه</p>
-    <nav aria-label="بازه‌ی زمانی" style="display:flex;background:#FFFFFF;border:1px solid #4A4244">
+    <nav aria-label="بازه‌ی زمانی" style="display:flex;background:#FFFFFF;border:1px solid #161415">
       {Object.entries(RANGES).map(([k, l]) => (
-        <a href={`/admin?range=${k}`} aria-current={range === k ? 'page' : undefined} style={`min-height:36px;padding:0 14px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;text-decoration:none;${range === k ? 'background:#4A4244;color:#FFFFFF' : ''}`}>{l}</a>
+        <a href={`/admin?range=${k}`} aria-current={range === k ? 'page' : undefined} style={`min-height:36px;padding:0 14px;display:inline-flex;align-items:center;font-size:14px;font-weight:600;text-decoration:none;${range === k ? 'background:#161415;color:#FFFFFF' : ''}`}>{l}</a>
       ))}
     </nav>
   </div>
@@ -98,7 +98,7 @@ const topMax = Math.max(1, ...top.map((t) => t.units));
           {[0.5, 1].map((f) => (
             <div style={`position:absolute;left:0;right:0;bottom:${f * 100}%;border-top:1px dashed #F6DCE2`}><span style="position:absolute;top:-9px;right:0;font-size:11px;color:#756A6C;background:#FFFFFF;padding-left:4px">{group(max * f / 1_000_000)} م</span></div>
           ))}
-          <div class="bars" role="img" aria-label={`نمودار فروش ${RANGES[range]}`} style="position:absolute;inset:0 32px 0 0;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid #4A4244">
+          <div class="bars" role="img" aria-label={`نمودار فروش ${RANGES[range]}`} style="position:absolute;inset:0 32px 0 0;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid #161415">
             {series.map((x) => (
               <button type="button" class="hit" data-label={`${label(x)} · ${money(Number(x.sales))}`} aria-label={`${label(x)}: ${money(Number(x.sales))}`}>
                 <span class="bar" style={`height:${Math.round((Number(x.sales) / max) * 100)}%;display:block;width:100%`}></span>
@@ -118,7 +118,7 @@ const topMax = Math.max(1, ...top.map((t) => t.units));
         {top.map((t) => (
           <div style="display:flex;flex-direction:column;gap:6px">
             <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span class="en" style="font-weight:600">{t.name}</span><span>{fa(t.units)} عدد</span></div>
-            <div style="height:6px;background:#F8E1E6;display:flex"><div style={`width:${Math.round((t.units / topMax) * 100)}%;background:#4A4244`}></div></div>
+            <div style="height:6px;background:#F8E1E6;display:flex"><div style={`width:${Math.round((t.units / topMax) * 100)}%;background:#161415`}></div></div>
           </div>
         ))}
       </div>

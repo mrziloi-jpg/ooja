@@ -23,12 +23,12 @@ const REASON: Record<string, string> = { order: 'خرید سفارش', redeem: '
 ---
 <AccountLayout title="امتیازها و باشگاه مشتریان" section="points">
   <h1 class="acc-h">امتیازها و باشگاه مشتریان</h1>
-  <div class="card" style="background:#4A4244;color:#FFFFFF;border-color:#4A4244">
+  <div class="card" style="background:#161415;color:#FFFFFF;border-color:#161415">
     <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px">
       <span style="font-size:40px;font-weight:300">{fa(u.points)} امتیاز</span>
       <span style="font-size:14px;color:#E3C7CE">سطح فعلی: {tier.tier}</span>
     </div>
-    <div style="height:4px;background:#2F2A2B;display:flex" role="img" aria-label={`${fa(tier.pct)} درصد تا سطح بعد`}><div style={`width:${tier.pct}%;background:#FFFFFF`}></div></div>
+    <div style="height:4px;background:#2A2627;display:flex" role="img" aria-label={`${fa(tier.pct)} درصد تا سطح بعد`}><div style={`width:${tier.pct}%;background:#FFFFFF`}></div></div>
     <p style="margin:0;font-size:14px;color:#E3C7CE">{tier.next ? `${money(tier.toNext)} خرید دیگر تا سطح ${tier.next}` : 'شما در بالاترین سطح باشگاه هستید.'} · هر ۱۰٬۰۰۰ تومان خرید = ۱ امتیاز</p>
   </div>
 

@@ -45,8 +45,8 @@ const returnable = canRequestReturn(o, events);
 
   <ol class="track" aria-label="وضعیت ارسال" style={`grid-template-columns:repeat(${steps.length},minmax(0,1fr))`}>
     {steps.map((st) => (
-      <li style={`border-top-color:${st.reached ? '#4A4244' : '#F6DCE2'}`} aria-current={st.current ? 'step' : undefined}>
-        <span style={`font-size:14px;font-weight:${st.current ? 800 : 500};color:${st.reached ? '#4A4244' : '#ABA1A3'}`}>{st.label}</span>
+      <li style={`border-top-color:${st.reached ? '#161415' : '#F6DCE2'}`} aria-current={st.current ? 'step' : undefined}>
+        <span style={`font-size:14px;font-weight:${st.current ? 800 : 500};color:${st.reached ? '#161415' : '#ABA1A3'}`}>{st.label}</span>
         <span style="font-size:13px;color:#6E6163">{st.time}</span>
       </li>
     ))}
@@ -73,7 +73,7 @@ const returnable = canRequestReturn(o, events);
         <div style="display:flex;justify-content:space-between"><dt>ارسال</dt><dd style="margin:0">{o.shipCost ? money(o.shipCost) : 'رایگان'}</dd></div>
         {o.creditUsed > 0 && <div style="display:flex;justify-content:space-between"><dt>اعتبار باشگاه</dt><dd style="margin:0">− {money(o.creditUsed)}</dd></div>}
       </dl>
-      <div style="display:flex;justify-content:space-between;border-top:1px solid #4A4244;padding-top:12px;font-weight:700"><span>مبلغ کل</span><span>{money(o.total)}</span></div>
+      <div style="display:flex;justify-content:space-between;border-top:1px solid #161415;padding-top:12px;font-weight:700"><span>مبلغ کل</span><span>{money(o.total)}</span></div>
     </div>
     <div class="card" style="flex:1 1 260px">
       <p style="margin:0;font-size:15px;font-weight:700">ارسال به</p>
@@ -86,7 +86,7 @@ const returnable = canRequestReturn(o, events);
   </div>
 
   {returnable && (
-    <details class="card" style="border-color:#4A4244">
+    <details class="card" style="border-color:#161415">
       <summary style="cursor:pointer;font-size:15px;font-weight:700">درخواست مرجوعی</summary>
       <form method="post" style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
         <input type="hidden" name="action" value="return" />

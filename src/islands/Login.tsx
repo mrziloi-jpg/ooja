@@ -105,7 +105,7 @@ export default function Login({ next }: { next: string }) {
           <label class="field">تاریخ تولد (اختیاری، برای هدیه‌ی تولد)
             <input class="input" placeholder="مثلاً ۱۲ اردیبهشت" value={profile.birthDate} onInput={(e) => setProfile({ ...profile, birthDate: (e.target as HTMLInputElement).value })} />
           </label>
-          <label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" checked={profile.smsOptIn} onChange={(e) => setProfile({ ...profile, smsOptIn: (e.target as HTMLInputElement).checked })} style="width:18px;height:18px;accent-color:#4A4244" />اخبار و تخفیف‌ها را پیامک کنید</label>
+          <label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" checked={profile.smsOptIn} onChange={(e) => setProfile({ ...profile, smsOptIn: (e.target as HTMLInputElement).checked })} style="width:18px;height:18px;accent-color:#161415" />اخبار و تخفیف‌ها را پیامک کنید</label>
           {err && <p role="alert" class="err-t" style="margin:0">{err}</p>}
           <button type="submit" class="btn btn-dark" disabled={busy}>ساخت حساب</button>
         </form>

@@ -110,7 +110,7 @@ const utm = od?.utm as Record<string, string> | null;
             <tbody>
               {rows.map((o) => (
                 <tr class:list={{ sel: o.code === openCode }}>
-                  <td><input type="checkbox" name="ids" value={o.id} aria-label={`انتخاب سفارش ${o.code}`} style="width:16px;height:16px;accent-color:#4A4244" /></td>
+                  <td><input type="checkbox" name="ids" value={o.id} aria-label={`انتخاب سفارش ${o.code}`} style="width:16px;height:16px;accent-color:#161415" /></td>
                   <td><a class="rowbtn en" href={link({ open: o.code })}>{o.code}</a></td>
                   <td>{o.firstName} {o.lastName}</td>
                   <td>{o.city}</td>
@@ -156,7 +156,7 @@ const utm = od?.utm as Record<string, string> | null;
               <div style="display:flex;justify-content:space-between"><dt>ارسال</dt><dd style="margin:0">{od.shipCost ? money(od.shipCost) : 'رایگان'}</dd></div>
               {od.creditUsed > 0 && <div style="display:flex;justify-content:space-between"><dt>اعتبار باشگاه</dt><dd style="margin:0">− {money(od.creditUsed)}</dd></div>}
             </dl>
-            <div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid #4A4244;padding-top:8px"><span>جمع</span><span>{money(od.total)}</span></div>
+            <div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid #161415;padding-top:8px"><span>جمع</span><span>{money(od.total)}</span></div>
             <span class="mute">پرداخت: {PAY_LABELS[od.payMethod] ?? od.payMethod}{od.gatewayRef && <> · کد پیگیری: <span class="en">{od.gatewayRef}</span></>} · ارسال: {SHIP_LABELS[od.shipMethod]}</span>
             {utm && (utm.utm_source || utm.ref) && <span class="mute">منبع: <span class="en">{[utm.utm_source, utm.utm_campaign, utm.ref].filter(Boolean).join(' / ')}</span></span>}
           </div>

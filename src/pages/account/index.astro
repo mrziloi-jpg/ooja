@@ -32,7 +32,7 @@ const goal = GOALS.find((g) => g.id === u.goal);
   {!u.firstName && <p style="margin:0;font-size:14px">برای پیشنهادهای دقیق‌تر، <a href="/account/profile" style="text-decoration:underline">اطلاعات حساب</a> را کامل کنید.</p>}
 
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
-    <div class="card" style="background:#4A4244;color:#FFFFFF;border-color:#4A4244">
+    <div class="card" style="background:#161415;color:#FFFFFF;border-color:#161415">
       <p style="margin:0;font-size:13px;font-weight:600;color:#FCC7D5">امتیاز باشگاه</p>
       <p style="margin:0;font-size:36px;font-weight:300">{fa(u.points)}</p>
       <p style="margin:0;font-size:14px;color:#E3C7CE">سطح {tier.tier}{tier.next ? ` · ${money(tier.toNext)} خرید دیگر تا سطح ${tier.next}` : ''}</p>

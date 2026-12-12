@@ -48,20 +48,20 @@ export default function CartPage({ initial, samples }: Props) {
       <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:28px">
         <div style="background:#FDE8ED;padding:18px 20px">
           <p style="margin:0 0 10px;font-size:14px;font-weight:600">{c.toFreeShip === 0 ? 'ارسال رایگان برای سفارش شما فعال شد.' : `فقط ${money(c.toFreeShip)} تا ارسال رایگان فاصله دارید.`}</p>
-          <div style="height:4px;background:#F6DCE2;display:flex"><div style={`height:100%;width:${c.freeShipPct}%;background:#4A4244;transition:width .4s ease`} /></div>
+          <div style="height:4px;background:#F6DCE2;display:flex"><div style={`height:100%;width:${c.freeShipPct}%;background:#161415;transition:width .4s ease`} /></div>
         </div>
 
-        <ul aria-label="کالاهای سبد" style="list-style:none;margin:0;padding:0;border-top:1px solid #4A4244">
+        <ul aria-label="کالاهای سبد" style="list-style:none;margin:0;padding:0;border-top:1px solid #161415">
           {c.lines.map((l) => (
             <li key={l.variantId} style="display:flex;flex-wrap:wrap;gap:20px;padding:24px 0;border-bottom:1px solid #F6DCE2;align-items:center">
               <a href={`/p/${l.slug}`} class="stage" style="flex:0 0 120px;height:140px" aria-label={l.nameFa}>
                 {l.image
                   ? <img class="photo" src={`${l.image}-480.webp`} alt="" loading="lazy" />
-                  : <div class="gloss" style={`width:40px;height:80px;border-radius:5px 5px 8px 8px;border-top:14px solid #4A4244;background:${l.glass};box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 14px 18px -10px rgba(0,0,0,.4)`} />}
+                  : <div class="gloss" style={`width:40px;height:80px;border-radius:5px 5px 8px 8px;border-top:14px solid #161415;background:${l.glass};box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 14px 18px -10px rgba(0,0,0,.4)`} />}
               </a>
               <div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column;gap:4px">
                 <a href={`/p/${l.slug}`} class="en r" style="font-size:17px;font-weight:600">{l.nameEn}</a>
-                <span style="font-size:14px;color:#2F2A2B">{l.nameFa}</span>
+                <span style="font-size:14px;color:#2A2627">{l.nameFa}</span>
                 <span style="font-size:14px;color:#6E6163">حجم: {l.label} · {money(l.price)}</span>
                 <div style="display:flex;gap:18px;margin-top:6px">
                   <button class="rm" onClick={() => { toggleWish(l.productId); setQty(l.variantId, 0); }}>انتقال به علاقه‌مندی‌ها</button>
@@ -89,7 +89,7 @@ export default function CartPage({ initial, samples }: Props) {
                 const on = c.samples.includes(s.slug);
                 return (
                   <button key={s.slug} class="sample" aria-pressed={on} disabled={!on && c.samples.length >= 2} onClick={() => toggleSample(s.slug)}>
-                    <span aria-hidden="true" style={`width:16px;height:40px;border-radius:3px 3px 6px 6px;border-top:8px solid #4A4244;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);background:${s.glass}`} />
+                    <span aria-hidden="true" style={`width:16px;height:40px;border-radius:3px 3px 6px 6px;border-top:8px solid #161415;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);background:${s.glass}`} />
                     <span class="en" style="font-weight:600;line-height:1.4">{s.nameEn}</span>
                     <span style="color:#6E6163">{on ? 'انتخاب شد ✓' : 'انتخاب'}</span>
                   </button>
@@ -101,7 +101,7 @@ export default function CartPage({ initial, samples }: Props) {
       </div>
 
       <aside aria-label="خلاصه‌ی سفارش" style="flex:1 1 340px;max-width:440px;position:sticky;top:90px;display:flex;flex-direction:column;gap:16px">
-        <div style="border:1px solid #4A4244;padding:24px;display:flex;flex-direction:column;gap:14px">
+        <div style="border:1px solid #161415;padding:24px;display:flex;flex-direction:column;gap:14px">
           <h2 style="margin:0;font-size:20px;font-weight:700">خلاصه‌ی سفارش</h2>
           <form onSubmit={applyCode} style="display:flex;flex-direction:column;gap:8px">
             <label for="code" style="font-size:14px;font-weight:600">کد تخفیف</label>
@@ -123,7 +123,7 @@ export default function CartPage({ initial, samples }: Props) {
             <div style="display:flex;justify-content:space-between"><dt>هزینه‌ی ارسال</dt><dd style="margin:0">{c.toFreeShip === 0 ? 'رایگان' : 'در مرحله‌ی بعد'}</dd></div>
             <div style="display:flex;justify-content:space-between"><dt>نمونه‌های رایگان</dt><dd style="margin:0">{fa(c.samples.length)} عدد</dd></div>
           </dl>
-          <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #4A4244;padding-top:14px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #161415;padding-top:14px">
             <span style="font-size:15px;font-weight:700">مبلغ قابل پرداخت</span>
             <span style="font-size:22px;font-weight:700">{money(c.total)}</span>
           </div>

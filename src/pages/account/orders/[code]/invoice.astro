@@ -29,7 +29,7 @@ const { o, items } = found;
 </head>
 <body>
   <div class="no-print" style="margin-bottom:24px"><button class="btn btn-dark" onclick="print()">چاپ / ذخیره‌ی PDF</button></div>
-  <header style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #4A4244;padding-bottom:16px">
+  <header style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #161415;padding-bottom:16px">
     <div>
       <p style="margin:0"><Logo size={38} /></p>
       <p style="margin:4px 0 0;font-size:14px;color:#6E6163">فاکتور فروش</p>
@@ -54,7 +54,7 @@ const { o, items } = found;
     {o.discount > 0 && <div style="display:flex;justify-content:space-between"><dt>تخفیف</dt><dd style="margin:0">− {money(o.discount)}</dd></div>}
     <div style="display:flex;justify-content:space-between"><dt>ارسال ({SHIP_LABELS[o.shipMethod]})</dt><dd style="margin:0">{o.shipCost ? money(o.shipCost) : 'رایگان'}</dd></div>
     {o.creditUsed > 0 && <div style="display:flex;justify-content:space-between"><dt>اعتبار باشگاه</dt><dd style="margin:0">− {money(o.creditUsed)}</dd></div>}
-    <div style="display:flex;justify-content:space-between;border-top:1px solid #4A4244;padding-top:8px;font-weight:700"><dt>مبلغ کل</dt><dd style="margin:0">{money(o.total)}</dd></div>
+    <div style="display:flex;justify-content:space-between;border-top:1px solid #161415;padding-top:8px;font-weight:700"><dt>مبلغ کل</dt><dd style="margin:0">{money(o.total)}</dd></div>
   </dl>
   <p style="margin-top:24px;font-size:13px;color:#6E6163">
     روش پرداخت: {PAY_LABELS[o.payMethod] ?? o.payMethod}{o.gatewayRef && o.gatewayRef !== 'CREDIT' && <> · کد پیگیری: <span class="en">{o.gatewayRef}</span></>} · قیمت‌ها شامل مالیات بر ارزش افزوده است.

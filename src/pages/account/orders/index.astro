@@ -13,7 +13,7 @@ const rows = await listOrders(Astro.locals.user!);
       <a class="btn btn-dark" href="/shop">مشاهده‌ی محصولات</a>
     </div>
   ) : (
-    <div style="display:flex;flex-direction:column;border-top:1px solid #4A4244">
+    <div style="display:flex;flex-direction:column;border-top:1px solid #161415">
       {rows.map(({ o, items }) => (
         <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:20px 0;border-bottom:1px solid #F6DCE2">
           <div style="flex:1 1 200px;display:flex;flex-direction:column;gap:4px">

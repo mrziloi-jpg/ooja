@@ -60,7 +60,7 @@ const now = new Date();
                   <td style="min-width:140px">
                     <span style="display:flex;flex-direction:column;gap:4px">
                       <span>{fa(d.used)}{d.maxUses ? ` از ${fa(d.maxUses)}` : ''}</span>
-                      {d.maxUses && <span style="height:4px;background:#F8E1E6;display:flex"><span style={`width:${Math.min(100, Math.round((d.used / d.maxUses) * 100))}%;background:#4A4244`}></span></span>}
+                      {d.maxUses && <span style="height:4px;background:#F8E1E6;display:flex"><span style={`width:${Math.min(100, Math.round((d.used / d.maxUses) * 100))}%;background:#161415`}></span></span>}
                     </span>
                   </td>
                   <td style="white-space:nowrap">{r ? <>{money(Number(r.total))} <span class="mute">({fa(r.n)})</span></> : '—'}</td>

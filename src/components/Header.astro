@@ -14,7 +14,7 @@ const links = [
   { href: '/help', label: 'پشتیبانی', key: 'help' },
 ];
 ---
-<div style="background:#4A4244;color:#FFFFFF">
+<div style="background:#161415;color:#FFFFFF">
   <div class="wrap" style="height:40px;display:flex;align-items:center;justify-content:center;gap:12px">
     <button class="promo-btn" type="button" aria-label="پیام قبلی" data-promo-step="-1">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
@@ -32,7 +32,7 @@ const links = [
       <button class="icon-btn menu-btn" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
       </button>
-      <a href="/" aria-label="تینتد — صفحه اصلی" style="display:inline-flex;color:#4A4244"><Logo size={34} class="hdr-logo" /></a>
+      <a href="/" aria-label="تینتد — صفحه اصلی" style="display:inline-flex;color:#161415"><Logo size={34} class="hdr-logo" /></a>
       <nav class="nav-links" aria-label="منوی اصلی" style="gap:26px;align-items:center">
         <div class="mega-wrap">
           <a class:list={['navbtn', { on: active === 'shop' }]} href="/shop">مراقبت پوست
@@ -105,5 +105,5 @@ const links = [
   /* The menu opens at the header's bottom edge, but the link is shorter than the header: this invisible strip fills
      the gap so moving the pointer from the link down into the menu doesn't leave the hover area and close it. */
   .mega::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; }
-  .mega-wrap:hover > .navbtn, .mega-wrap:focus-within > .navbtn { border-bottom-color: #4A4244; }
+  .mega-wrap:hover > .navbtn, .mega-wrap:focus-within > .navbtn { border-bottom-color: #161415; }
 </style>

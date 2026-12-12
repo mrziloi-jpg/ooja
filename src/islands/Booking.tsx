@@ -89,8 +89,8 @@ export default function Booking({ days, taken: initialTaken, user: initialUser }
   if (done) {
     return (
       <section class="wrap" style="padding-top:64px;padding-bottom:96px;max-width:760px">
-        <div role="status" style="border:1px solid #4A4244;padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:16px">
-          <span aria-hidden="true" style="width:52px;height:52px;border-radius:50%;background:#4A4244;color:#FFFFFF;display:flex;align-items:center;justify-content:center">
+        <div role="status" style="border:1px solid #161415;padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:16px">
+          <span aria-hidden="true" style="width:52px;height:52px;border-radius:50%;background:#161415;color:#FFFFFF;display:flex;align-items:center;justify-content:center">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
           </span>
           <h2 style="margin:0;font-size:28px;font-weight:700">وقت مشاوره‌ی شما رزرو شد.</h2>
@@ -169,7 +169,7 @@ export default function Booking({ days, taken: initialTaken, user: initialUser }
           )}
         </div>
         {err && <p role="alert" class="err-t" style="margin:0;font-size:14px">{err}</p>}
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #4A4244;padding-top:20px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:1px solid #161415;padding-top:20px">
           <p style="margin:0;font-size:14px">{type.name} · {d.label}{slot ? `، ساعت ${fa(slot)}` : ' · ساعت را انتخاب کنید'}</p>
           <button type="submit" class="btn btn-dark" disabled={busy}>
             {busy ? 'لطفاً صبر کنید…' : user ? 'رزرو وقت مشاوره' : otp ? 'تأیید کد و رزرو' : 'دریافت کد تأیید و رزرو'}

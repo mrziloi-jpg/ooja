@@ -87,13 +87,13 @@ export default function Checkout({ cart, user, address, provinces, shipping, pay
 
   const Head = ({ n, title }: { n: number; title: string }) => (
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px">
-      <h2 style={`margin:0;font-size:18px;font-weight:700;display:flex;align-items:center;gap:12px;color:${max >= n ? '#4A4244' : '#ABA1A3'}`}>
-        <span style={`width:28px;height:28px;background:${max >= n ? '#4A4244' : '#ABA1A3'};color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:14px`}>{fa(n)}</span>{title}
+      <h2 style={`margin:0;font-size:18px;font-weight:700;display:flex;align-items:center;gap:12px;color:${max >= n ? '#161415' : '#ABA1A3'}`}>
+        <span style={`width:28px;height:28px;background:${max >= n ? '#161415' : '#ABA1A3'};color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:14px`}>{fa(n)}</span>{title}
       </h2>
       {max > n && step !== n && <button type="button" class="rm" onClick={() => setStep(n)}>ویرایش</button>}
     </div>
   );
-  const box = (n: number) => `border:1px solid ${step === n ? '#4A4244' : '#F6DCE2'}`;
+  const box = (n: number) => `border:1px solid ${step === n ? '#161415' : '#F6DCE2'}`;
 
   const shipOpts = useMemo(() => shipping.map((s) => ({ ...s, disabled: !!s.tehranOnly && !isTehran })), [isTehran]);
 
@@ -114,7 +114,7 @@ export default function Checkout({ cart, user, address, provinces, shipping, pay
                   <input class="input en" type="email" autoComplete="email" placeholder="you@example.com" value={f.email} onInput={set('email')} style="text-align:left" />
                 </label>
               </div>
-              <label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" checked={f.smsOptIn} onChange={set('smsOptIn')} style="width:18px;height:18px;accent-color:#4A4244" />اخبار و تخفیف‌ها را پیامک کنید</label>
+              <label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" checked={f.smsOptIn} onChange={set('smsOptIn')} style="width:18px;height:18px;accent-color:#161415" />اخبار و تخفیف‌ها را پیامک کنید</label>
               <div><button type="submit" class="btn btn-dark">ادامه</button></div>
             </form>
           ) : max > 1 && <p class="en" style="margin:0;padding:0 22px 18px;font-size:14px;color:#4F4648">{f.phone}</p>}
@@ -136,7 +136,7 @@ export default function Checkout({ cart, user, address, provinces, shipping, pay
               <label class="field">کد پستی ۱۰ رقمی<input class={`input en ${errors.postal ? 'err' : ''}`} inputMode="numeric" placeholder="1234567890" value={f.postal} onInput={set('postal')} autoComplete="postal-code" style="text-align:left" /></label>
               <label class="field">تلفن ثابت (اختیاری)<input class="input en" type="tel" inputMode="numeric" placeholder="021xxxxxxxx" value={f.landline} onInput={set('landline')} style="text-align:left" /></label>
               {Object.values(errors).some(Boolean) && <p role="alert" class="err-t" style="margin:0;grid-column:1 / -1;font-size:14px">لطفاً همه‌ی فیلدهای مشخص‌شده را کامل کنید. کد پستی باید ۱۰ رقم باشد.</p>}
-              {user && <label style="grid-column:1 / -1;display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" checked={f.saveAddress} onChange={set('saveAddress')} style="width:18px;height:18px;accent-color:#4A4244" />ذخیره‌ی این آدرس در حساب کاربری</label>}
+              {user && <label style="grid-column:1 / -1;display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" checked={f.saveAddress} onChange={set('saveAddress')} style="width:18px;height:18px;accent-color:#161415" />ذخیره‌ی این آدرس در حساب کاربری</label>}
               <div style="grid-column:1 / -1"><button type="submit" class="btn btn-dark">ادامه</button></div>
             </form>
           ) : max > 2 && <p style="margin:0;padding:0 22px 18px;font-size:14px;line-height:1.9;color:#4F4648">{f.firstName} {f.lastName} · {f.province}، {f.city}، {f.address}</p>}
@@ -183,7 +183,7 @@ export default function Checkout({ cart, user, address, provinces, shipping, pay
                 })}
               </div>
               <label style="display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.8;margin-top:6px">
-                <input type="checkbox" checked={f.terms} onChange={set('terms')} style="width:18px;height:18px;accent-color:#4A4244;margin-top:4px" />
+                <input type="checkbox" checked={f.terms} onChange={set('terms')} style="width:18px;height:18px;accent-color:#161415;margin-top:4px" />
                 <span><a href="/terms" target="_blank" style="text-decoration:underline">قوانین و مقررات</a> و شرایط مرجوعی را می‌پذیرم.</span>
               </label>
               {errors.terms && <p role="alert" class="err-t" style="margin:0;font-size:14px">برای ثبت سفارش، پذیرش قوانین لازم است.</p>}
@@ -205,8 +205,8 @@ export default function Checkout({ cart, user, address, provinces, shipping, pay
           {cart.lines.map((l) => (
             <li style="display:flex;gap:12px;align-items:center">
               <span style="position:relative;flex:0 0 56px;height:64px;background:#FFFFFF;display:flex;align-items:center;justify-content:center">
-                <span aria-hidden="true" style={`width:16px;height:40px;border-radius:3px 3px 6px 6px;border-top:8px solid #4A4244;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);background:${l.glass}`} />
-                <span style="position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;background:#4A4244;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{fa(l.qty)}</span>
+                <span aria-hidden="true" style={`width:16px;height:40px;border-radius:3px 3px 6px 6px;border-top:8px solid #161415;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);background:${l.glass}`} />
+                <span style="position:absolute;top:-6px;left:-6px;min-width:20px;height:20px;background:#161415;color:#FFFFFF;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{fa(l.qty)}</span>
               </span>
               <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px">
                 <span class="en r" style="font-size:14px;font-weight:600">{l.nameEn}</span>
@@ -223,7 +223,7 @@ export default function Checkout({ cart, user, address, provinces, shipping, pay
           <div style="display:flex;justify-content:space-between"><dt>هزینه‌ی ارسال</dt><dd style="margin:0">{shipCost === 0 ? 'رایگان' : money(shipCost)}</dd></div>
           {creditUse > 0 && <div style="display:flex;justify-content:space-between"><dt>اعتبار باشگاه</dt><dd style="margin:0">− {money(creditUse)}</dd></div>}
         </dl>
-        <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #4A4244;padding-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #161415;padding-top:14px">
           <span style="font-size:15px;font-weight:700">مبلغ قابل پرداخت</span>
           <span style="font-size:22px;font-weight:700">{money(total - creditUse)}</span>
         </div>

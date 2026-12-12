@@ -5,10 +5,10 @@ type Ing = { slug: string; nameEn: string; nameFa: string };
 type Props = { ingredients: Ing[]; initialA?: string; initialB?: string; showMatrix?: boolean };
 
 const STYLE: Record<Rel, { bg: string; fg: string; dot: string }> = {
-  ok: { bg: '#4A4244', fg: '#FFFFFF', dot: 'ok' },
-  alt: { bg: '#FDE8ED', fg: '#4A4244', dot: 'alt' },
-  no: { bg: '#FFFFFF', fg: '#4A4244', dot: 'no' },
-  same: { bg: '#FDE8ED', fg: '#4A4244', dot: 'alt' },
+  ok: { bg: '#161415', fg: '#FFFFFF', dot: 'ok' },
+  alt: { bg: '#FDE8ED', fg: '#161415', dot: 'alt' },
+  no: { bg: '#FFFFFF', fg: '#161415', dot: 'no' },
+  same: { bg: '#FDE8ED', fg: '#161415', dot: 'alt' },
 };
 
 /** "Can I use these two together?" picker, plus the clickable matrix on the glossary page. */
@@ -36,7 +36,7 @@ export default function Compat({ ingredients, initialA = 'retinal', initialB = '
             {ingredients.map((i) => <option value={i.slug}>{i.nameFa}</option>)}
           </select>
         </label>
-        <div role="status" aria-live="polite" style={`flex:2 1 360px;min-height:50px;padding:12px 16px;background:${st.bg};color:${st.fg};display:flex;align-items:center;gap:12px;border:1px solid #4A4244`}>
+        <div role="status" aria-live="polite" style={`flex:2 1 360px;min-height:50px;padding:12px 16px;background:${st.bg};color:${st.fg};display:flex;align-items:center;gap:12px;border:1px solid #161415`}>
           <span class={`dot ${st.dot}`} aria-hidden="true" style={`border-color:${st.fg}`} />
           <span style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:15px">{v.title}</strong><span style="font-size:14px;line-height:1.8">{v.text}</span></span>
         </div>

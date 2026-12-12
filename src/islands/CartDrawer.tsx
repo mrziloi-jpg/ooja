@@ -32,7 +32,7 @@ export default function CartDrawer() {
         <>
           <button class="overlay" aria-label="بستن سبد خرید" onClick={closeDrawer} style="position:fixed;inset:0;z-index:60;border:0;padding:0;background:rgba(0,0,0,.35);cursor:default" />
           <aside class="drawer" role="dialog" aria-modal="true" aria-label="سبد خرید" style="position:fixed;top:0;left:0;bottom:0;width:min(440px,100%);z-index:61;background:#FFFFFF;display:flex;flex-direction:column">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #4A4244">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #161415">
               <h2 style="margin:0;font-size:20px;font-weight:700">سبد خرید ({fa(c?.count ?? 0)})</h2>
               <button ref={closeRef} class="icon-btn" aria-label="بستن سبد خرید" onClick={closeDrawer}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
@@ -41,7 +41,7 @@ export default function CartDrawer() {
             {c && (
               <div style="padding:14px 22px 16px;background:#FDE8ED">
                 <p style="margin:0 0 10px;font-size:14px">{c.toFreeShip === 0 ? 'ارسال رایگان برای سفارش شما فعال شد.' : `فقط ${money(c.toFreeShip)} تا ارسال رایگان فاصله دارید.`}</p>
-                <div style="height:3px;background:#F6DCE2;display:flex"><div style={`height:100%;width:${c.freeShipPct}%;background:#4A4244;transition:width .4s ease`} /></div>
+                <div style="height:3px;background:#F6DCE2;display:flex"><div style={`height:100%;width:${c.freeShipPct}%;background:#161415;transition:width .4s ease`} /></div>
               </div>
             )}
             <div style="flex:1 1 auto;overflow-y:auto;padding:0 22px">
@@ -59,7 +59,7 @@ export default function CartDrawer() {
                     <a href={`/p/${l.slug}`} aria-hidden="true" tabIndex={-1} style="flex:0 0 80px;height:96px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#FFFFFF 0%,#FDE8ED 80%)">
                       {l.image
                         ? <img src={`${l.image}-480.webp`} alt="" width={80} height={96} style="width:80px;height:96px;object-fit:cover" loading="lazy" />
-                        : <div class="gloss" style={`width:28px;height:54px;border-radius:4px 4px 6px 6px;border-top:10px solid #4A4244;background:${l.glass};box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 10px 14px -8px rgba(0,0,0,.4)`} />}
+                        : <div class="gloss" style={`width:28px;height:54px;border-radius:4px 4px 6px 6px;border-top:10px solid #161415;background:${l.glass};box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 10px 14px -8px rgba(0,0,0,.4)`} />}
                     </a>
                     <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px">
                       <div style="display:flex;justify-content:space-between;gap:12px">
@@ -85,7 +85,7 @@ export default function CartDrawer() {
               </ul>
             </div>
             {c && c.count > 0 && (
-              <div style="padding:18px 22px 22px;border-top:1px solid #4A4244;display:flex;flex-direction:column;gap:10px">
+              <div style="padding:18px 22px 22px;border-top:1px solid #161415;display:flex;flex-direction:column;gap:10px">
                 <div style="display:flex;justify-content:space-between;align-items:baseline">
                   <span style="font-size:14px">جمع کل</span>
                   <span style="font-size:20px;font-weight:700">{money(c.subtotal)}</span>
