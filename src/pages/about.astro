@@ -30,31 +30,31 @@ const site = config.siteUrl.replace(/\/$/, '');
 const sameAs = [st.instagram, st.telegramChannel].filter(Boolean);
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'AboutPage', url: `${site}/about`, inLanguage: 'fa-IR',
-  mainEntity: { '@type': 'Organization', name: 'OOJA SHOP', alternateName: 'اوجا شاپ', url: site, ...(st.foundedYear ? { foundingDate: st.foundedYear } : {}), ...(sameAs.length ? { sameAs } : {}) },
+  mainEntity: { '@type': 'Organization', name: 'تینتد', alternateName: 'Tinted', url: site, ...(st.foundedYear ? { foundingDate: st.foundedYear } : {}), ...(sameAs.length ? { sameAs } : {}) },
 };
 ---
-<Layout title="درباره‌ی ما | فروشگاه اینترنتی اوجا شاپ" description="اوجا شاپ (Ooja Shop)؛ فروشگاه اینترنتی محصولات آرایشی و مراقبت پوست و مو اورجینال از برندهای معتبر، با مشاوره‌ی صادقانه و ضمانت اصالت کالا." active="about" jsonLd={jsonLd} cache={300}>
+<Layout title="درباره‌ی ما | فروشگاه اینترنتی تینتد" description="تینتد (Tinted)؛ فروشگاه اینترنتی محصولات آرایشی و مراقبت پوست و مو اورجینال از برندهای معتبر، با مشاوره‌ی صادقانه و ضمانت اصالت کالا." active="about" jsonLd={jsonLd} cache={300}>
   <section class="wrap" style="padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:48px;align-items:center">
     <div style="flex:1 1 520px;display:flex;flex-direction:column;gap:20px">
-      <p class="kicker" style="font-size:14px">درباره‌ی ما · فروشگاه اینترنتی اوجا شاپ (Ooja Shop)</p>
+      <p class="kicker" style="font-size:14px">درباره‌ی ما · فروشگاه اینترنتی تینتد (Tinted)</p>
       <h1 style="margin:0;font-size:clamp(36px,4.6vw,62px);font-weight:700;line-height:1.3;letter-spacing:-.02em">زیبایی، با انتخابی<br />آگاهانه و مطمئن</h1>
-      <p style="margin:0;max-width:600px;font-size:17px;line-height:2.1;color:#3B4740">در اوجا شاپ (Ooja Shop) باور داریم مراقبت از پوست و مو، فراتر از یک خرید روزمره است؛ انتخابی شخصی است که تنها با شناخت درست نیازهای پوست، دسترسی به محصولات باکیفیت و اطمینان از اصالت کالا نتیجه می‌دهد.</p>
+      <p style="margin:0;max-width:600px;font-size:17px;line-height:2.1;color:#3A4259">در تینتد (Tinted) باور داریم مراقبت از پوست و مو، فراتر از یک خرید روزمره است؛ انتخابی شخصی است که تنها با شناخت درست نیازهای پوست، دسترسی به محصولات باکیفیت و اطمینان از اصالت کالا نتیجه می‌دهد.</p>
     </div>
-    <div aria-hidden="true" style="flex:1 1 420px;min-height:420px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#FFFFFF 0%,#F1F6EF 60%,#E6EFE3 100%)">
+    <div aria-hidden="true" style="flex:1 1 420px;min-height:420px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,#FFFFFF 0%,#F7ECEC 60%,#F7ECEC 100%)">
       <div style="position:absolute;left:50%;bottom:16%;width:260px;height:24px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.2) 0%,rgba(0,0,0,0) 70%)"></div>
-      <div style="position:absolute;left:50%;bottom:18%;transform:translateX(-50%)"><ProductArt shape="dropper" glass="#E9ECEB" nameEn="Ooja Shop" scale={1.9} /></div>
+      <div style="position:absolute;left:50%;bottom:18%;transform:translateX(-50%)"><ProductArt shape="dropper" glass="#E9ECEB" nameEn="Tinted" scale={1.9} /></div>
     </div>
   </section>
 
-  <section style="background:#16291F;color:#FFFFFF">
+  <section style="background:#1E2A4A;color:#FFFFFF">
     <div class="wrap" style="padding-top:72px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:40px 64px;align-items:center">
       <div style="flex:1 1 460px;display:flex;flex-direction:column;gap:16px">
-        <p style="margin:0;font-size:14px;color:#CFE0C7">داستان ما</p>
+        <p style="margin:0;font-size:14px;color:#E9C6C9">داستان ما</p>
         <h2 style="margin:0;font-size:clamp(26px,2.6vw,34px);font-weight:700;line-height:1.5">از شبکه‌های اجتماعی تا وب‌سایت رسمی</h2>
-        <p style="margin:0;font-size:16px;line-height:2.1;color:#D3D8CF">داستان اوجا شاپ از سه سال پیش در شبکه‌های اجتماعی آغاز شد. در این سه سال، با معرفی تخصصی محصولات آرایشی و مراقبتی، ارائه مشاوره صادقانه و همراهی قدم‌به‌قدم با هزاران مشتری، تلاش کردیم تجربه‌ای متفاوت و قابل اعتماد از خرید آنلاین محصولات زیبایی بسازیم. امروز، با راه‌اندازی وب‌سایت رسمی اوجا شاپ، این مسیر را در بستری حرفه‌ای‌تر ادامه می‌دهیم تا دسترسی شما به محصولات محبوبتان سریع‌تر و خریدتان آسان‌تر باشد.</p>
+        <p style="margin:0;font-size:16px;line-height:2.1;color:#DDC9CC">داستان تینتد از سه سال پیش در شبکه‌های اجتماعی آغاز شد. در این سه سال، با معرفی تخصصی محصولات آرایشی و مراقبتی، ارائه مشاوره صادقانه و همراهی قدم‌به‌قدم با هزاران مشتری، تلاش کردیم تجربه‌ای متفاوت و قابل اعتماد از خرید آنلاین محصولات زیبایی بسازیم. امروز، با راه‌اندازی وب‌سایت رسمی تینتد، این مسیر را در بستری حرفه‌ای‌تر ادامه می‌دهیم تا دسترسی شما به محصولات محبوبتان سریع‌تر و خریدتان آسان‌تر باشد.</p>
       </div>
       <div class="stats" style="flex:1 1 380px">
-        {stats.map((x) => <div><span style="font-size:36px;font-weight:300">{x.v}</span><span style="font-size:14px;color:#D3D8CF">{x.l}</span></div>)}
+        {stats.map((x) => <div><span style="font-size:36px;font-weight:300">{x.v}</span><span style="font-size:14px;color:#DDC9CC">{x.l}</span></div>)}
       </div>
     </div>
   </section>
@@ -62,8 +62,8 @@ const jsonLd = {
   <section class="wrap" style="padding-top:88px;padding-bottom:40px;display:flex;flex-wrap:wrap;gap:48px">
     <div id="authentic" style="flex:1 1 440px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:90px">
       <h2 class="h2">خرید محصولات آرایشی و مراقبت پوست اورجینال از برندهای معتبر</h2>
-      <p class="ab-p">دغدغه همیشگی خریداران لوازم آرایشی، تشخیص کالای اصل از نمونه تقلبی است. در اوجا شاپ، اصالت کالا یک شعار نیست، بلکه خط قرمز ماست. ما مجموعه‌ای گلچین‌شده از محصولات مراقبت از پوست، مراقبت از مو و لوازم آرایشی را از برندهای معتبر جهانی و خوش‌نام در اختیار شما قرار می‌دهیم.</p>
-      <p class="ab-p">تمامی محصولات موجود در اوجا شاپ با وسواس بالا از نظر سلامت فیزیکی، شرایط نگهداری استاندارد و تاریخ مصرف معتبر بررسی می‌شوند و با ضمانت کامل اصالت کالا به دست شما می‌رسند.</p>
+      <p class="ab-p">دغدغه همیشگی خریداران لوازم آرایشی، تشخیص کالای اصل از نمونه تقلبی است. در تینتد، اصالت کالا یک شعار نیست، بلکه خط قرمز ماست. ما مجموعه‌ای گلچین‌شده از محصولات مراقبت از پوست، مراقبت از مو و لوازم آرایشی را از برندهای معتبر جهانی و خوش‌نام در اختیار شما قرار می‌دهیم.</p>
+      <p class="ab-p">تمامی محصولات موجود در تینتد با وسواس بالا از نظر سلامت فیزیکی، شرایط نگهداری استاندارد و تاریخ مصرف معتبر بررسی می‌شوند و با ضمانت کامل اصالت کالا به دست شما می‌رسند.</p>
     </div>
     <div id="advice" style="flex:1 1 440px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:90px">
       <h2 class="h2">مشاوره و انتخاب آگاهانه؛ فراتر از یک فروشگاه</h2>
@@ -71,15 +71,15 @@ const jsonLd = {
       <ul class="ab-list">
         {ADVICE.map((x) => <li>{x}</li>)}
       </ul>
-      <p class="ab-p">علاوه بر این، تیم پشتیبانی اوجا شاپ پیش از خرید پاسخگوی سؤالات شماست تا با آگاهی کامل و متناسب با بودجه خود انتخاب کنید.</p>
+      <p class="ab-p">علاوه بر این، تیم پشتیبانی تینتد پیش از خرید پاسخگوی سؤالات شماست تا با آگاهی کامل و متناسب با بودجه خود انتخاب کنید.</p>
     </div>
   </section>
 
-  <section id="commitments" style="background:#F7F7F5;scroll-margin-top:90px">
+  <section id="commitments" style="background:#F7ECEC;scroll-margin-top:90px">
     <div class="wrap" style="padding-top:80px;padding-bottom:80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
       <div style="grid-column:1 / -1;margin-bottom:8px;display:flex;flex-direction:column;gap:12px">
-        <h2 class="h2">چرا مشتریان اوجا شاپ را انتخاب می‌کنند؟</h2>
-        <p class="ab-p" style="max-width:760px">اعتمادی که طی سه سال فعالیت مستمر در فضای مجازی به دست آورده‌ایم، ارزشمندترین سرمایه ماست. تعهدات اوجا شاپ به شما در تمام مراحل خرید عبارت‌اند از:</p>
+        <h2 class="h2">چرا مشتریان تینتد را انتخاب می‌کنند؟</h2>
+        <p class="ab-p" style="max-width:760px">اعتمادی که طی سه سال فعالیت مستمر در فضای مجازی به دست آورده‌ایم، ارزشمندترین سرمایه ماست. تعهدات تینتد به شما در تمام مراحل خرید عبارت‌اند از:</p>
       </div>
       {COMMITMENTS.map((c, i) => (
         <div class="commit"><span class="commit-n" aria-hidden="true">{fa(`0${i + 1}`)}</span><h3>{c.t}</h3><p>{c.d}</p></div>
@@ -89,10 +89,10 @@ const jsonLd = {
 
   {FEATURES.careers && st.supportEmail && (
     <section id="careers" class="wrap" style="padding-top:64px;padding-bottom:16px">
-      <div style="border:1px solid #16291F;padding:28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
+      <div style="border:1px solid #1E2A4A;padding:28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
         <div style="display:flex;flex-direction:column;gap:6px">
           <h2 style="margin:0;font-size:20px;font-weight:700">فرصت‌های شغلی</h2>
-          <p style="margin:0;font-size:14px;color:#3B4740">اگر به دنیای مراقبت از پوست و مو و همراهی صادقانه با مشتریان علاقه دارید، رزومه‌ی خود را برای ما بفرستید.</p>
+          <p style="margin:0;font-size:14px;color:#3A4259">اگر به دنیای مراقبت از پوست و مو و همراهی صادقانه با مشتریان علاقه دارید، رزومه‌ی خود را برای ما بفرستید.</p>
         </div>
         <a class="btn btn-line" href={`mailto:${st.supportEmail}?subject=${encodeURIComponent('رزومه')}`}>ارسال رزومه</a>
       </div>
@@ -102,8 +102,8 @@ const jsonLd = {
   <section class="wrap" style="padding-top:80px;padding-bottom:96px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:24px">
     <div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
       <h2 class="h2">همراه شما در مسیر زیبایی و سلامت پوست</h2>
-      <p class="ab-p">سه سال همراهی و اعتماد شما، پشتوانه امروز ما در فروشگاه اینترنتی اوجا شاپ است. ما متعهدیم با به‌روزرسانی مداوم سبد محصولات و ارتقای کیفیت خدمات، تجربه‌ای لذت‌بخش، شفاف و مطمئن از خرید اینترنتی لوازم آرایشی و بهداشتی برایتان رقم بزنیم.</p>
-      <p style="margin:0;font-size:18px;font-weight:600;color:#5A7A50">اوجا شاپ؛ زیبایی در جزئیات، اعتماد در انتخاب.</p>
+      <p class="ab-p">سه سال همراهی و اعتماد شما، پشتوانه امروز ما در فروشگاه اینترنتی تینتد است. ما متعهدیم با به‌روزرسانی مداوم سبد محصولات و ارتقای کیفیت خدمات، تجربه‌ای لذت‌بخش، شفاف و مطمئن از خرید اینترنتی لوازم آرایشی و بهداشتی برایتان رقم بزنیم.</p>
+      <p style="margin:0;font-size:18px;font-weight:600;color:#1E2A4A">تینتد؛ زیبایی در جزئیات، اعتماد در انتخاب.</p>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:10px">
       <a class="btn btn-dark" href="/shop">مشاهده‌ی محصولات</a>
@@ -115,12 +115,12 @@ const jsonLd = {
 <style>
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
   .stats > div { padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; }
-  .stats > div + div { border-inline-start: 1px solid #24402F; }
-  .ab-p { margin: 0; font-size: 16px; line-height: 2.1; color: #3B4740; }
-  .ab-list { margin: 0; padding: 0 22px 0 0; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 2; color: #24332A; }
-  .ab-list li::marker { color: #5A7A50; }
+  .stats > div + div { border-inline-start: 1px solid #141D35; }
+  .ab-p { margin: 0; font-size: 16px; line-height: 2.1; color: #3A4259; }
+  .ab-list { margin: 0; padding: 0 22px 0 0; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 2; color: #2A3350; }
+  .ab-list li::marker { color: #1E2A4A; }
   .commit { background: #FFFFFF; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
-  .commit-n { width: 44px; height: 44px; border-radius: 12px; background: #E6EFE3; color: #5A7A50; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .commit-n { width: 44px; height: 44px; border-radius: 12px; background: #F7ECEC; color: #1E2A4A; font-weight: 600; display: flex; align-items: center; justify-content: center; }
   .commit h3 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.6; }
-  .commit p { margin: 0; font-size: 15px; line-height: 2; color: #3B4740; }
+  .commit p { margin: 0; font-size: 15px; line-height: 2; color: #3A4259; }
 </style>

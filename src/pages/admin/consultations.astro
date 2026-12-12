@@ -22,11 +22,11 @@ if (Astro.request.method === 'POST') {
     const link = str(f.get('meetingLink'));
     if (link && !/^https?:\/\/\S+$/.test(link)) return Astro.redirect(`/admin/consultations?day=${day}&err=${encodeURIComponent('لینک باید با http:// یا https:// شروع شود.')}`, 303);
     const [c] = await db.update(s.consultations).set({ meetingLink: link || null }).where(eq(s.consultations.id, id)).returning();
-    if (c && link) notify(c.phone, `لینک جلسه‌ی مشاوره‌ی OOJA SHOP (${jalaliDate(c.startsAt, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}): ${link}`);
+    if (c && link) notify(c.phone, `لینک جلسه‌ی مشاوره‌ی تینتد (${jalaliDate(c.startsAt, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}): ${link}`);
     return Astro.redirect(`/admin/consultations?day=${day}&ok=${encodeURIComponent(link ? 'لینک ذخیره و برای مشتری پیامک شد.' : 'لینک حذف شد.')}`, 303);
   } else if (['done', 'noshow', 'canceled'].includes(action)) {
     const [c] = await db.update(s.consultations).set({ status: action }).where(eq(s.consultations.id, id)).returning();
-    if (c && action === 'canceled') notify(c.phone, `وقت مشاوره‌ی شما در OOJA SHOP (${jalaliDate(c.startsAt, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}) لغو شد. برای رزرو دوباره به سایت مراجعه کنید.`);
+    if (c && action === 'canceled') notify(c.phone, `وقت مشاوره‌ی شما در تینتد (${jalaliDate(c.startsAt, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })}) لغو شد. برای رزرو دوباره به سایت مراجعه کنید.`);
   }
   return Astro.redirect(`/admin/consultations?day=${day}`, 303);
 }
@@ -91,6 +91,6 @@ const open = rows.filter((r) => r.status === 'booked').length;
         </tbody>
       </table>
     </div>
-    {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#56615A">برای این روز مشاوره‌ای رزرو نشده است.</p>}
+    {rows.length === 0 && <p style="margin:0;padding:32px;text-align:center;font-size:14px;color:#5F6577">برای این روز مشاوره‌ای رزرو نشده است.</p>}
   </section>
 </AdminLayout>

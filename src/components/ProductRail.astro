@@ -36,7 +36,7 @@ const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:16px">
-        <span class="hide-xs" style="font-size:14px;color:#56615A" data-rail-count>{fa(products.length)} محصول</span>
+        <span class="hide-xs" style="font-size:14px;color:#5F6577" data-rail-count>{fa(products.length)} محصول</span>
         <div class="arrows">
           <button type="button" class="arr" aria-label="محصولات قبلی" aria-controls={car} data-car-prev={car}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
           <button type="button" class="arr" aria-label="محصولات بعدی" aria-controls={car} data-car-next={car}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
@@ -44,7 +44,7 @@ const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
       </div>
     </div>
     {tabs.length > 1 && (
-      <div class="scroll-x" role="tablist" aria-label={`دسته‌بندی ${title}`} style="display:flex;gap:28px;margin-bottom:28px;border-bottom:1px solid #E4E6E0">
+      <div class="scroll-x" role="tablist" aria-label={`دسته‌بندی ${title}`} style="display:flex;gap:28px;margin-bottom:28px;border-bottom:1px solid #EEDFE0">
         <button class="tab" role="tab" aria-selected="true" data-rail-tab="all">همه</button>
         {tabs.map((c) => <button class="tab" role="tab" aria-selected="false" data-rail-tab={c.slug}>{c.name}</button>)}
       </div>
@@ -54,7 +54,7 @@ const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
       <div data-cat="*" style="display:flex">
         <a class="viewall" href={href} data-rail-viewall>
           <span style="font-size:22px;font-weight:700;line-height:1.5">{allLabel}</span>
-          <span style="font-size:14px;color:#56615A">{title} را در فروشگاه ببینید</span>
+          <span style="font-size:14px;color:#5F6577">{title} را در فروشگاه ببینید</span>
           <span class="ulink">مشاهده‌ی فروشگاه <Fragment set:html={arrow} /></span>
         </a>
       </div>
@@ -64,8 +64,8 @@ const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
 )}
 
 <style>
-  .viewall { flex: 1 1 auto; min-height: 340px; background: #F7F7F5; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; padding: 28px; text-decoration: none; color: #16291F; }
-  .viewall:hover { background: #ECEDE8; text-decoration: none; }
+  .viewall { flex: 1 1 auto; min-height: 340px; background: #F7ECEC; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; padding: 28px; text-decoration: none; color: #1E2A4A; }
+  .viewall:hover { background: #F2E4E5; text-decoration: none; }
   @media (max-width: 760px) { .rail { padding-bottom: 56px !important; } }
 </style>
 

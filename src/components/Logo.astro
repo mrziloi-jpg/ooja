@@ -1,19 +1,20 @@
 ---
-// OOJA SHOP logo: the Persian wordmark "اوجا" with a small spaced-out "OOJA" beside it. The Persian word follows the
-// text color; `light` switches the Latin part to pale sage for dark backgrounds (footer, admin sidebar).
+// TINTED logo: the Persian wordmark "تینتد" set in Marhey, with a small "tinted" beside it. The Persian word follows the
+// text color; `light` switches the Latin part to powder pink for dark backgrounds (footer, admin sidebar).
 // `size` is the Persian word's font size in px.
+// Note: the word is typed with the Arabic yeh (ي, U+064A). Marhey drops the dots of the Persian yeh (ی) in the middle
+// of a word, which would make it read «تنتد».
 interface Props { size?: number; light?: boolean; class?: string; style?: string }
 const { size = 34, light = false, class: cls, style } = Astro.props;
 ---
 <span class:list={['logo', cls, { light }]} style={`--logo-s:${size}px;${style ?? ''}`}>
-  <span class="logo-fa">اوجا</span>
-  <span class="logo-en" lang="en">OOJA</span>
+  <span class="logo-fa">تينتد</span>
+  <span class="logo-en" lang="en">tinted</span>
 </span>
 
 <style>
-  /* Proportions from the brand mockup: 34px word, 11px Latin with 4px tracking, 10px gap. */
-  .logo { display: inline-flex; align-items: baseline; gap: calc(var(--logo-s) * .3); direction: rtl; line-height: 1.1; white-space: nowrap }
-  .logo-fa { font-family: 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-weight: 700; font-size: var(--logo-s) }
-  .logo-en { font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 500; font-size: calc(var(--logo-s) * .33); letter-spacing: .36em; direction: ltr; color: #5A7A50 }
-  .light .logo-en { color: #CFE0C7 }
+  .logo { display: inline-flex; align-items: baseline; gap: calc(var(--logo-s) * .28); direction: rtl; line-height: 1.25; white-space: nowrap }
+  .logo-fa { font-family: 'Marhey', 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-weight: 600; font-size: calc(var(--logo-s) * 1.1) }
+  .logo-en { font-family: 'Marhey', sans-serif; font-weight: 600; font-size: calc(var(--logo-s) * .42); direction: ltr; color: #5F6577 }
+  .light .logo-en { color: #E9C6C9 }
 </style>
