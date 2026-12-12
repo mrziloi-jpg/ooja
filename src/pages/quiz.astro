@@ -24,23 +24,23 @@ const jsonLd = {
 </Layout>
 
 <style is:global>
-  .ans { width: 100%; min-height: 64px; padding: 14px 18px; border: 1px solid #EED3D9; background: #FFFFFF; display: flex; align-items: center; gap: 16px; text-align: right; color: #4A4244; transition: border-color .2s; }
-  .ans:hover { border-color: #4A4244; }
-  .ans[aria-checked=true] { border-color: #4A4244; box-shadow: inset 0 0 0 1px #4A4244; }
-  .mark { width: 22px; height: 22px; border: 1.5px solid #4A4244; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+  .ans { width: 100%; min-height: 64px; padding: 14px 18px; border: 1px solid #D9D6D9; background: #FFFFFF; display: flex; align-items: center; gap: 16px; text-align: right; color: #000000; transition: border-color .2s; }
+  .ans:hover { border-color: #000000; }
+  .ans[aria-checked=true] { border-color: #000000; box-shadow: inset 0 0 0 1px #000000; }
+  .mark { width: 22px; height: 22px; border: 1.5px solid #000000; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
   .mark.round { border-radius: 50%; }
-  .mark.on { background: #4A4244; }
-  .seg { min-height: 42px; padding: 0 18px; border: 1px solid #4A4244; background: #FFFFFF; font-size: 14px; color: #4A4244; }
-  .seg[aria-checked=true] { background: #4A4244; color: #FFFFFF; }
-  .qvial { width: 24px; height: 56px; border-radius: 3px 3px 8px 8px; border-top: 11px solid #4A4244; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
-  .qthumb { background: radial-gradient(ellipse at 50% 40%, #FFFFFF 0%, #FDE8ED 80%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .mark.on { background: #000000; }
+  .seg { min-height: 42px; padding: 0 18px; border: 1px solid #000000; background: #FFFFFF; font-size: 14px; color: #000000; }
+  .seg[aria-checked=true] { background: #000000; color: #FFFFFF; }
+  .qvial { width: 24px; height: 56px; border-radius: 3px 3px 8px 8px; border-top: 11px solid #000000; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+  .qthumb { background: radial-gradient(ellipse at 50% 40%, #FFFFFF 0%, #F1F0F1 80%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .qpop { animation: qpop .35s cubic-bezier(.2,.7,.2,1); }
   @keyframes qpop { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
   @media (prefers-reduced-motion: reduce) { .qpop { animation: none; } }
 </style>
 <style is:global>
-  .qrow { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid #F8E1E6; transition: opacity .2s; }
-  .qstep { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #4A4244; }
+  .qrow { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid #E9E7E9; transition: opacity .2s; }
+  .qstep { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px; border: 1px solid #000000; }
   .qstep .step-btn { font-size: 18px; line-height: 1; }
   .qstep .step-btn[disabled] { color: #FCC7D5; cursor: not-allowed; }
   @media (max-width: 760px) { .qrow { flex-wrap: wrap; } .qrow > span:last-child { min-width: 0; } }

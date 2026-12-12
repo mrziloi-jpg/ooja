@@ -1,5 +1,5 @@
 ---
-// TINTED logo: the Persian wordmark "تینتد" set in Marhey in the brand grey #897E7F, with a small "tinted" beside it.
+// TINTED logo: the Persian wordmark "تینتد" set in Marhey in black, with a small "tinted" beside it.
 // `light` switches both parts to the brand pink for dark backgrounds (footer, admin sidebar).
 // `size` is the Persian word's font size in px.
 // Note: the word is typed with the Arabic yeh (ي, U+064A). Marhey drops the dots of the Persian yeh (ی) in the middle
@@ -14,7 +14,7 @@ const { size = 34, light = false, class: cls, style } = Astro.props;
 
 <style>
   .logo { display: inline-flex; align-items: baseline; gap: calc(var(--logo-s) * .28); direction: rtl; line-height: 1.25; white-space: nowrap }
-  .logo-fa { font-family: 'Marhey', 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-weight: 600; font-size: calc(var(--logo-s) * 1.1); color: #897E7F }
-  .logo-en { font-family: 'Marhey', sans-serif; font-weight: 600; font-size: calc(var(--logo-s) * .42); direction: ltr; color: #897E7F }
+  .logo-fa { font-family: 'Marhey', 'IBM Plex Sans Arabic', Tahoma, sans-serif; font-weight: 600; font-size: calc(var(--logo-s) * 1.1); color: #000000 }
+  .logo-en { font-family: 'Marhey', sans-serif; font-weight: 600; font-size: calc(var(--logo-s) * .42); direction: ltr; color: #5E5A5F }
   .light .logo-fa, .light .logo-en { color: #FCC7D5 }
 </style>
