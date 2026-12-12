@@ -5,10 +5,10 @@ type Ing = { slug: string; nameEn: string; nameFa: string };
 type Props = { ingredients: Ing[]; initialA?: string; initialB?: string; showMatrix?: boolean };
 
 const STYLE: Record<Rel, { bg: string; fg: string; dot: string }> = {
-  ok: { bg: '#1E2A4A', fg: '#FFFFFF', dot: 'ok' },
-  alt: { bg: '#F7ECEC', fg: '#1E2A4A', dot: 'alt' },
-  no: { bg: '#FFFFFF', fg: '#1E2A4A', dot: 'no' },
-  same: { bg: '#F7ECEC', fg: '#1E2A4A', dot: 'alt' },
+  ok: { bg: '#4A4244', fg: '#FFFFFF', dot: 'ok' },
+  alt: { bg: '#FDE8ED', fg: '#4A4244', dot: 'alt' },
+  no: { bg: '#FFFFFF', fg: '#4A4244', dot: 'no' },
+  same: { bg: '#FDE8ED', fg: '#4A4244', dot: 'alt' },
 };
 
 /** "Can I use these two together?" picker, plus the clickable matrix on the glossary page. */
@@ -36,7 +36,7 @@ export default function Compat({ ingredients, initialA = 'retinal', initialB = '
             {ingredients.map((i) => <option value={i.slug}>{i.nameFa}</option>)}
           </select>
         </label>
-        <div role="status" aria-live="polite" style={`flex:2 1 360px;min-height:50px;padding:12px 16px;background:${st.bg};color:${st.fg};display:flex;align-items:center;gap:12px;border:1px solid #1E2A4A`}>
+        <div role="status" aria-live="polite" style={`flex:2 1 360px;min-height:50px;padding:12px 16px;background:${st.bg};color:${st.fg};display:flex;align-items:center;gap:12px;border:1px solid #4A4244`}>
           <span class={`dot ${st.dot}`} aria-hidden="true" style={`border-color:${st.fg}`} />
           <span style="display:flex;flex-direction:column;gap:2px"><strong style="font-size:15px">{v.title}</strong><span style="font-size:14px;line-height:1.8">{v.text}</span></span>
         </div>
@@ -44,24 +44,24 @@ export default function Compat({ ingredients, initialA = 'retinal', initialB = '
 
       {showMatrix && matrix.length > 1 && (
         <>
-          <div style="overflow-x:auto;border:1px solid #EEDFE0">
+          <div style="overflow-x:auto;border:1px solid #F6DCE2">
             <table style="border-collapse:collapse;width:100%;min-width:760px;font-size:14px">
               <caption style="text-align:right;padding:14px 16px;font-size:14px;font-weight:700;caption-side:top">جدول سازگاری — روی هر خانه بزنید</caption>
               <thead>
                 <tr>
-                  <th scope="col" style="padding:10px;border-top:1px solid #EEDFE0;background:#F7ECEC"><span class="sr-only">ترکیب</span></th>
-                  {matrix.map((s) => <th scope="col" class="en" style="padding:10px;border-top:1px solid #EEDFE0;border-inline-start:1px solid #EEDFE0;background:#F7ECEC;font-weight:600">{by(s)!.nameEn}</th>)}
+                  <th scope="col" style="padding:10px;border-top:1px solid #F6DCE2;background:#FDE8ED"><span class="sr-only">ترکیب</span></th>
+                  {matrix.map((s) => <th scope="col" class="en" style="padding:10px;border-top:1px solid #F6DCE2;border-inline-start:1px solid #F6DCE2;background:#FDE8ED;font-weight:600">{by(s)!.nameEn}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {matrix.map((row) => (
                   <tr>
-                    <th scope="row" class="en r" style="padding:10px 14px;border-top:1px solid #EEDFE0;font-weight:600;background:#F7ECEC">{by(row)!.nameEn}</th>
+                    <th scope="row" class="en r" style="padding:10px 14px;border-top:1px solid #F6DCE2;font-weight:600;background:#FDE8ED">{by(row)!.nameEn}</th>
                     {matrix.map((col) => {
                       const k = rel(row, col);
                       const picked = (a === row && b === col) || (a === col && b === row);
                       return (
-                        <td style={`border-top:1px solid #EEDFE0;border-inline-start:1px solid #EEDFE0;padding:0;background:${picked ? '#F2E4E5' : k === 'same' ? '#F7ECEC' : '#FFFFFF'}`}>
+                        <td style={`border-top:1px solid #F6DCE2;border-inline-start:1px solid #F6DCE2;padding:0;background:${picked ? '#F8E1E6' : k === 'same' ? '#FDE8ED' : '#FFFFFF'}`}>
                           <button type="button" class="cell" aria-pressed={picked} aria-label={`${by(row)!.nameFa} و ${by(col)!.nameFa}: ${k === 'same' ? 'همان ترکیب' : VERDICT[k].title}`} onClick={() => { setA(row); setB(col); }}>
                             {k !== 'same' && <span class={`dot ${k}`} aria-hidden="true" />}
                           </button>

@@ -13,8 +13,8 @@ const others = (Object.keys(LEGAL_TITLES) as LegalKey[]).filter((k) => k !== pag
 <Layout title={title} description={`${title} فروشگاه اینترنتی تینتد.`} cache={300}>
   <div class="wrap" style="padding-top:48px;padding-bottom:96px;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
     <article style="flex:999 1 560px;min-width:0;max-width:780px;display:flex;flex-direction:column;gap:16px">
-      <nav aria-label="مسیر" style="font-size:14px;color:#5F6577;display:flex;gap:8px">
-        <a href="/" style="color:#5F6577">خانه</a><span aria-hidden="true">/</span><a href="/help" style="color:#5F6577">پشتیبانی</a><span aria-hidden="true">/</span><span style="color:#1E2A4A">{title}</span>
+      <nav aria-label="مسیر" style="font-size:14px;color:#6E6163;display:flex;gap:8px">
+        <a href="/" style="color:#6E6163">خانه</a><span aria-hidden="true">/</span><a href="/help" style="color:#6E6163">پشتیبانی</a><span aria-hidden="true">/</span><span style="color:#4A4244">{title}</span>
       </nav>
       <h1 style="margin:0;font-size:clamp(30px,3.4vw,44px);font-weight:700">{title}</h1>
       {blocks.map((b) => ('h' in b
@@ -25,9 +25,9 @@ const others = (Object.keys(LEGAL_TITLES) as LegalKey[]).filter((k) => k !== pag
               const i = li.indexOf(':');
               return <li>{i > 0 && i < 60 ? <Fragment><strong>{li.slice(0, i + 1)}</strong>{li.slice(i + 1)}</Fragment> : li}</li>;
             })}</ul>
-          : <p style="margin:0;font-size:15px;line-height:2.1;color:#2A3350">{b.p}</p>))}
+          : <p style="margin:0;font-size:15px;line-height:2.1;color:#3B3536">{b.p}</p>))}
     </article>
-    <aside style="flex:1 1 240px;max-width:300px;border-top:1px solid #1E2A4A;padding-top:16px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+    <aside style="flex:1 1 240px;max-width:300px;border-top:1px solid #4A4244;padding-top:16px;display:flex;flex-direction:column;gap:10px;font-size:14px">
       <p style="margin:0;font-weight:700">صفحه‌های مرتبط</p>
       {others.map((k) => <a href={`/${k}`} style="text-decoration:underline">{LEGAL_TITLES[k]}</a>)}
       <a href="/help" style="text-decoration:underline">مرکز پشتیبانی</a>
@@ -36,7 +36,7 @@ const others = (Object.keys(LEGAL_TITLES) as LegalKey[]).filter((k) => k !== pag
 </Layout>
 
 <style>
-  .legal-ul { margin: 0; padding: 0 22px 0 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 2.1; color: #2A3350; }
-  .legal-ul li::marker { color: #1E2A4A; }
-  .legal-ul strong { color: #1E2A4A; font-weight: 600; }
+  .legal-ul { margin: 0; padding: 0 22px 0 0; display: flex; flex-direction: column; gap: 10px; font-size: 15px; line-height: 2.1; color: #3B3536; }
+  .legal-ul li::marker { color: #4A4244; }
+  .legal-ul strong { color: #4A4244; font-weight: 600; }
 </style>

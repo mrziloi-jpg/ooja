@@ -93,21 +93,21 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
   </Fragment>
 
   <div class="wrap" style="padding-top:20px">
-    <nav aria-label="مسیر" style="font-size:14px;color:#5F6577;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">
-      <a href="/" style="color:#5F6577">خانه</a><span aria-hidden="true">/</span>
-      <a href={`/shop/${p.category}`} style="color:#5F6577">{p.categoryName}</a><span aria-hidden="true">/</span>
-      <span class="en" style="color:#1E2A4A">{p.nameEn}</span>
+    <nav aria-label="مسیر" style="font-size:14px;color:#6E6163;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">
+      <a href="/" style="color:#6E6163">خانه</a><span aria-hidden="true">/</span>
+      <a href={`/shop/${p.category}`} style="color:#6E6163">{p.categoryName}</a><span aria-hidden="true">/</span>
+      <span class="en" style="color:#4A4244">{p.nameEn}</span>
     </nav>
   </div>
 
   <section class="wrap" style="display:flex;flex-wrap:wrap;gap:clamp(24px,4vw,64px);padding-bottom:72px;align-items:flex-start" data-product={p.id}>
-    <div class="stage pstage" style="flex:1 1 520px;min-height:620px;background:radial-gradient(ellipse at 50% 42%,#FFFFFF 0%,#F7ECEC 55%,#F2E4E5 100%)">
+    <div class="stage pstage" style="flex:1 1 520px;min-height:620px;background:radial-gradient(ellipse at 50% 42%,#FFFFFF 0%,#FDE8ED 55%,#F8E1E6 100%)">
       {!p.image && <div aria-hidden="true" style="position:absolute;left:50%;top:46%;width:520px;height:520px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(255,255,255,.8) 35%,rgba(255,255,255,0) 68%)"></div>}
       {!p.image && <div aria-hidden="true" style="position:absolute;left:50%;bottom:13%;width:300px;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 70%)"></div>}
       {p.image
         ? <ProductArt shape={p.shape} glass={p.glass} nameEn={p.nameEn} image={p.image} eager />
         : <div class="hero-bottle" style="position:absolute;left:50%;bottom:15%;transform:translateX(-50%) scale(2.3);transform-origin:bottom center"><ProductArt shape={p.shape} glass={p.glass} nameEn={p.nameEn} /></div>}
-      {badge && <span style="position:absolute;top:16px;inset-inline-start:16px;font-size:12px;font-weight:600;padding:4px 9px;background:#1E2A4A;color:#FFFFFF">{badge[0]}</span>}
+      {badge && <span style="position:absolute;top:16px;inset-inline-start:16px;font-size:12px;font-weight:600;padding:4px 9px;background:#4A4244;color:#FFFFFF">{badge[0]}</span>}
     </div>
 
     <div style="flex:1 1 420px;min-width:0;max-width:560px;display:flex;flex-direction:column;gap:18px">
@@ -116,21 +116,21 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
         <h1 class="en r" style="margin:0;font-size:clamp(30px,3vw,42px);font-weight:700;line-height:1.2">{p.nameEn}</h1>
         <p style="margin:0;font-size:18px;font-weight:500">{p.nameFa}</p>
         {reviews.length > 0 && (
-          <a href="#reviews" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#3A4259;align-self:flex-start">
+          <a href="#reviews" style="display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#4F4648;align-self:flex-start">
             <Stars value={p.rating} /> {fmtRating(p.rating)} از ۵ · {group(reviews.length)} نظر
           </a>
         )}
       </div>
-      <p style="margin:0;font-size:15px;line-height:2;color:#3A4259">{description}</p>
+      <p style="margin:0;font-size:15px;line-height:2;color:#4F4648">{description}</p>
 
       {!!d.skinTags?.length && (
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          {d.skinTags.map((t) => <span style="font-size:13px;border:1px solid #1E2A4A;padding:4px 10px">{t}</span>)}
+          {d.skinTags.map((t) => <span style="font-size:13px;border:1px solid #4A4244;padding:4px 10px">{t}</span>)}
         </div>
       )}
 
       {p.variants.length > 1 && (
-        <div style="border-top:1px solid #EEDFE0;padding-top:18px;display:flex;flex-direction:column;gap:12px">
+        <div style="border-top:1px solid #F6DCE2;padding-top:18px;display:flex;flex-direction:column;gap:12px">
           <p id="size-l" style="margin:0;font-size:14px;font-weight:700">حجم</p>
           <div role="group" aria-labelledby="size-l" style="display:flex;gap:8px">
             {p.variants.map((v) => <button type="button" class="size" style="min-height:44px;padding:0 16px" data-size={v.id} data-price={v.price} data-compare={v.compareAt ?? ''} aria-pressed={v.id === first.id} disabled={v.stock <= 0}>{v.label}</button>)}
@@ -140,20 +140,20 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
 
       <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
         <p style="margin:0;font-size:26px;font-weight:700" data-price-label>{money(first.price)}</p>
-        <s data-compare-label hidden={!firstOff} style="font-size:17px;color:#62687A">{firstOff ? money(first.compareAt!) : ''}</s>
-        <span data-off-label data-suffix=" تخفیف" hidden={!firstOff} style="font-size:15px;font-weight:700;color:#1E2A4A;background:#F7ECEC;padding:3px 10px;border-radius:999px">{firstOff ? `${fa(firstOff)}٪ تخفیف` : ''}</span>
-        {d.sizeNote && p.variants.length > 1 && <span style="font-size:14px;font-weight:600;background:#F7ECEC;padding:4px 10px">{d.sizeNote}</span>}
+        <s data-compare-label hidden={!firstOff} style="font-size:17px;color:#756A6C">{firstOff ? money(first.compareAt!) : ''}</s>
+        <span data-off-label data-suffix=" تخفیف" hidden={!firstOff} style="font-size:15px;font-weight:700;color:#4A4244;background:#FDE8ED;padding:3px 10px;border-radius:999px">{firstOff ? `${fa(firstOff)}٪ تخفیف` : ''}</span>
+        {d.sizeNote && p.variants.length > 1 && <span style="font-size:14px;font-weight:600;background:#FDE8ED;padding:4px 10px">{d.sizeNote}</span>}
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">
         <label class="sr-only" for="qty">تعداد</label>
-        <select id="qty" data-qty class="input" style="width:90px;min-height:52px;border-color:#1E2A4A">
+        <select id="qty" data-qty class="input" style="width:90px;min-height:52px;border-color:#4A4244">
           {[1, 2, 3, 4, 5].map((n) => <option value={n}>{fa(n)}</option>)}
         </select>
         {p.inStock
           ? <button type="button" class="btn btn-dark" style="flex:1 1 200px;min-height:52px" data-add={first.id} data-name={p.nameFa}>افزودن به سبد</button>
           : <button type="button" class="btn btn-line" style="flex:1 1 200px;min-height:52px" data-alert={p.id}>ناموجود · موجود شد خبرم کن</button>}
-        <button type="button" data-wish={p.id} aria-pressed="false" aria-label="افزودن به علاقه‌مندی‌ها" style="width:52px;min-height:52px;border:1px solid #1E2A4A;background:#FFFFFF;display:inline-flex;align-items:center;justify-content:center">
+        <button type="button" data-wish={p.id} aria-pressed="false" aria-label="افزودن به علاقه‌مندی‌ها" style="width:52px;min-height:52px;border:1px solid #4A4244;background:#FFFFFF;display:inline-flex;align-items:center;justify-content:center">
           <svg width="20" height="20" viewBox="0 0 24 24" class="heart" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"></path></svg>
         </button>
       </div>
@@ -165,10 +165,10 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
       </ul>
 
       {!!d.specs?.length && (
-        <div style={`display:grid;grid-template-columns:repeat(${d.specs.length},minmax(0,1fr));border:1px solid #EEDFE0`}>
+        <div style={`display:grid;grid-template-columns:repeat(${d.specs.length},minmax(0,1fr));border:1px solid #F6DCE2`}>
           {d.specs.map((sp, i) => (
-            <div style={`padding:12px;text-align:center;${i ? 'border-inline-start:1px solid #EEDFE0' : ''}`}>
-              <p style="margin:0;font-size:12px;color:#5F6577">{sp.label}</p>
+            <div style={`padding:12px;text-align:center;${i ? 'border-inline-start:1px solid #F6DCE2' : ''}`}>
+              <p style="margin:0;font-size:12px;color:#6E6163">{sp.label}</p>
               <p style="margin:4px 0 0;font-size:14px;font-weight:700">{sp.value}</p>
             </div>
           ))}
@@ -179,19 +179,19 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
 
   <!-- Details: every panel is in the HTML (indexable); tabs only toggle visibility -->
   <section class="wrap" aria-label="جزئیات محصول" style="padding-bottom:80px">
-    <div role="tablist" class="scroll-x" style="display:flex;gap:28px;border-bottom:1px solid #EEDFE0;margin-bottom:32px">
+    <div role="tablist" class="scroll-x" style="display:flex;gap:28px;border-bottom:1px solid #F6DCE2;margin-bottom:32px">
       {tabs.map((t, i) => <button type="button" class="tab" role="tab" id={`t-${t.id}`} aria-controls={`pn-${t.id}`} aria-selected={i === 0} data-ptab={t.id}>{t.label}</button>)}
     </div>
 
     <div role="tabpanel" id="pn-what" aria-labelledby="t-what" style="display:flex;flex-wrap:wrap;gap:48px">
-      <div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:16px;font-size:15px;line-height:2;color:#3A4259">
-        <h2 class="h2" style="color:#1E2A4A">برای چه کسی و چرا؟</h2>
+      <div style="flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:16px;font-size:15px;line-height:2;color:#4F4648">
+        <h2 class="h2" style="color:#4A4244">برای چه کسی و چرا؟</h2>
         {(d.whatFor?.length ? d.whatFor : [description]).map((t) => <p style="margin:0">{t}</p>)}
       </div>
       {!!d.clinical?.stats.length && (
-        <div style="flex:1 1 360px;min-width:0;background:#1E2A4A;color:#FFFFFF;padding:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px">
-          <p style="margin:0;grid-column:1 / -1;font-size:13px;font-weight:600;color:#E9C6C9">نتایج بالینی{d.clinical.weeks ? ` پس از ${d.clinical.weeks} هفته` : ''}</p>
-          {d.clinical.stats.map((st) => <div><p style="margin:0;font-size:40px;font-weight:300">{st.pct}</p><p style="margin:6px 0 0;font-size:14px;color:#DDC9CC;line-height:1.8">{st.label}</p></div>)}
+        <div style="flex:1 1 360px;min-width:0;background:#4A4244;color:#FFFFFF;padding:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:24px">
+          <p style="margin:0;grid-column:1 / -1;font-size:13px;font-weight:600;color:#FCC7D5">نتایج بالینی{d.clinical.weeks ? ` پس از ${d.clinical.weeks} هفته` : ''}</p>
+          {d.clinical.stats.map((st) => <div><p style="margin:0;font-size:40px;font-weight:300">{st.pct}</p><p style="margin:6px 0 0;font-size:14px;color:#E3C7CE;line-height:1.8">{st.label}</p></div>)}
         </div>
       )}
     </div>
@@ -199,15 +199,15 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
     {!!d.steps?.length && (
       <div role="tabpanel" id="pn-how" aria-labelledby="t-how" hidden style="display:flex;flex-wrap:wrap;gap:32px">
         <ol style="flex:1 1 440px;min-width:0;list-style:none;margin:0;padding:0">
-          {d.steps.map((st, i) => <li style="display:flex;gap:16px;padding:18px 0;border-top:1px solid #EEDFE0"><span style="flex:0 0 30px;height:30px;border:1px solid #1E2A4A;display:flex;align-items:center;justify-content:center;font-weight:700">{fa(i + 1)}</span><span style="font-size:15px;line-height:1.9">{st}</span></li>)}
+          {d.steps.map((st, i) => <li style="display:flex;gap:16px;padding:18px 0;border-top:1px solid #F6DCE2"><span style="flex:0 0 30px;height:30px;border:1px solid #4A4244;display:flex;align-items:center;justify-content:center;font-weight:700">{fa(i + 1)}</span><span style="font-size:15px;line-height:1.9">{st}</span></li>)}
         </ol>
-        {d.tips && <div style="flex:1 1 320px;min-width:0;background:#F7ECEC;padding:24px;font-size:14px;line-height:2;color:#3A4259"><p style="margin:0 0 8px;font-weight:700;color:#1E2A4A">نکته‌ها</p><p style="margin:0">{d.tips}</p></div>}
+        {d.tips && <div style="flex:1 1 320px;min-width:0;background:#FDE8ED;padding:24px;font-size:14px;line-height:2;color:#4F4648"><p style="margin:0 0 8px;font-weight:700;color:#4A4244">نکته‌ها</p><p style="margin:0">{d.tips}</p></div>}
       </div>
     )}
 
     {tabs.some((t) => t.id === 'ingr') && (
       <div role="tabpanel" id="pn-ingr" aria-labelledby="t-ingr" hidden style="display:flex;flex-direction:column;gap:16px;max-width:900px">
-        {p.inci ? <p class="en r" style="margin:0;font-size:15px;line-height:2">{p.inci}</p> : <p style="margin:0;font-size:14px;color:#5F6577">فهرست کامل ترکیبات (INCI) به‌زودی اضافه می‌شود.</p>}
+        {p.inci ? <p class="en r" style="margin:0;font-size:15px;line-height:2">{p.inci}</p> : <p style="margin:0;font-size:14px;color:#6E6163">فهرست کامل ترکیبات (INCI) به‌زودی اضافه می‌شود.</p>}
         <div style="display:flex;flex-wrap:wrap;gap:12px">
           {ingredients.map((i) => <a href={`/shop?ing=${i!.slug}`} style="font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:5px">محصولات دیگر با {i!.nameFa}</a>)}
         </div>
@@ -216,8 +216,8 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
 
     {(d.compatGood || d.compatAvoid) && (
       <div role="tabpanel" id="pn-compat" aria-labelledby="t-compat" hidden style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
-        {d.compatGood && <div style="border:1px solid #1E2A4A;padding:24px;display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-size:15px;font-weight:700">به‌خوبی ترکیب می‌شود با</p><p class="en r" style="margin:0;font-size:14px;line-height:2">{d.compatGood}</p></div>}
-        {d.compatAvoid && <div style="border:1px solid #E6D6D8;padding:24px;display:flex;flex-direction:column;gap:10px;background:#F7ECEC"><p style="margin:0;font-size:15px;font-weight:700">در یک مرحله استفاده نکنید با</p><p style="margin:0;font-size:14px;line-height:2">{d.compatAvoid}</p></div>}
+        {d.compatGood && <div style="border:1px solid #4A4244;padding:24px;display:flex;flex-direction:column;gap:10px"><p style="margin:0;font-size:15px;font-weight:700">به‌خوبی ترکیب می‌شود با</p><p class="en r" style="margin:0;font-size:14px;line-height:2">{d.compatGood}</p></div>}
+        {d.compatAvoid && <div style="border:1px solid #EED3D9;padding:24px;display:flex;flex-direction:column;gap:10px;background:#FDE8ED"><p style="margin:0;font-size:15px;font-weight:700">در یک مرحله استفاده نکنید با</p><p style="margin:0;font-size:14px;line-height:2">{d.compatAvoid}</p></div>}
       </div>
     )}
 
@@ -226,7 +226,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
         {d.faqs.map((f, i) => (
           <details class="faq" open={i === 0}>
             <summary>{f.q}</summary>
-            <p style="margin:0 0 20px;font-size:15px;line-height:2;color:#3A4259">{f.a}</p>
+            <p style="margin:0 0 20px;font-size:15px;line-height:2;color:#4F4648">{f.a}</p>
           </details>
         ))}
       </div>
@@ -234,7 +234,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
   </section>
 
   {bundle.length > 0 && (
-    <section style="background:#F7ECEC">
+    <section style="background:#FDE8ED">
       <div class="wrap" style="padding-top:72px;padding-bottom:72px">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px">
           <div style="display:flex;flex-direction:column;gap:8px">
@@ -249,14 +249,14 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
               <input type="checkbox" checked data-bundle-item={bundleIds[i]} data-price={b.variants.find((v) => v.stock > 0)!.price} />
               <div class="stage" style="flex:0 0 90px;height:110px"><div style="transform:scale(.55)"><ProductArt shape={b.shape} glass={b.glass} nameEn={b.nameEn} image={b.image} label="" /></div></div>
               <span style="display:flex;flex-direction:column;gap:4px;min-width:0">
-                <span style="font-size:13px;color:#5F6577">{b.role}</span>
+                <span style="font-size:13px;color:#6E6163">{b.role}</span>
                 <a class="en r" href={`/p/${b.slug}`} style="font-size:14px;font-weight:600">{b.nameEn}</a>
                 <span style="font-size:14px;font-weight:700">{money(b.variants.find((v) => v.stock > 0)!.price)}</span>
               </span>
             </label>
           ))}
-          <div style="flex:1 1 240px;min-width:0;background:#1E2A4A;color:#FFFFFF;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px">
-            <p style="margin:0;font-size:14px;color:#E9C6C9" data-bundle-count>{fa(bundle.length)} محصول انتخاب شده</p>
+          <div style="flex:1 1 240px;min-width:0;background:#4A4244;color:#FFFFFF;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+            <p style="margin:0;font-size:14px;color:#FCC7D5" data-bundle-count>{fa(bundle.length)} محصول انتخاب شده</p>
             <p style="margin:0;font-size:24px;font-weight:700" data-bundle-total>{money(bundle.reduce((n, b) => n + b.variants.find((v) => v.stock > 0)!.price, 0))}</p>
             <button type="button" class="btn btn-white" data-bundle-add>افزودن موارد انتخاب‌شده</button>
           </div>
@@ -273,23 +273,23 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
           <>
             <div style="display:flex;align-items:baseline;gap:12px">
               <span style="font-size:56px;font-weight:300;line-height:1">{fmtRating(p.rating)}</span>
-              <span style="font-size:14px;color:#5F6577">از ۵ · {group(reviews.length)} نظر</span>
+              <span style="font-size:14px;color:#6E6163">از ۵ · {group(reviews.length)} نظر</span>
             </div>
             <div style="display:flex;flex-direction:column;gap:8px">
               {dist.map((x) => (
                 <div style="display:flex;align-items:center;gap:10px;font-size:14px">
                   <span style="width:44px">{fa(x.n)} ستاره</span>
-                  <span role="img" aria-label={`${fa(x.pct)} درصد نظرها ${fa(x.n)} ستاره`} style="height:6px;background:#EEDFE0;flex:1 1 auto;display:flex"><span style={`width:${x.pct}%;background:#1E2A4A`}></span></span>
-                  <span style="width:40px;color:#5F6577">{fa(x.pct)}٪</span>
+                  <span role="img" aria-label={`${fa(x.pct)} درصد نظرها ${fa(x.n)} ستاره`} style="height:6px;background:#F6DCE2;flex:1 1 auto;display:flex"><span style={`width:${x.pct}%;background:#4A4244`}></span></span>
+                  <span style="width:40px;color:#6E6163">{fa(x.pct)}٪</span>
                 </div>
               ))}
             </div>
           </>
-        ) : <p style="margin:0;color:#5F6577">هنوز نظری ثبت نشده است. اولین نفر باشید.</p>}
+        ) : <p style="margin:0;color:#6E6163">هنوز نظری ثبت نشده است. اولین نفر باشید.</p>}
 
         <details class="review-form">
           <summary class="btn btn-line">نوشتن نظر</summary>
-          <form id="review-form" style="border:1px solid #1E2A4A;padding:20px;display:flex;flex-direction:column;gap:14px;margin-top:12px">
+          <form id="review-form" style="border:1px solid #4A4244;padding:20px;display:flex;flex-direction:column;gap:14px;margin-top:12px">
             <input type="hidden" name="productId" value={p.id} />
             <fieldset style="border:0;padding:0;margin:0">
               <legend style="margin:0 0 6px;font-size:14px;font-weight:600">امتیاز شما</legend>
@@ -310,17 +310,17 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
 
       <div style="flex:999 1 520px;min-width:0">
         {reviews.map((r) => (
-          <article style="border-top:1px solid #EEDFE0;padding:22px 0;display:flex;flex-direction:column;gap:10px">
+          <article style="border-top:1px solid #F6DCE2;padding:22px 0;display:flex;flex-direction:column;gap:10px">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center">
               <Stars value={r.rating} />
-              <time style="font-size:13px;color:#5F6577" datetime={r.createdAt.toISOString()}>{jalaliDate(r.createdAt)}</time>
+              <time style="font-size:13px;color:#6E6163" datetime={r.createdAt.toISOString()}>{jalaliDate(r.createdAt)}</time>
             </div>
             <p style="margin:0;font-size:15px;line-height:2">{r.body}</p>
-            {r.reply && <p style="margin:0;padding:10px 12px;background:#F7ECEC;font-size:14px;line-height:1.9"><strong>پاسخ تینتد:</strong> {r.reply}</p>}
+            {r.reply && <p style="margin:0;padding:10px 12px;background:#FDE8ED;font-size:14px;line-height:1.9"><strong>پاسخ تینتد:</strong> {r.reply}</p>}
             <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px">
               <span style="font-weight:700">{r.name}</span>
-              {r.skin && <span style="border:1px solid #1E2A4A;padding:2px 8px;font-size:13px">پوست {r.skin}</span>}
-              {r.verified && <span style="color:#5F6577">خریدار تأییدشده</span>}
+              {r.skin && <span style="border:1px solid #4A4244;padding:2px 8px;font-size:13px">پوست {r.skin}</span>}
+              {r.verified && <span style="color:#6E6163">خریدار تأییدشده</span>}
             </div>
           </article>
         ))}
@@ -329,7 +329,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
   </section>
 
   {related.length > 0 && (
-    <section style="border-top:1px solid #EEDFE0">
+    <section style="border-top:1px solid #F6DCE2">
       <div class="wrap" style="padding-top:64px;padding-bottom:80px">
         <h2 class="h2" style="margin-bottom:24px">شاید این‌ها را هم بخواهید</h2>
         <div class="relgrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px">
@@ -350,30 +350,30 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
 </Layout>
 
 <style>
-  .perks { list-style: none; margin: 0; padding: 0; border: 1px solid #EEDFE0; }
+  .perks { list-style: none; margin: 0; padding: 0; border: 1px solid #F6DCE2; }
   .perks li { display: flex; gap: 12px; align-items: center; padding: 14px 16px; font-size: 14px; }
-  .perks li + li { border-top: 1px solid #EEDFE0; }
+  .perks li + li { border-top: 1px solid #F6DCE2; }
   [role=tabpanel][hidden] { display: none !important; }
-  .faq { border-top: 1px solid #EEDFE0; }
+  .faq { border-top: 1px solid #F6DCE2; }
   .faq summary { min-height: 60px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 16px; font-weight: 600; cursor: pointer; list-style: none; }
   .faq summary::after { content: '+'; font-size: 22px; font-weight: 300; }
   .faq[open] summary::after { content: '−'; }
   .faq summary::-webkit-details-marker { display: none; }
   .review-form > summary { list-style: none; width: 100%; }
   .review-form > summary::-webkit-details-marker { display: none; }
-  .bitem { flex: 1 1 240px; min-width: 0; background: #FFFFFF; border: 1px solid #1E2A4A; padding: 18px; display: flex; gap: 16px; align-items: center; cursor: pointer; }
-  .bitem:has(input:not(:checked)) { border-color: #EEDFE0; }
-  .bitem input { width: 20px; height: 20px; accent-color: #1E2A4A; flex: 0 0 auto; }
+  .bitem { flex: 1 1 240px; min-width: 0; background: #FFFFFF; border: 1px solid #4A4244; padding: 18px; display: flex; gap: 16px; align-items: center; cursor: pointer; }
+  .bitem:has(input:not(:checked)) { border-color: #F6DCE2; }
+  .bitem input { width: 20px; height: 20px; accent-color: #4A4244; flex: 0 0 auto; }
   .starpick { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; }
   .starpick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-  .starpick label { font-size: 28px; line-height: 1; color: #E6D6D8; cursor: pointer; padding: 2px; }
-  .starpick input:checked ~ label, .starpick label:hover, .starpick label:hover ~ label { color: #1E2A4A; }
-  .starpick input:focus-visible + label { outline: 2px solid #1E2A4A; }
+  .starpick label { font-size: 28px; line-height: 1; color: #EED3D9; cursor: pointer; padding: 2px; }
+  .starpick input:checked ~ label, .starpick label:hover, .starpick label:hover ~ label { color: #4A4244; }
+  .starpick input:focus-visible + label { outline: 2px solid #4A4244; }
   .mbar { display: none; }
   @media (max-width: 760px) {
     .pstage { min-height: 440px !important; }
     .hero-bottle { transform: translateX(-50%) scale(1.7) !important; }
-    .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 64px; z-index: 44; background: #FFFFFF; border-top: 1px solid #1E2A4A; padding: 10px 16px; gap: 12px; align-items: center; justify-content: space-between; }
+    .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 64px; z-index: 44; background: #FFFFFF; border-top: 1px solid #4A4244; padding: 10px 16px; gap: 12px; align-items: center; justify-content: space-between; }
     body { padding-bottom: 136px; }
     .relgrid { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px !important; margin: 0 -16px; padding: 0 16px; scroll-padding-inline: 16px; scrollbar-width: none; }
     .relgrid::-webkit-scrollbar { display: none; }
@@ -426,7 +426,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
     e.preventDefault();
     const msg = form.querySelector<HTMLElement>('[data-review-msg]')!;
     const res = await fetch('/api/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
-    if (res.ok) { form.reset(); msg.style.color = '#1E2A4A'; msg.textContent = 'نظر شما ثبت شد و پس از بررسی نمایش داده می‌شود. ممنون!'; }
+    if (res.ok) { form.reset(); msg.style.color = '#4A4244'; msg.textContent = 'نظر شما ثبت شد و پس از بررسی نمایش داده می‌شود. ممنون!'; }
     else { msg.style.color = '#A3261B'; msg.textContent = (await res.json().catch(() => null))?.error ?? 'ثبت نظر انجام نشد.'; }
   });
 </script>

@@ -10,7 +10,7 @@ const amount = Number(Astro.url.searchParams.get('amount') ?? 0);
 const back = (status: string) => `/checkout/callback?Authority=${encodeURIComponent(authority)}&Status=${status}`;
 ---
 <Layout title="درگاه آزمایشی" noindex bare>
-  <div style="max-width:440px;margin:80px auto;padding:32px;border:1px solid #1E2A4A;display:flex;flex-direction:column;gap:16px;text-align:center">
+  <div style="max-width:440px;margin:80px auto;padding:32px;border:1px solid #4A4244;display:flex;flex-direction:column;gap:16px;text-align:center">
     <p class="kicker">درگاه پرداخت آزمایشی (فقط محیط توسعه)</p>
     <p style="margin:0;font-size:28px;font-weight:700">{money(amount)}</p>
     <a class="btn btn-dark" href={back('OK')}>پرداخت موفق</a>

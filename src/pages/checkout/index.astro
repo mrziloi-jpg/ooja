@@ -30,8 +30,8 @@ const [address] = u ? await db.select().from(s.addresses).where(eq(s.addresses.u
 </Layout>
 
 <style is:global>
-  .opt { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid #E6D6D8; background: #FFFFFF; cursor: pointer; }
-  .opt:has(input:checked) { border-color: #1E2A4A; box-shadow: inset 0 0 0 1px #1E2A4A; }
+  .opt { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border: 1px solid #EED3D9; background: #FFFFFF; cursor: pointer; }
+  .opt:has(input:checked) { border-color: #4A4244; box-shadow: inset 0 0 0 1px #4A4244; }
   .opt[aria-disabled=true] { opacity: .5; cursor: not-allowed; }
-  .opt input { width: 18px; height: 18px; accent-color: #1E2A4A; margin: 0; }
+  .opt input { width: 18px; height: 18px; accent-color: #4A4244; margin: 0; }
 </style>

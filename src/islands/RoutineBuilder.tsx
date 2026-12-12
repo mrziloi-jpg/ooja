@@ -27,10 +27,10 @@ export default function RoutineBuilder({ products, goals }: Props) {
   const steps = (list: Item[]) => (
     <ol style="list-style:none;margin:0;padding:0">
       {list.map((p, i) => (
-        <li key={i} style="display:flex;gap:14px;padding:12px 0;border-top:1px solid #F2E4E5">
-          <span style="flex:0 0 26px;height:26px;border:1px solid #1E2A4A;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{fa(i + 1)}</span>
+        <li key={i} style="display:flex;gap:14px;padding:12px 0;border-top:1px solid #F8E1E6">
+          <span style="flex:0 0 26px;height:26px;border:1px solid #4A4244;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{fa(i + 1)}</span>
           <span style="display:flex;flex-direction:column;gap:2px;min-width:0">
-            <span style="font-size:13px;color:#5F6577">{p.role}</span>
+            <span style="font-size:13px;color:#6E6163">{p.role}</span>
             <span class="en r" style="font-size:14px;font-weight:600">{p.nameEn}</span>
           </span>
         </li>
@@ -43,7 +43,7 @@ export default function RoutineBuilder({ products, goals }: Props) {
       <div style="flex:1 1 400px;min-width:0;display:flex;flex-direction:column;gap:22px">
         <p class="kicker">روتین‌ساز · ۶۰ ثانیه</p>
         <h2 id="reg-h" style="margin:0;font-size:clamp(32px,3.6vw,50px);font-weight:700;line-height:1.3;letter-spacing:-.02em">روتین صبح و شب شما، بر اساس علم.</h2>
-        <p style="margin:0;max-width:460px;font-size:15px;line-height:2;color:#3A4259">دو سؤال جواب دهید؛ روتین پیشنهادی همراه با ترتیب درست لایه‌گذاری را می‌بینید. قانون ساده: از رقیق‌ترین بافت به غلیظ‌ترین.</p>
+        <p style="margin:0;max-width:460px;font-size:15px;line-height:2;color:#4F4648">دو سؤال جواب دهید؛ روتین پیشنهادی همراه با ترتیب درست لایه‌گذاری را می‌بینید. قانون ساده: از رقیق‌ترین بافت به غلیظ‌ترین.</p>
         <fieldset style="border:0;padding:0;margin:0">
           <legend style="padding:0;margin-bottom:12px;font-size:14px;font-weight:700">۱. نوع پوست شما</legend>
           <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -58,17 +58,17 @@ export default function RoutineBuilder({ products, goals }: Props) {
         </fieldset>
       </div>
 
-      <div style="flex:1 1 560px;min-width:0;background:#FFFFFF;border:1px solid #EEDFE0;padding:clamp(22px,3vw,36px)" aria-live="polite">
-        <p style="margin:0;padding-bottom:18px;border-bottom:1px solid #1E2A4A;font-size:20px;font-weight:700">
+      <div style="flex:1 1 560px;min-width:0;background:#FFFFFF;border:1px solid #F6DCE2;padding:clamp(22px,3vw,36px)" aria-live="polite">
+        <p style="margin:0;padding-bottom:18px;border-bottom:1px solid #4A4244;font-size:20px;font-weight:700">
           روتین پیشنهادی: پوست {SKINS.find((s) => s[0] === skin)![1]} · {r.goal.label}
         </p>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px;padding:20px 0">
           <div><p style="margin:0 0 8px;font-size:14px;font-weight:700">صبح</p>{steps(am)}</div>
           <div><p style="margin:0 0 8px;font-size:14px;font-weight:700">شب</p>{steps(pm)}</div>
         </div>
-        <p style="margin:0 0 18px;padding:12px 14px;background:#F7ECEC;font-size:14px;line-height:1.9;color:#3A4259">{note}</p>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-top:18px;border-top:1px solid #EEDFE0">
-          <p style="margin:0;font-size:14px;color:#5F6577">{fa(uniq.length)} محصول · <span style="color:#1E2A4A;font-weight:700">{money(total)}</span></p>
+        <p style="margin:0 0 18px;padding:12px 14px;background:#FDE8ED;font-size:14px;line-height:1.9;color:#4F4648">{note}</p>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-top:18px;border-top:1px solid #F6DCE2">
+          <p style="margin:0;font-size:14px;color:#6E6163">{fa(uniq.length)} محصول · <span style="color:#4A4244;font-weight:700">{money(total)}</span></p>
           <button type="button" class="btn btn-dark" disabled={busy} onClick={async () => {
             setBusy(true);
             try { await addToCart(uniq.map((p) => ({ variantId: p.variantId, qty: 1 })), 'روتین پیشنهادی به سبد اضافه شد'); } finally { setBusy(false); }

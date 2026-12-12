@@ -6,12 +6,12 @@ import { FEATURES } from '~/lib/config';
 const st = await getSettings();
 const year = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date()).replace(/\D/g, '');
 ---
-<footer style="background:#1E2A4A;color:#FFFFFF">
+<footer style="background:#4A4244;color:#FFFFFF">
   <div class="wrap" style="padding-top:64px;padding-bottom:32px">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:40px;padding-bottom:48px">
       <div style="display:flex;flex-direction:column;gap:16px">
         <p style="margin:0"><Logo size={32} light /></p>
-        <p style="margin:0;font-size:14px;line-height:2;color:#E9C6C9">فرمول‌های بالینی با صداقت. مراقبت پوست و آرایش پوست‌محور.</p>
+        <p style="margin:0;font-size:14px;line-height:2;color:#FCC7D5">فرمول‌های بالینی با صداقت. مراقبت پوست و آرایش پوست‌محور.</p>
         {(st.instagram || st.telegramChannel) && (
           <div style="display:flex;gap:8px">
             {st.instagram && (
@@ -28,33 +28,33 @@ const year = new Intl.DateTimeFormat('en-u-ca-persian', { year: 'numeric', timeZ
         )}
       </div>
       <nav aria-label="شرکت" style="display:flex;flex-direction:column;gap:10px">
-        <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#E9C6C9">شرکت</p>
+        <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#FCC7D5">شرکت</p>
         <a class="flink" href="/about">درباره‌ی ما</a>
         {FEATURES.careers && <a class="flink" href="/about#careers">فرصت‌های شغلی</a>}
         <a class="flink" href="/help#contact">تماس با ما</a>
       </nav>
       <nav aria-label="تعهدات" style="display:flex;flex-direction:column;gap:10px">
-        <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#E9C6C9">تعهدات</p>
+        <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#FCC7D5">تعهدات</p>
         <a class="flink" href="/about#authentic">ضمانت اصالت کالا</a>
         <a class="flink" href="/about#advice">مشاوره و انتخاب آگاهانه</a>
         <a class="flink" href="/about#commitments">تعهدات ما</a>
       </nav>
       <nav aria-label="خدمات مشتریان" style="display:flex;flex-direction:column;gap:10px">
-        <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#E9C6C9">خدمات مشتریان</p>
+        <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#FCC7D5">خدمات مشتریان</p>
         <a class="flink" href="/guide">راهنمای خرید و ارسال</a>
         <a class="flink" href="/help#track">پیگیری سفارش</a>
         <a class="flink" href="/help#faq">سؤالات متداول</a>
         <a class="flink" href="/returns">شرایط مرجوعی</a>
       </nav>
       <div style="display:flex;flex-direction:column;gap:10px">
-        <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#E9C6C9">مجوزها</p>
+        <p style="margin:0 0 6px;font-size:14px;font-weight:500;color:#FCC7D5">مجوزها</p>
         <div style="display:flex;gap:8px">
           <!-- Replace with the official eNamad embed snippet once issued. -->
-          <div style="width:78px;height:88px;border:0;background:rgba(255,255,255,.08);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.6;color:#E9C6C9;padding:6px">[نماد اعتماد]</div>
+          <div style="width:78px;height:88px;border:0;background:rgba(255,255,255,.08);border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;line-height:1.6;color:#FCC7D5;padding:6px">[نماد اعتماد]</div>
         </div>
       </div>
     </div>
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:24px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:#E9C6C9">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding-top:24px;border-top:1px solid rgba(255,255,255,.12);font-size:14px;color:#FCC7D5">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:20px">
         <span style="display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.2);padding:6px 12px">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"></path></svg>
