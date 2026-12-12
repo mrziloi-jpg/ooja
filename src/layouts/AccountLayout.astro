@@ -30,17 +30,17 @@ const err = Astro.url.searchParams.get('err');
       <aside class="acc-side" aria-label="منوی حساب">
         <div style="padding:0 16px 20px;display:flex;flex-direction:column;gap:4px">
           <p style="margin:0;font-size:20px;font-weight:700">{u.firstName ?? 'حساب من'}</p>
-          <p class="en r" style="margin:0;font-size:14px;color:#5E5A5F">{u.phone}</p>
+          <p class="en r" style="margin:0;font-size:14px;color:#6E6163">{u.phone}</p>
         </div>
         <nav class="acc-nav">
           {nav.map(([key, href, label, badge]) => (
-            <a class="side" href={href} aria-current={section === key ? 'page' : undefined}><span>{label}</span><span style="font-size:13px;color:#5E5A5F">{badge}</span></a>
+            <a class="side" href={href} aria-current={section === key ? 'page' : undefined}><span>{label}</span><span style="font-size:13px;color:#6E6163">{badge}</span></a>
           ))}
           <form method="post" action="/api/auth/logout" style="display:contents"><button class="side">خروج از حساب</button></form>
         </nav>
       </aside>
       <section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
-        {ok && <p role="status" style="margin:0;padding:12px 16px;background:#F1F0F1;font-size:14px;font-weight:600">{ok}</p>}
+        {ok && <p role="status" style="margin:0;padding:12px 16px;background:#FDE8ED;font-size:14px;font-weight:600">{ok}</p>}
         {err && <p role="alert" style="margin:0;padding:12px 16px;border:1px solid #A3261B;color:#A3261B;font-size:14px;font-weight:600">{err}</p>}
         <slot />
       </section>
@@ -50,28 +50,28 @@ const err = Astro.url.searchParams.get('err');
 
 <style is:global>
   .acc-side { flex: 1 1 240px; max-width: 290px; min-width: 220px; }
-  .acc-nav { display: flex; flex-direction: column; border-top: 1px solid #E0DDE0; }
-  .acc-nav .side { width: 100%; min-height: 48px; padding: 0 16px; background: none; border: 0; border-inline-start: 2px solid transparent; text-align: right; font-size: 15px; color: #3A383B; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; }
-  .acc-nav .side:hover { background: #F1F0F1; color: #000000; }
-  .acc-nav .side[aria-current=page] { border-inline-start-color: #000000; background: #F1F0F1; color: #000000; font-weight: 700; }
+  .acc-nav { display: flex; flex-direction: column; border-top: 1px solid #F6DCE2; }
+  .acc-nav .side { width: 100%; min-height: 48px; padding: 0 16px; background: none; border: 0; border-inline-start: 2px solid transparent; text-align: right; font-size: 15px; color: #4F4648; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-decoration: none; }
+  .acc-nav .side:hover { background: #FDE8ED; color: #4A4244; }
+  .acc-nav .side[aria-current=page] { border-inline-start-color: #4A4244; background: #FDE8ED; color: #4A4244; font-weight: 700; }
   .acc-h { margin: 0; font-size: clamp(22px, 2.2vw, 28px); font-weight:700; line-height: 1.4; }
-  .card { border: 1px solid #E0DDE0; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
-  .lnk { background: none; border: 0; padding: 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; color: #000000; min-height: 36px; display: inline-flex; align-items: center; }
-  .status { font-size: 13px; font-weight: 700; padding: 4px 10px; border: 1px solid #000000; white-space: nowrap; }
-  .status.solid { background: #000000; color: #FFFFFF; }
-  .status.muted { border-color: #FCC7D5; color: #5E5A5F; }
-  .vial { width: 22px; height: 50px; border-radius: 3px 3px 7px 7px; border-top: 10px solid #000000; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
-  .thumb { background: radial-gradient(ellipse at 50% 40%, #FFFFFF 0%, #F1F0F1 80%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .acc-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid #E9E7E9; font-size: 14px; cursor: pointer; }
-  .acc-switch input { appearance: none; width: 46px; height: 26px; border-radius: 999px; background: #C9C5C9; position: relative; flex: 0 0 auto; margin: 0; cursor: pointer; transition: background .2s; }
+  .card { border: 1px solid #F6DCE2; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .lnk { background: none; border: 0; padding: 0; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; color: #4A4244; min-height: 36px; display: inline-flex; align-items: center; }
+  .status { font-size: 13px; font-weight: 700; padding: 4px 10px; border: 1px solid #4A4244; white-space: nowrap; }
+  .status.solid { background: #4A4244; color: #FFFFFF; }
+  .status.muted { border-color: #FCC7D5; color: #6E6163; }
+  .vial { width: 22px; height: 50px; border-radius: 3px 3px 7px 7px; border-top: 10px solid #4A4244; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); }
+  .thumb { background: radial-gradient(ellipse at 50% 40%, #FFFFFF 0%, #FDE8ED 80%); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .acc-switch { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 0; border-top: 1px solid #F8E1E6; font-size: 14px; cursor: pointer; }
+  .acc-switch input { appearance: none; width: 46px; height: 26px; border-radius: 999px; background: #E3C7CE; position: relative; flex: 0 0 auto; margin: 0; cursor: pointer; transition: background .2s; }
   .acc-switch input::after { content: ''; position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF; transition: right .2s; }
-  .acc-switch input:checked { background: #000000; }
+  .acc-switch input:checked { background: #4A4244; }
   .acc-switch input:checked::after { right: 23px; }
   @media (max-width: 760px) {
     .acc-side { max-width: none; flex-basis: 100%; min-width: 0; }
-    .acc-nav { flex-direction: row; overflow-x: auto; border-top: 0; border-bottom: 1px solid #E0DDE0; scrollbar-width: none; }
+    .acc-nav { flex-direction: row; overflow-x: auto; border-top: 0; border-bottom: 1px solid #F6DCE2; scrollbar-width: none; }
     .acc-nav::-webkit-scrollbar { display: none; }
     .acc-nav .side { width: auto; flex: 0 0 auto; white-space: nowrap; border-inline-start: 0; border-bottom: 2px solid transparent; padding: 0 12px; background: none; }
-    .acc-nav .side[aria-current=page] { border-bottom-color: #000000; background: none; }
+    .acc-nav .side[aria-current=page] { border-bottom-color: #4A4244; background: none; }
   }
 </style>

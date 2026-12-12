@@ -88,21 +88,21 @@ const jsonLd = [
 const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
 ---
 <Layout title="مرکز پشتیبانی — پیگیری سفارش، ارسال و مرجوعی" description={`پاسخ سؤالات متداول درباره‌ی ارسال، مرجوعی، پرداخت و حساب کاربری تینتد. پیگیری سفارش بدون ورود و تماس با پشتیبانی.`} active="help" jsonLd={jsonLd} cache={cacheable ? 300 : undefined} noindex={!cacheable}>
-  <section style="background:#F1F0F1">
+  <section style="background:#FDE8ED">
     <div class="wrap" style="padding-top:64px;padding-bottom:56px;display:flex;flex-direction:column;gap:18px;align-items:flex-start">
       <p class="kicker" style="font-size:14px">مرکز پشتیبانی</p>
       <h1 style="margin:0;font-size:clamp(34px,4.4vw,56px);font-weight:700;line-height:1.25">چطور می‌توانیم کمک کنیم؟</h1>
       <div style="width:100%;max-width:640px;position:relative">
         <label for="hq" class="sr-only">جستجو در سؤالات</label>
-        <input id="hq" class="input" type="search" placeholder="مثلاً: مرجوعی، زمان ارسال، کد تخفیف…" autocomplete="off" style="min-height:56px;border-color:#000000;padding-inline-start:46px" />
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;top:19px;right:16px"><circle cx="11" cy="11" r="7.5"></circle><path d="m20.5 20.5-4-4"></path></svg>
+        <input id="hq" class="input" type="search" placeholder="مثلاً: مرجوعی، زمان ارسال، کد تخفیف…" autocomplete="off" style="min-height:56px;border-color:#4A4244;padding-inline-start:46px" />
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A4244" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" style="position:absolute;top:19px;right:16px"><circle cx="11" cy="11" r="7.5"></circle><path d="m20.5 20.5-4-4"></path></svg>
       </div>
     </div>
   </section>
 
   <section class="wrap" style="padding-top:40px;padding-bottom:24px">
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
-      <a class="htile" href="#track"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span style="font-size:16px;font-weight:700">پیگیری سفارش</span><span style="font-size:14px;color:#5E5A5F">با شماره‌ی سفارش</span></a>
+      <a class="htile" href="#track"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg><span style="font-size:16px;font-weight:700">پیگیری سفارش</span><span style="font-size:14px;color:#6E6163">با شماره‌ی سفارش</span></a>
       {CATS.map(([k, l]) => (
         <button type="button" class="htile" aria-pressed="false" data-cat={k}><span style="font-size:16px;font-weight:700">{l}</span><span style="font-size:14px;opacity:.75">{fa(FAQ.filter((f) => f[0] === k).length)} سؤال</span></button>
       ))}
@@ -113,60 +113,60 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
     <div id="faq" style="flex:999 1 560px;min-width:0;scroll-margin-top:90px">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px">
         <h2 class="h2" data-faq-title>همه‌ی سؤالات</h2>
-        <span style="font-size:14px;color:#5E5A5F" data-faq-count>{fa(FAQ.length)} سؤال</span>
+        <span style="font-size:14px;color:#6E6163" data-faq-count>{fa(FAQ.length)} سؤال</span>
       </div>
-      <p data-faq-empty hidden style="margin:16px 0 0;padding:24px;background:#F1F0F1;font-size:15px">پاسخی پیدا نشد. از فرم تماس پایین صفحه برای ما پیام بفرستید.</p>
-      <div style="border-bottom:1px solid #E0DDE0">
+      <p data-faq-empty hidden style="margin:16px 0 0;padding:24px;background:#FDE8ED;font-size:15px">پاسخی پیدا نشد. از فرم تماس پایین صفحه برای ما پیام بفرستید.</p>
+      <div style="border-bottom:1px solid #F6DCE2">
         {FAQ.map(([cat, q, a], i) => (
           <details class="faq" data-faq={cat} open={i === 0}>
             <summary>{q}</summary>
-            <p style="margin:0 0 20px;font-size:15px;line-height:2;color:#3A383B">{a}</p>
+            <p style="margin:0 0 20px;font-size:15px;line-height:2;color:#4F4648">{a}</p>
           </details>
         ))}
       </div>
     </div>
 
     <aside id="track" style="flex:1 1 360px;max-width:460px;display:flex;flex-direction:column;gap:16px;scroll-margin-top:90px">
-      <form method="post" action="/help#track" style="border:1px solid #000000;padding:24px;display:flex;flex-direction:column;gap:14px">
+      <form method="post" action="/help#track" style="border:1px solid #4A4244;padding:24px;display:flex;flex-direction:column;gap:14px">
         <input type="hidden" name="action" value="track" />
         <h2 style="margin:0;font-size:20px;font-weight:700">پیگیری سفارش</h2>
-        <p style="margin:0;font-size:14px;color:#5E5A5F">بدون ورود به حساب. شماره‌ی سفارش در پیامک تأیید آمده است.</p>
+        <p style="margin:0;font-size:14px;color:#6E6163">بدون ورود به حساب. شماره‌ی سفارش در پیامک تأیید آمده است.</p>
         <label class="field">شماره‌ی سفارش<input class="input en" name="order" required placeholder="LM-123456" value={val('order')} style="text-align:left" /></label>
         <label class="field">شماره‌ی موبایل<input class="input en" type="tel" name="phone" inputmode="numeric" required placeholder="09121234567" value={val('phone', u?.phone ?? '')} style="text-align:left" /></label>
         {trackErr && <p role="alert" class="err-t" style="margin:0;font-size:14px">{trackErr}</p>}
         <button class="btn btn-dark">پیگیری</button>
         {tracked && (
-          <div role="status" style="border-top:1px solid #E0DDE0;padding-top:14px;display:flex;flex-direction:column;gap:10px">
+          <div role="status" style="border-top:1px solid #F6DCE2;padding-top:14px;display:flex;flex-direction:column;gap:10px">
             <p style="margin:0;font-size:15px;font-weight:700">سفارش <span class="en">{tracked.o.code}</span> · {CUSTOMER_STATUS[tracked.o.status].label}</p>
             <ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column">
               {tracked.steps.map((x) => (
-                <li style={`display:flex;gap:12px;align-items:center;padding:6px 0;font-size:14px;color:${x.reached ? '#000000' : '#A9A5AA'}`}>
-                  <span aria-hidden="true" style={`width:12px;height:12px;border:1.5px solid currentColor;background:${x.reached ? '#000000' : '#FFFFFF'};border-radius:50%`}></span>
+                <li style={`display:flex;gap:12px;align-items:center;padding:6px 0;font-size:14px;color:${x.reached ? '#4A4244' : '#ABA1A3'}`}>
+                  <span aria-hidden="true" style={`width:12px;height:12px;border:1.5px solid currentColor;background:${x.reached ? '#4A4244' : '#FFFFFF'};border-radius:50%`}></span>
                   <span style={`flex:1 1 auto;font-weight:${x.current ? 800 : 500}`}>{x.label}</span><span>{x.time}</span>
                 </li>
               ))}
             </ol>
-            {tracked.o.trackingCode && <p style="margin:0;font-size:13px;color:#5E5A5F">کد رهگیری: <span class="en">{tracked.o.trackingCode}</span></p>}
+            {tracked.o.trackingCode && <p style="margin:0;font-size:13px;color:#6E6163">کد رهگیری: <span class="en">{tracked.o.trackingCode}</span></p>}
             <a href="/login?next=/account/orders" style="font-size:14px;text-decoration:underline">جزئیات کامل و فاکتور در حساب کاربری</a>
           </div>
         )}
       </form>
       {(store.supportPhone || st.supportTelegram || st.supportEmail) && (
-        <div style="background:#F1F0F1;padding:24px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+        <div style="background:#FDE8ED;padding:24px;display:flex;flex-direction:column;gap:10px;font-size:14px">
           <p style="margin:0;font-size:16px;font-weight:700">تماس مستقیم</p>
           {store.supportPhone && <p style="margin:0">تلفن: <a class="en" href={`tel:${toEn(store.supportPhone).replace(/[^\d+]/g, '')}`} style="font-weight:600">{store.supportPhone}</a></p>}
           {st.supportTelegram && <p style="margin:0">تلگرام و واتس‌اپ پشتیبانی: <span class="en" style="font-weight:600">{st.supportTelegram}</span></p>}
           {st.supportEmail && <p style="margin:0">ایمیل: <a class="en" href={`mailto:${st.supportEmail}`} style="font-weight:600">{st.supportEmail}</a></p>}
-          {st.supportHours && <p style="margin:0;color:#5E5A5F">{st.supportHours}</p>}
+          {st.supportHours && <p style="margin:0;color:#6E6163">{st.supportHours}</p>}
         </div>
       )}
     </aside>
   </section>
 
-  <section id="shipping" style="border-top:1px solid #000000;scroll-margin-top:90px">
+  <section id="shipping" style="border-top:1px solid #4A4244;scroll-margin-top:90px">
     <div class="wrap" style="padding-top:56px;padding-bottom:56px">
       <h2 class="h2" style="margin-bottom:20px">ارسال و مرجوعی، خلاصه</h2>
-      <div style="overflow-x:auto;border:1px solid #E0DDE0">
+      <div style="overflow-x:auto;border:1px solid #F6DCE2">
         <table class="ship">
           <thead><tr><th scope="col">روش ارسال</th><th scope="col">زمان تحویل</th><th scope="col">هزینه</th><th scope="col">محدوده</th></tr></thead>
           <tbody>
@@ -177,24 +177,24 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
           </tbody>
         </table>
       </div>
-      <p style="margin:14px 0 0;font-size:14px;line-height:2;color:#3A383B">
+      <p style="margin:14px 0 0;font-size:14px;line-height:2;color:#4F4648">
         ارسال همه‌ی روش‌ها برای خریدهای بالای {free} رایگان است. کالای کاملاً آکبند (پلمپ و سلفون باز نشده) تا {days} روز کاری پس از تحویل قابل بازگشت است. کالای اشتباه، آسیب‌دیده در ارسال یا غیراصل با هزینه‌ی فروشگاه تعویض یا بازپرداخت می‌شود.
         <a href="/returns" style="text-decoration:underline">شرایط کامل مرجوعی</a> · <a href="/guide" style="text-decoration:underline">راهنمای خرید و ارسال</a>
       </p>
     </div>
   </section>
 
-  <section id="contact" style="background:#F1F0F1;scroll-margin-top:90px">
+  <section id="contact" style="background:#FDE8ED;scroll-margin-top:90px">
     <div class="wrap" style="padding-top:56px;padding-bottom:72px;display:flex;flex-wrap:wrap;gap:40px">
       <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px">
         <h2 class="h2">پاسخ را پیدا نکردید؟</h2>
-        <p style="margin:0;font-size:15px;line-height:2;color:#3A383B">پیام بفرستید؛ پاسخ را به شماره‌ی موبایل شما پیامک می‌کنیم. برای سؤال‌های مربوط به روتین، <a href="/consultation" style="text-decoration:underline">مشاوره‌ی رایگان</a> سریع‌تر است.</p>
+        <p style="margin:0;font-size:15px;line-height:2;color:#4F4648">پیام بفرستید؛ پاسخ را به شماره‌ی موبایل شما پیامک می‌کنیم. برای سؤال‌های مربوط به روتین، <a href="/consultation" style="text-decoration:underline">مشاوره‌ی رایگان</a> سریع‌تر است.</p>
       </div>
       <div style="flex:2 1 520px;min-width:0">
         {sent ? (
-          <div role="status" style="background:#FFFFFF;border:1px solid #000000;padding:24px;display:flex;flex-direction:column;gap:6px">
+          <div role="status" style="background:#FFFFFF;border:1px solid #4A4244;padding:24px;display:flex;flex-direction:column;gap:6px">
             <p style="margin:0;font-size:18px;font-weight:700">پیام شما رسید.</p>
-            <p style="margin:0;font-size:14px;color:#3A383B">کد پیگیری: <span class="en">{sent.replace(/[^A-Z0-9-]/g, '')}</span> · پاسخ را پیامک می‌کنیم.</p>
+            <p style="margin:0;font-size:14px;color:#4F4648">کد پیگیری: <span class="en">{sent.replace(/[^A-Z0-9-]/g, '')}</span> · پاسخ را پیامک می‌کنیم.</p>
           </div>
         ) : (
           <form method="post" action="/help#contact" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
@@ -215,26 +215,26 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
 
   <section id="accessibility" class="wrap" style="padding-top:56px;padding-bottom:72px;scroll-margin-top:90px;max-width:900px;margin:0">
     <h2 class="h2" style="margin-bottom:12px">دسترس‌پذیری</h2>
-    <p style="margin:0;font-size:15px;line-height:2;color:#3A383B">
+    <p style="margin:0;font-size:15px;line-height:2;color:#4F4648">
       این سایت طوری ساخته شده که با صفحه‌کلید و صفحه‌خوان قابل استفاده باشد: همه‌ی دکمه‌ها و فرم‌ها برچسب دارند، تمرکز صفحه‌کلید قابل مشاهده است و تضاد رنگ متن‌ها کافی است. اگر در استفاده از بخشی از سایت مشکل داشتید، از فرم بالا به ما خبر دهید تا آن را برطرف کنیم.
     </p>
   </section>
 </Layout>
 
 <style>
-  .htile { border: 1px solid #E0DDE0; background: #FFFFFF; padding: 20px; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: right; color: #000000; text-decoration: none; }
-  .htile:hover { border-color: #000000; text-decoration: none; }
-  .htile[aria-pressed=true] { background: #000000; color: #FFFFFF; border-color: #000000; }
+  .htile { border: 1px solid #F6DCE2; background: #FFFFFF; padding: 20px; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: right; color: #4A4244; text-decoration: none; }
+  .htile:hover { border-color: #4A4244; text-decoration: none; }
+  .htile[aria-pressed=true] { background: #4A4244; color: #FFFFFF; border-color: #4A4244; }
   .htile[aria-pressed=true] span { color: #FFFFFF !important; }
-  .faq { border-top: 1px solid #E0DDE0; }
+  .faq { border-top: 1px solid #F6DCE2; }
   .faq summary { min-height: 62px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 16px; font-weight: 600; cursor: pointer; list-style: none; }
   .faq summary::after { content: '+'; font-size: 22px; font-weight: 300; }
   .faq[open] summary::after { content: '−'; }
   .faq summary::-webkit-details-marker { display: none; }
   .ship { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 14px; }
-  .ship th { text-align: right; padding: 14px 16px; background: #F1F0F1; }
-  .ship td { padding: 14px 16px; border-top: 1px solid #E0DDE0; }
-  .ship th + th, .ship td + td { border-inline-start: 1px solid #E0DDE0; }
+  .ship th { text-align: right; padding: 14px 16px; background: #FDE8ED; }
+  .ship td { padding: 14px 16px; border-top: 1px solid #F6DCE2; }
+  .ship th + th, .ship td + td { border-inline-start: 1px solid #F6DCE2; }
 </style>
 
 <script>

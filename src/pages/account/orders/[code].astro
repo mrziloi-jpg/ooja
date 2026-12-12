@@ -37,7 +37,7 @@ const returnable = canRequestReturn(o, events);
     <h1 class="acc-h">سفارش <span class="en">{o.code}</span></h1>
     <span class={`status ${status.cls}`}>{status.label}</span>
   </div>
-  <p style="margin:0;font-size:14px;color:#3A383B">
+  <p style="margin:0;font-size:14px;color:#4F4648">
     ثبت‌شده در {jalaliDate(o.createdAt)} · ارسال با {SHIP_LABELS[o.shipMethod] ?? o.shipMethod}
     {o.trackingCode && <> · کد رهگیری: <span class="en" style="font-weight:600">{o.trackingCode}</span></>}
   </p>
@@ -45,9 +45,9 @@ const returnable = canRequestReturn(o, events);
 
   <ol class="track" aria-label="وضعیت ارسال" style={`grid-template-columns:repeat(${steps.length},minmax(0,1fr))`}>
     {steps.map((st) => (
-      <li style={`border-top-color:${st.reached ? '#000000' : '#E0DDE0'}`} aria-current={st.current ? 'step' : undefined}>
-        <span style={`font-size:14px;font-weight:${st.current ? 800 : 500};color:${st.reached ? '#000000' : '#A9A5AA'}`}>{st.label}</span>
-        <span style="font-size:13px;color:#5E5A5F">{st.time}</span>
+      <li style={`border-top-color:${st.reached ? '#4A4244' : '#F6DCE2'}`} aria-current={st.current ? 'step' : undefined}>
+        <span style={`font-size:14px;font-weight:${st.current ? 800 : 500};color:${st.reached ? '#4A4244' : '#ABA1A3'}`}>{st.label}</span>
+        <span style="font-size:13px;color:#6E6163">{st.time}</span>
       </li>
     ))}
   </ol>
@@ -56,28 +56,28 @@ const returnable = canRequestReturn(o, events);
     <div class="card" style="flex:2 1 360px">
       <p style="margin:0;font-size:15px;font-weight:700">کالاها</p>
       {items.map(({ it, glass, image, slug }) => (
-        <div style="display:flex;gap:12px;align-items:center;padding-top:10px;border-top:1px solid #E9E7E9">
+        <div style="display:flex;gap:12px;align-items:center;padding-top:10px;border-top:1px solid #F8E1E6">
           <a class="thumb" href={slug ? `/p/${slug}` : undefined} style="flex:0 0 56px;height:64px" aria-hidden="true" tabindex="-1">
             {image ? <img src={`${image}-480.webp`} alt="" width="56" height="64" style="object-fit:cover" loading="lazy" /> : <span class="vial" style={`background:${glass ?? '#FFFFFF'}`}></span>}
           </a>
           <span style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px">
             <span class="en r" style="font-size:14px;font-weight:600">{it.nameEn}</span>
-            <span style="font-size:13px;color:#5E5A5F">{it.label} · {fa(it.qty)} عدد</span>
+            <span style="font-size:13px;color:#6E6163">{it.label} · {fa(it.qty)} عدد</span>
           </span>
           <span style="font-size:14px;font-weight:700;white-space:nowrap">{money(it.price * it.qty)}</span>
         </div>
       ))}
-      <dl style="margin:0;display:flex;flex-direction:column;gap:6px;font-size:14px;border-top:1px solid #E9E7E9;padding-top:10px">
+      <dl style="margin:0;display:flex;flex-direction:column;gap:6px;font-size:14px;border-top:1px solid #F8E1E6;padding-top:10px">
         <div style="display:flex;justify-content:space-between"><dt>جمع کالاها</dt><dd style="margin:0">{money(o.subtotal)}</dd></div>
         {o.discount > 0 && <div style="display:flex;justify-content:space-between"><dt>تخفیف</dt><dd style="margin:0">− {money(o.discount)}</dd></div>}
         <div style="display:flex;justify-content:space-between"><dt>ارسال</dt><dd style="margin:0">{o.shipCost ? money(o.shipCost) : 'رایگان'}</dd></div>
         {o.creditUsed > 0 && <div style="display:flex;justify-content:space-between"><dt>اعتبار باشگاه</dt><dd style="margin:0">− {money(o.creditUsed)}</dd></div>}
       </dl>
-      <div style="display:flex;justify-content:space-between;border-top:1px solid #000000;padding-top:12px;font-weight:700"><span>مبلغ کل</span><span>{money(o.total)}</span></div>
+      <div style="display:flex;justify-content:space-between;border-top:1px solid #4A4244;padding-top:12px;font-weight:700"><span>مبلغ کل</span><span>{money(o.total)}</span></div>
     </div>
     <div class="card" style="flex:1 1 260px">
       <p style="margin:0;font-size:15px;font-weight:700">ارسال به</p>
-      <p style="margin:0;font-size:14px;line-height:1.9;color:#3A383B">{o.firstName} {o.lastName} · {o.province}، {o.city}، {o.address} · کد پستی <span class="en">{o.postal}</span></p>
+      <p style="margin:0;font-size:14px;line-height:1.9;color:#4F4648">{o.firstName} {o.lastName} · {o.province}، {o.city}، {o.address} · کد پستی <span class="en">{o.postal}</span></p>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto">
         <form method="post"><input type="hidden" name="action" value="buy_again" /><button class="btn btn-dark" style="width:100%">خرید دوباره‌ی همه</button></form>
         {o.status !== 'awaiting_payment' && o.status !== 'canceled' && <a class="btn btn-line" href={`/account/orders/${o.code}/invoice`} target="_blank">مشاهده و چاپ فاکتور</a>}
@@ -86,7 +86,7 @@ const returnable = canRequestReturn(o, events);
   </div>
 
   {returnable && (
-    <details class="card" style="border-color:#000000">
+    <details class="card" style="border-color:#4A4244">
       <summary style="cursor:pointer;font-size:15px;font-weight:700">درخواست مرجوعی</summary>
       <form method="post" style="display:flex;flex-direction:column;gap:12px;margin-top:12px">
         <input type="hidden" name="action" value="return" />
@@ -102,6 +102,6 @@ const returnable = canRequestReturn(o, events);
 
 <style>
   .track { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 0; }
-  .track li { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 3px solid #E0DDE0; }
+  .track li { display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 3px solid #F6DCE2; }
   @media (max-width: 760px) { .track span { font-size: 12px !important; } }
 </style>

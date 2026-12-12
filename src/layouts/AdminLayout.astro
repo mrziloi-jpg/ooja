@@ -41,9 +41,9 @@ const q = Astro.url.searchParams.get('q') ?? '';
 </head>
 <body>
   <div style="min-height:100vh;display:flex;align-items:stretch">
-    <aside class="side" id="side" aria-label="منوی مدیریت" style="background:#000000;color:#FFFFFF">
-      <div style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #333333">
-        <span style="display:inline-flex;align-items:baseline;gap:10px"><Logo size={26} light /> <span class="en" style="font-size:12px;font-weight:600;color:#A9A5AA">ADMIN</span></span>
+    <aside class="side" id="side" aria-label="منوی مدیریت" style="background:#4A4244;color:#FFFFFF">
+      <div style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #5E5557">
+        <span style="display:inline-flex;align-items:baseline;gap:10px"><Logo size={26} light /> <span class="en" style="font-size:12px;font-weight:600;color:#ABA1A3">ADMIN</span></span>
         <button class="mtop" type="button" aria-label="بستن منو" data-side-close style="background:none;border:0;color:#FFFFFF;width:40px;height:40px;align-items:center;justify-content:center">✕</button>
       </div>
       <nav style="display:flex;flex-direction:column;padding:12px 0;flex:1 1 auto">
@@ -51,14 +51,14 @@ const q = Astro.url.searchParams.get('q') ?? '';
           <a class="nav-i" href={href} aria-current={section === key ? 'page' : undefined}><span>{label}</span>{n > 0 && <span class="cnt">{fa(n)}</span>}</a>
         ))}
       </nav>
-      <div style="padding:16px 18px;border-top:1px solid #333333;display:flex;flex-direction:column;gap:10px;font-size:13px;color:#A9A5AA">
+      <div style="padding:16px 18px;border-top:1px solid #5E5557;display:flex;flex-direction:column;gap:10px;font-size:13px;color:#ABA1A3">
         <a href="/" style="color:#FFFFFF;font-size:14px">مشاهده‌ی فروشگاه ←</a>
         <form method="post" action="/api/auth/logout"><button class="rowbtn" style="color:#FCC7D5;font-weight:400">خروج</button></form>
       </div>
     </aside>
 
     <div style="flex:1 1 auto;min-width:0;display:flex;flex-direction:column">
-      <header class="topbar" style="height:64px;background:#FFFFFF;border-bottom:1px solid #E0DDE0;display:flex;align-items:center;gap:12px;padding:0 20px;position:sticky;top:0;z-index:30">
+      <header class="topbar" style="height:64px;background:#FFFFFF;border-bottom:1px solid #F6DCE2;display:flex;align-items:center;gap:12px;padding:0 20px;position:sticky;top:0;z-index:30">
         <button class="mtop" type="button" aria-label="باز کردن منو" data-side-open style="width:40px;height:40px;background:none;border:0;align-items:center;justify-content:center">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
         </button>
@@ -72,7 +72,7 @@ const q = Astro.url.searchParams.get('q') ?? '';
           {counts.orders > 0 && <span style="position:absolute;top:6px;left:6px;width:8px;height:8px;border-radius:50%;background:#A3261B"></span>}
         </a>
         <span style="display:inline-flex;align-items:center;gap:8px;font-size:14px">
-          <span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#000000;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-weight:700">{(user.firstName ?? 'م').slice(0, 1)}</span>
+          <span aria-hidden="true" style="width:32px;height:32px;border-radius:50%;background:#4A4244;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-weight:700">{(user.firstName ?? 'م').slice(0, 1)}</span>
           <span class="hide-m">{user.firstName ?? 'مدیر فروشگاه'}</span>
         </span>
       </header>
