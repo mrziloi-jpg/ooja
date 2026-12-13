@@ -11,9 +11,11 @@ export const config = {
   kavenegarOtpTemplate: env('KAVENEGAR_OTP_TEMPLATE', 'lumiere-otp'),
   kavenegarSender: env('KAVENEGAR_SENDER'),
   navasanKey: env('NAVASAN_API_KEY'), // optional extra exchange-rate source (lib/currency.ts); free sources need no key
-  // Testing only (staging): every login code is this value. Ignored unless it is 5 digits and SMS is
-  // "console", so it can never apply while real SMS goes out. compose.prod.yml forces it empty.
+  // Before SMS is connected: login code fixed to this value. Ignored unless it is 5 digits and SMS is
+  // "console", so it can never apply while real SMS goes out. With FIXED_OTP_ADMINS_ONLY=true (forced by
+  // compose.prod.yml) it applies to ADMIN_PHONES only; everyone else gets a random code.
   fixedOtpCode: /^\d{5}$/.test(env('FIXED_OTP_CODE')) && env('SMS_PROVIDER', 'console') === 'console' ? env('FIXED_OTP_CODE') : '',
+  fixedOtpAdminsOnly: env('FIXED_OTP_ADMINS_ONLY') === 'true',
   adminPhones: env('ADMIN_PHONES').split(',').map((s) => s.trim()).filter(Boolean),
   mediaDir: env('MEDIA_DIR', './media'),
 };
