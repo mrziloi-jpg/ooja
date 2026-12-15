@@ -1,11 +1,14 @@
 ---
 import Layout from '~/layouts/Layout.astro';
 import ProductRail from '~/components/ProductRail.astro';
-import ProductArt from '~/components/ProductArt.astro';
+import BannerArt from '~/components/BannerArt.astro';
 import Stars from '~/components/Stars.astro';
 import { getCatalog } from '~/lib/catalog';
 import { fa } from '~/lib/format';
 import { config, FEATURES } from '~/lib/config';
+import { getSettings } from '~/lib/settings';
+import { bannerTexts } from '~/lib/banners';
+import { lines } from '~/lib/about';
 import { db, schema as s } from '~/db';
 import { and, desc, eq, gte } from 'drizzle-orm';
 
@@ -34,99 +37,73 @@ const jsonLd = [
     potentialAction: { '@type': 'SearchAction', target: `${site}/shop?q={search_term_string}`, 'query-input': 'required name=search_term_string' },
   },
 ];
+// Banners from Admin › Banners (defaults in lib/banners.ts).
+const st = await getSettings();
+const { hero, side1, side2, routine } = bannerTexts(st.banners);
+const slides = [hero, side1, side2];
 ---
 <Layout title="تینتد — فرمول‌های بالینی با صداقت" description="مراقبت پوست با ترکیبات فعال اثبات‌شده و درصد دقیق روی برچسب: نیاسینامید، رتینال، سرامید، ویتامین C. بدون عطر، وگان، با ارسال به سراسر ایران." jsonLd={jsonLd} cache={60}>
 
-  <!-- Hero -->
+  <!-- Hero: the main banner and two cards (Admin › Banners); on phones they are the three slides of one carousel -->
   <section class="wrap hero-sec" style="padding-top:20px;padding-bottom:72px">
     <div class="mhero" aria-roledescription="carousel" aria-label="پیشنهادهای ویژه">
       <div id="mh-track" class="mh-track" data-mh>
-        <div class="mh-slide" role="group" aria-roledescription="slide" aria-label="۱ از ۳" style="background:#FFFFFF">
-          <span class="mh-count" dir="ltr" aria-hidden="true">01 / 03</span>
-          <div class="mh-art" aria-hidden="true">
-            <span class="mh-glow" style="background:radial-gradient(circle,#FFFFFF 0%,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 70%)"></span>
-            <span class="mh-floor"></span>
-            <div dir="ltr" style="position:relative;display:flex;align-items:flex-end;gap:10px">
-              <ProductArt shape="tube" glass="#FFFFFF" nameEn="Ceramide + Oat" scale={0.92} />
-              <div style="margin:0 20px"><ProductArt shape="dropper" glass="#E9ECEB" nameEn="Niacinamide 10% + Zinc 1%" scale={1.32} /></div>
-              <ProductArt shape="dropper" glass="#B98451" nameEn="Retinal 0.1%" scale={0.92} />
+        {slides.map((b, i) => {
+          const dark = b.theme === 'dark';
+          return (
+            <div class="mh-slide" role="group" aria-roledescription="slide" aria-label={`${fa(i + 1)} از ${fa(slides.length)}`} style={dark ? 'background:#161415;color:#FFFFFF' : 'background:#FFFFFF'}>
+              <span class="mh-count" dir="ltr" aria-hidden="true" style={dark ? 'color:#FFFFFF' : ''}>{`0${i + 1} / 0${slides.length}`}</span>
+              <div class="mh-art" aria-hidden="true">
+                {!b.image && <span class="mh-glow" style={dark ? 'background:radial-gradient(circle,rgba(185,132,81,.45) 0%,rgba(185,132,81,.12) 45%,rgba(22,20,21,0) 70%)' : 'background:radial-gradient(circle,#FFFFFF 0%,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 70%)'}></span>}
+                {!b.image && <span class="mh-floor" style={dark ? 'background:radial-gradient(ellipse,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 70%)' : ''}></span>}
+                <BannerArt b={b} cat={cat} scale={i === 0 ? 1.32 : 1.5} gap={i === 0 ? 30 : 30} imgStyle="max-height:300px;margin:0 auto" eager={i === 0} sizes="100vw" />
+              </div>
+              <div class="mh-copy">
+                {b.kicker && <p class="mh-kick" style={dark ? 'color:#FCC7D5' : 'color:#6E6163'}>{b.kicker}</p>}
+                <p class="mh-title">{lines(b.title).map((l, j) => <>{j > 0 && <br />}{l}</>)}</p>
+                {b.cta && <a class="mh-cta" href={b.link} style={dark ? 'background:#FFFFFF;color:#161415' : 'background:#161415;color:#FFFFFF'}>{b.cta}</a>}
+              </div>
             </div>
-          </div>
-          <div class="mh-copy">
-            <p class="mh-title">اول پوست<br />بعد آرایش</p>
-            <a class="mh-cta" href="#shop" style="background:#161415;color:#FFFFFF">خرید پرفروش‌ها</a>
-          </div>
-        </div>
-        <div class="mh-slide" role="group" aria-roledescription="slide" aria-label="۲ از ۳" style="background:#161415;color:#FFFFFF">
-          <span class="mh-count" dir="ltr" aria-hidden="true" style="color:#FFFFFF">02 / 03</span>
-          <div class="mh-art" aria-hidden="true">
-            <span class="mh-glow" style="background:radial-gradient(circle,rgba(185,132,81,.45) 0%,rgba(185,132,81,.12) 45%,rgba(22,20,21,0) 70%)"></span>
-            <span class="mh-floor" style="background:radial-gradient(ellipse,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 70%)"></span>
-            <div dir="ltr" style="position:relative"><ProductArt shape="dropper" glass="#B98451" nameEn="Retinal 0.1% Emulsion" scale={1.5} /></div>
-          </div>
-          <div class="mh-copy">
-            <p class="mh-kick" style="color:#FCC7D5">راهنمای شروع</p>
-            <p class="mh-title">شروع رتینال، بدون حدس و گمان.</p>
-            <a class="mh-cta" href="/p/retinal-0-1-emulsion" style="background:#FFFFFF;color:#161415">مشاهده‌ی محصول</a>
-          </div>
-        </div>
-        <div class="mh-slide" role="group" aria-roledescription="slide" aria-label="۳ از ۳" style="background:#FFFFFF">
-          <span class="mh-count" dir="ltr" aria-hidden="true">03 / 03</span>
-          <div class="mh-art" aria-hidden="true">
-            <span class="mh-glow" style="background:radial-gradient(circle,#FFFFFF 0%,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 70%)"></span>
-            <span class="mh-floor"></span>
-            <div dir="ltr" style="position:relative;display:flex;align-items:flex-end;gap:30px">
-              <ProductArt shape="stick" glass="#D9A797" nameEn="Peptide Lip Treatment" scale={1.5} />
-              <ProductArt shape="jar" glass="#E3B3A2" nameEn="Cream Blush" scale={0.8} />
-            </div>
-          </div>
-          <div class="mh-copy">
-            <p class="mh-kick" style="color:#6E6163">تازه رسیده · آرایشی</p>
-            <p class="mh-title">جدید: بالم لب پپتیدی</p>
-            <a class="mh-cta" href="/p/peptide-lip-treatment" style="background:#161415;color:#FFFFFF">خرید</a>
-          </div>
-        </div>
+          );
+        })}
       </div>
       <div class="mh-dots" role="tablist" aria-label="اسلایدها">
-        {[1, 2, 3].map((n) => <button type="button" class="mh-dot" role="tab" aria-selected={n === 1 ? 'true' : 'false'} aria-label={'اسلاید ' + fa(n)} data-mh-dot="mh-track"><span></span></button>)}
+        {slides.map((_, i) => <button type="button" class="mh-dot" role="tab" aria-selected={i === 0 ? 'true' : 'false'} aria-label={'اسلاید ' + fa(i + 1)} data-mh-dot="mh-track"><span></span></button>)}
       </div>
     </div>
     <div class="hero-track" style="display:flex;flex-wrap:wrap;gap:16px">
-      <div class="hero-main" style="flex:2 1 640px;min-width:0;min-height:620px">
+      <div class="hero-main" style={`flex:2 1 640px;min-width:0;min-height:620px;${hero.theme === 'dark' ? 'background:#161415;color:#FFFFFF;border-color:#161415' : ''}`}>
         <div class="hero-copy">
-          <h1 class="hero-h1">اول پوست<br />بعد آرایش</h1>
+          {hero.kicker && <p class="kicker" style={hero.theme === 'dark' ? 'color:#FCC7D5' : ''}>{hero.kicker}</p>}
+          <h1 class="hero-h1">{lines(hero.title).map((l, j) => <>{j > 0 && <br />}{l}</>)}</h1>
           <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:6px">
-            <a class="btn btn-dark" href="#shop">خرید پرفروش‌ها</a>
-            <a class="btn btn-line hero-line" href="/quiz">ساخت روتین من</a>
+            {hero.cta && <a class={`btn ${hero.theme === 'dark' ? 'btn-white' : 'btn-dark'}`} href={hero.link}>{hero.cta}</a>}
+            {hero.cta2 && hero.link2 && <a class="btn btn-line hero-line" href={hero.link2} style={hero.theme === 'dark' ? 'color:#FFFFFF;border-color:#FFFFFF' : ''}>{hero.cta2}</a>}
           </div>
         </div>
         <div class="hero-art" aria-hidden="true" dir="ltr">
-          <div class="hero-plinth"></div>
-          <div class="hero-trio">
-            <div style="position:relative;width:104px;height:268px"><div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%)"><ProductArt shape="tube" glass="#FFFFFF" nameEn="Ceramide + Oat Cleanser" scale={1.4} /></div></div>
-            <div style="position:relative;width:160px;height:340px"><div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%)"><ProductArt shape="dropper" glass="#E9ECEB" nameEn="Niacinamide 10% + Zinc 1%" scale={1.8} /></div></div>
-            <div style="position:relative;width:122px;height:300px"><div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%)"><ProductArt shape="dropper" glass="#B98451" nameEn="Retinal 0.1% Emulsion" scale={1.4} /></div></div>
-          </div>
+          {hero.image
+            ? <div style="position:absolute;inset:24px;display:flex;align-items:center;justify-content:center"><BannerArt b={hero} cat={cat} imgStyle="max-height:100%" eager sizes="(max-width: 1040px) 100vw, 45vw" /></div>
+            : <><div class="hero-plinth"></div><div class="hero-trio"><BannerArt b={hero} cat={cat} scale={1.8} gap={36} /></div></>}
         </div>
       </div>
 
       <div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px">
-        <a href="/p/retinal-0-1-emulsion" class="stage" style="flex:1 1 300px;min-height:300px;justify-content:space-between;align-items:stretch;flex-direction:column;padding:28px;text-decoration:none;background:#161415;color:#FFFFFF">
-          <span style="position:relative;z-index:2;font-size:13px;font-weight:600;color:#FCC7D5">راهنمای شروع</span>
-          <div aria-hidden="true" dir="ltr" style="position:absolute;left:28px;bottom:26px;z-index:1"><ProductArt shape="dropper" glass="#B98451" nameEn="Retinal 0.1% Emulsion" scale={1.05} /></div>
-          <span style="position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;max-width:220px">
-            <span style="font-size:26px;font-weight:700;line-height:1.45">شروع رتینال، بدون حدس و گمان.</span>
-            <span class="ulink" style="color:#FFFFFF">مشاهده‌ی محصول <Fragment set:html={arrow} /></span>
-          </span>
-        </a>
-        <a href="/p/peptide-lip-treatment" class="stage" style="flex:1 1 300px;min-height:300px;justify-content:space-between;align-items:stretch;flex-direction:column;padding:28px;text-decoration:none;background:#FFFFFF;border:1px solid #F6DCE2">
-          <span style="position:relative;z-index:2;font-size:13px;font-weight:600;color:#6E6163">تازه رسیده</span>
-          <div aria-hidden="true" dir="ltr" style="position:absolute;left:44px;bottom:30px;z-index:1"><ProductArt shape="stick" glass="#D9A797" nameEn="Peptide Lip Treatment" scale={1.25} /></div>
-          <span style="position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;max-width:230px">
-            <span style="font-size:26px;font-weight:700;line-height:1.45">جدید: بالم لب پپتیدی</span>
-            <span class="ulink">خرید <Fragment set:html={arrow} /></span>
-          </span>
-        </a>
+        {[side1, side2].map((b) => {
+          const dark = b.theme === 'dark';
+          return (
+            <a href={b.link} class="stage" style={`flex:1 1 300px;min-height:300px;justify-content:space-between;align-items:stretch;flex-direction:column;padding:28px;text-decoration:none;${dark ? 'background:#161415;color:#FFFFFF' : 'background:#FFFFFF;border:1px solid #F6DCE2'}`}>
+              <span style={`position:relative;z-index:2;font-size:13px;font-weight:600;color:${dark ? '#FCC7D5' : '#6E6163'}`}>{b.kicker}</span>
+              <div aria-hidden="true" dir="ltr" style={b.image ? 'position:absolute;left:16px;top:16px;bottom:16px;width:46%;z-index:1;display:flex;align-items:center;justify-content:center' : 'position:absolute;left:36px;bottom:28px;z-index:1'}>
+                <BannerArt b={b} cat={cat} scale={1.15} gap={14} imgStyle="max-height:100%" sizes="(max-width: 1040px) 50vw, 15vw" />
+              </div>
+              <span style="position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;max-width:230px">
+                <span style="font-size:26px;font-weight:700;line-height:1.45">{lines(b.title).map((l, j) => <>{j > 0 && <br />}{l}</>)}</span>
+                {b.cta && <span class="ulink" style={dark ? 'color:#FFFFFF' : ''}>{b.cta} <Fragment set:html={arrow} /></span>}
+              </span>
+            </a>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -137,12 +114,12 @@ const jsonLd = [
 
   <!-- Routine: the builder now lives on /quiz (full test) and /shop (quick version) -->
   <section id="regimen" class="wrap" style="padding-bottom:96px;scroll-margin-top:90px">
-    <a class="rbanner" href="/quiz">
+    <a class="rbanner" href={routine.link} style={routine.theme === 'light' ? 'background:#FDE8ED;color:#161415' : ''}>
       <span style="display:flex;flex-direction:column;gap:8px;min-width:0">
-        <span style="font-size:13px;font-weight:600;color:#FCC7D5">روتین‌ساز · ۶۰ ثانیه</span>
-        <span style="font-size:clamp(20px,2.2vw,28px);font-weight:700;line-height:1.5">روتین صبح و شب مخصوص پوست خودت را بساز.</span>
+        {routine.kicker && <span style={`font-size:13px;font-weight:600;color:${routine.theme === 'light' ? '#6E6163' : '#FCC7D5'}`}>{routine.kicker}</span>}
+        <span style="font-size:clamp(20px,2.2vw,28px);font-weight:700;line-height:1.5">{routine.title}</span>
       </span>
-      <span class="btn btn-white" style="flex:0 0 auto">شروع تست پوست <Fragment set:html={arrow} /></span>
+      {routine.cta && <span class={`btn ${routine.theme === 'light' ? 'btn-dark' : 'btn-white'}`} style="flex:0 0 auto">{routine.cta} <Fragment set:html={arrow} /></span>}
     </a>
   </section>
 

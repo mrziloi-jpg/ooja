@@ -1,0 +1,116 @@
+---
+import AdminLayout from '~/layouts/AdminLayout.astro';
+import { asc } from 'drizzle-orm';
+import { db, schema as s } from '~/db';
+import { str } from '~/lib/admin';
+import { BANNER_DEFAULTS, BANNER_LABELS, bannerTexts, safeLink, type Banner, type BannerSlot } from '~/lib/banners';
+import { deleteBannerImage, saveBannerImage } from '~/lib/media';
+import { getSettings, saveSettings } from '~/lib/settings';
+
+const SLOTS = Object.keys(BANNER_DEFAULTS) as BannerSlot[];
+let error: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const slot = str(f.get('slot')) as BannerSlot;
+  if (!SLOTS.includes(slot)) return new Response(null, { status: 400 });
+  const saved = { ...(await getSettings()).banners };
+  const before = bannerTexts(saved)[slot];
+  try {
+    if (f.get('action') === 'reset') {
+      await deleteBannerImage(saved[slot]?.image);
+      delete saved[slot];
+      await saveSettings({ banners: saved });
+      return Astro.redirect(`/admin/banners?ok=${encodeURIComponent(`«${BANNER_LABELS[slot].title}» به حالت پیش‌فرض برگشت.`)}`, 303);
+    }
+    const link = safeLink(str(f.get('link')));
+    const link2 = safeLink(str(f.get('link2')));
+    if (str(f.get('link')) && !link) throw new Error('لینک باید با / یا # یا https:// شروع شود (مثلاً /shop/serums).');
+    if (str(f.get('link2')) && !link2) throw new Error('لینک دکمه‌ی دوم باید با / یا # یا https:// شروع شود.');
+    let image = before.image;
+    const upload = f.get('image');
+    if (upload instanceof File && upload.size > 0) image = await saveBannerImage(upload);
+    else if (f.get('removeImage') === 'on') image = null;
+    if (image !== before.image) await deleteBannerImage(before.image);
+    const next: Banner = {
+      kicker: str(f.get('kicker')).slice(0, 80),
+      title: str(f.get('title')).replace(/\r\n/g, '\n').slice(0, 160),
+      cta: str(f.get('cta')).slice(0, 40), link,
+      cta2: str(f.get('cta2')).slice(0, 40), link2,
+      theme: f.get('theme') === 'dark' ? 'dark' : 'light',
+      image,
+      products: f.getAll('products').map(String).filter(Boolean).slice(0, BANNER_LABELS[slot].maxProducts),
+    };
+    saved[slot] = next;
+    await saveSettings({ banners: saved });
+    return Astro.redirect(`/admin/banners?ok=${encodeURIComponent(`«${BANNER_LABELS[slot].title}» ذخیره شد. تا یک دقیقه‌ی دیگر روی سایت دیده می‌شود.`)}`, 303);
+  } catch (e) {
+    error = e instanceof Error ? e.message : 'ذخیره انجام نشد.';
+  }
+}
+
+const banners = bannerTexts((await getSettings()).banners);
+const products = await db.select({ slug: s.products.slug, nameFa: s.products.nameFa, nameEn: s.products.nameEn }).from(s.products).orderBy(asc(s.products.sort), asc(s.products.id));
+---
+<AdminLayout title="بنرهای صفحه‌ی اول" section="banners">
+  {error && <p class="flash err" role="alert">{error}</p>}
+  <p class="mute" style="margin:0 0 16px;font-size:14px;line-height:1.9;max-width:900px">
+    هر بنر یا یک تصویر دارد، یا بطری محصولاتی که انتخاب می‌کنید (همان طرح کارت محصولات). اگر تصویر بگذارید، جای محصولات را می‌گیرد. تصویر با پس‌زمینه‌ی سفید یا بدون پس‌زمینه (PNG) بهترین نتیجه را می‌دهد؛ حداقل ۱۶۰۰ پیکسل عرض برای بنر اصلی.
+    لینک‌ها: آدرس داخل سایت مثل <span class="en">/shop/serums</span> یا <span class="en">/p/niacinamide-10-zinc-1</span>، یا <span class="en">#shop</span> برای رفتن به پرفروش‌ها.
+  </p>
+  <div style="display:flex;flex-direction:column;gap:16px;max-width:900px">
+    {SLOTS.map((slot) => {
+      const b = banners[slot];
+      const L = BANNER_LABELS[slot];
+      return (
+        <form class="panel" method="post" enctype="multipart/form-data">
+          <input type="hidden" name="slot" value={slot} />
+          <div class="ph"><h2>{L.title}</h2><span class="mute" style="font-size:13px">{L.note}</span></div>
+          <div class="pb grid2">
+            <label class="field">متن کوچک بالا<input class="input" name="kicker" value={b.kicker} /></label>
+            <label class="field">رنگ
+              <select class="input" name="theme">
+                <option value="light" selected={b.theme === 'light'}>روشن (سفید{slot === 'routine' ? ' / صورتی' : ''})</option>
+                <option value="dark" selected={b.theme === 'dark'}>تیره (مشکی)</option>
+              </select>
+            </label>
+            <label class="field full">عنوان <span class="hint">{slot === 'routine' ? '' : 'هر خط، یک سطر'}</span><textarea class="input" name="title" rows="2" required>{b.title}</textarea></label>
+            <label class="field">متن دکمه / لینک<input class="input" name="cta" value={b.cta} /></label>
+            <label class="field">لینک<input class="input en" name="link" value={b.link} required style="text-align:left" placeholder="/shop" /></label>
+            {slot === 'hero' && <>
+              <label class="field">متن دکمه‌ی دوم <span class="hint">اختیاری</span><input class="input" name="cta2" value={b.cta2} /></label>
+              <label class="field">لینک دکمه‌ی دوم<input class="input en" name="link2" value={b.link2} style="text-align:left" placeholder="/quiz" /></label>
+            </>}
+            {L.maxProducts > 0 && <>
+              <fieldset class="full" style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">
+                <legend style="font-size:13px;font-weight:600;margin-bottom:6px">محصولات تصویر (اگر تصویری آپلود نشده باشد؛ حداکثر {L.maxProducts.toLocaleString('fa-IR')})</legend>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+                  {Array.from({ length: L.maxProducts }, (_, i) => (
+                    <select class="input" name="products" aria-label={`محصول ${i + 1}`}>
+                      <option value="">—</option>
+                      {products.map((p) => <option value={p.slug} selected={b.products[i] === p.slug}>{p.nameFa} · {p.nameEn}</option>)}
+                    </select>
+                  ))}
+                </div>
+              </fieldset>
+              <div class="field full">تصویر <span class="hint">JPG، PNG، WebP؛ حداکثر ۱۰ مگابایت</span>
+                {b.image && (
+                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <img src={`${b.image}-800.webp`} alt="" style="max-height:120px;max-width:240px;object-fit:contain;border:1px solid #F6DCE2;background:#FFFFFF" />
+                    <label class="cbx"><input type="checkbox" name="removeImage" />حذف تصویر (برگشت به محصولات)</label>
+                  </div>
+                )}
+                <input class="input" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" style="padding:10px" />
+              </div>
+            </>}
+            <div class="full" style="display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-dark">ذخیره‌ی {L.title}</button>
+              <button class="btn btn-line" name="action" value="reset" formnovalidate>برگرداندن به پیش‌فرض</button>
+              <a class="rowbtn" href="/" target="_blank" style="align-self:center">مشاهده‌ی صفحه‌ی اول</a>
+            </div>
+          </div>
+        </form>
+      );
+    })}
+  </div>
+</AdminLayout>

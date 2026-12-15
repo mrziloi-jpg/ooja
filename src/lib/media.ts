@@ -41,3 +41,35 @@ export async function deleteProductImage(base: string | null) {
     await rm(path.join(mediaRoot(), `${rel}-${w}.${ext}`), { force: true });
   }
 }
+
+const BANNER_SIZES = [800, 1600];
+
+/**
+ * Converts an uploaded banner image into AVIF + WebP at 800 and 1600 px wide, keeping its proportions.
+ * Returns the public base path, e.g. "/media/b/a1b2c3"; files are "<base>-800.avif", "<base>-1600.webp", etc.
+ */
+export async function saveBannerImage(file: File): Promise<string> {
+  if (!ALLOWED.has(file.type)) throw new Error('فقط تصاویر JPG، PNG، WebP یا AVIF مجاز است.');
+  if (file.size > MAX_BYTES) throw new Error('حجم تصویر باید کمتر از ۱۰ مگابایت باشد.');
+  const input = Buffer.from(await file.arrayBuffer());
+  const meta = await sharp(input).metadata().catch(() => null);
+  if (!meta?.width) throw new Error('فایل تصویر معتبر نیست.');
+
+  const dir = path.join(mediaRoot(), 'b');
+  await mkdir(dir, { recursive: true });
+  const name = randomBytes(6).toString('hex');
+  for (const w of BANNER_SIZES) {
+    const base = sharp(input).rotate().resize({ width: w, withoutEnlargement: true });
+    await base.clone().avif({ quality: 55, effort: 4 }).toFile(path.join(dir, `${name}-${w}.avif`));
+    await base.clone().webp({ quality: 80 }).toFile(path.join(dir, `${name}-${w}.webp`));
+  }
+  return `/media/b/${name}`;
+}
+
+export async function deleteBannerImage(base: string | null | undefined) {
+  if (!base?.startsWith('/media/b/')) return;
+  const rel = base.slice('/media/'.length);
+  for (const w of BANNER_SIZES) for (const ext of ['avif', 'webp']) {
+    await rm(path.join(mediaRoot(), `${rel}-${w}.${ext}`), { force: true });
+  }
+}

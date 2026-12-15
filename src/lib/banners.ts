@@ -1,0 +1,62 @@
+// Home page banners, editable in Admin › Banners: the hero, the two cards beside it (on phones, all three are the
+// slides of one carousel) and the routine strip under the best sellers. Saved values (settings key "banners")
+// override these defaults field by field. Art: an uploaded image, or else the bottles of the chosen products.
+
+export type Banner = {
+  kicker: string;
+  title: string; // line breaks are kept
+  cta: string; // button / link text
+  link: string; // where the banner and its button go
+  cta2: string; // hero only: second button
+  link2: string;
+  theme: 'light' | 'dark';
+  image: string | null; // uploaded image base path (/media/b/<name>), replaces the product art
+  products: string[]; // product slugs whose bottles are drawn when there is no image (hero: up to 3, cards: 1–2)
+};
+export type BannerSlot = 'hero' | 'side1' | 'side2' | 'routine';
+
+export const BANNER_DEFAULTS: Record<BannerSlot, Banner> = {
+  hero: {
+    kicker: '', title: 'اول پوست\nبعد آرایش', cta: 'خرید پرفروش‌ها', link: '#shop', cta2: 'ساخت روتین من', link2: '/quiz',
+    theme: 'light', image: null, products: ['ceramide-oat-cleanser', 'niacinamide-10-zinc-1', 'retinal-0-1-emulsion'],
+  },
+  side1: {
+    kicker: 'راهنمای شروع', title: 'شروع رتینال، بدون حدس و گمان.', cta: 'مشاهده‌ی محصول', link: '/p/retinal-0-1-emulsion', cta2: '', link2: '',
+    theme: 'dark', image: null, products: ['retinal-0-1-emulsion'],
+  },
+  side2: {
+    kicker: 'تازه رسیده', title: 'جدید: بالم لب پپتیدی', cta: 'خرید', link: '/p/peptide-lip-treatment', cta2: '', link2: '',
+    theme: 'light', image: null, products: ['peptide-lip-treatment'],
+  },
+  routine: {
+    kicker: 'روتین‌ساز · ۶۰ ثانیه', title: 'روتین صبح و شب مخصوص پوست خودت را بساز.', cta: 'شروع تست پوست', link: '/quiz', cta2: '', link2: '',
+    theme: 'dark', image: null, products: [],
+  },
+};
+
+export const BANNER_LABELS: Record<BannerSlot, { title: string; note: string; maxProducts: number }> = {
+  hero: { title: 'بنر اصلی (هیرو)', note: 'بزرگ‌ترین بنر بالای صفحه؛ در موبایل اسلاید اول', maxProducts: 3 },
+  side1: { title: 'کارت کناری بالا', note: 'کنار بنر اصلی؛ در موبایل اسلاید دوم', maxProducts: 2 },
+  side2: { title: 'کارت کناری پایین', note: 'کنار بنر اصلی؛ در موبایل اسلاید سوم', maxProducts: 2 },
+  routine: { title: 'نوار روتین‌ساز', note: 'نوار زیر پرفروش‌ها (بدون تصویر)', maxProducts: 0 },
+};
+
+/** Defaults with the saved fields applied (empty text fields fall back to the default). */
+export function bannerTexts(saved: Partial<Record<BannerSlot, Partial<Banner>>> | undefined): Record<BannerSlot, Banner> {
+  const out = {} as Record<BannerSlot, Banner>;
+  for (const slot of Object.keys(BANNER_DEFAULTS) as BannerSlot[]) {
+    const d = BANNER_DEFAULTS[slot];
+    const s = saved?.[slot] ?? {};
+    const text = (k: 'kicker' | 'title' | 'cta' | 'link' | 'cta2' | 'link2') => (typeof s[k] === 'string' ? (s[k] as string) : d[k]);
+    out[slot] = {
+      kicker: text('kicker'), title: text('title') || d.title, cta: text('cta'), link: text('link') || d.link, cta2: text('cta2'), link2: text('link2'),
+      theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : d.theme,
+      image: s.image === undefined ? d.image : s.image,
+      products: Array.isArray(s.products) ? s.products : d.products,
+    };
+  }
+  return out;
+}
+
+/** Only site-relative links, anchors and http(s) URLs are kept. */
+export const safeLink = (v: string) => (/^(\/(?!\/)|#|https?:\/\/)\S*$/.test(v) ? v.slice(0, 300) : '');

@@ -2,6 +2,7 @@ import { sql as dsql } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import { FEATURES, STORE } from './config';
 import type { About } from './about';
+import type { Banner, BannerSlot } from './banners';
 
 // Admin-editable store settings. Defaults come from STORE in config.ts; saved values override them.
 export type Settings = {
@@ -25,6 +26,7 @@ export type Settings = {
   returns: string;
   guide: string; // shopping & shipping guide
   about: Partial<About>; // About page texts (Admin › About); missing or empty fields use lib/about.ts
+  banners: Partial<Record<BannerSlot, Partial<Banner>>>; // home banners (Admin › Banners); defaults in lib/banners.ts
 };
 
 const DEFAULTS: Settings = {
@@ -46,6 +48,7 @@ const DEFAULTS: Settings = {
   returns: '',
   guide: '',
   about: {},
+  banners: {},
 };
 
 const TTL_MS = 60_000;
