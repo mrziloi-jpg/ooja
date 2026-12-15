@@ -5,8 +5,8 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import type { ProductDetails } from '~/db/schema';
 import { categoryTree, invalidateCatalog } from '~/lib/catalog';
+import { BADGES } from '~/lib/format';
 import { isUniqueViolation, num, str } from '~/lib/admin';
-import { SKIN_TYPES } from '~/lib/format';
 import { deleteProductImage, saveProductImage } from '~/lib/media';
 import { getCurrency, listCurrencies, ROUND_TO, TOMAN, toToman } from '~/lib/currency';
 
@@ -20,6 +20,7 @@ const slugify = (v: string) => v.toLowerCase().replace(/%/g, '').replace(/[^a-z0
 let error: string | null = null;
 let submitted: FormData | null = null;
 
+const skinTypes = await db.select().from(s.skinTypes).orderBy(asc(s.skinTypes.sort), asc(s.skinTypes.id));
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   submitted = f;
@@ -77,8 +78,8 @@ if (Astro.request.method === 'POST') {
       slug, nameEn, nameFa, categoryId,
       tagline: str(f.get('tagline')) || null, blurb: str(f.get('blurb')) || null, description: str(f.get('description')) || null,
       inci: str(f.get('inci')) || null, ircCode: str(f.get('ircCode')) || null,
-      badge: str(f.get('badge')) || null, shape: str(f.get('shape')) || 'dropper', glass: str(f.get('glass')) || '#FFFFFF',
-      skinTypes: f.getAll('skinTypes').map(String).filter((x) => x in SKIN_TYPES),
+      badges: f.getAll('badges').map(String).filter((b) => b in BADGES), shape: str(f.get('shape')) || 'dropper', glass: str(f.get('glass')) || '#FFFFFF',
+      skinTypes: f.getAll('skinTypes').map(String).filter((x) => skinTypes.some((t) => t.slug === x)),
       sort: num(f.get('sort')) ?? 0, active: f.get('active') === 'on', details, updatedAt: new Date(), currency: cur.code,
     };
     const concernIds = f.getAll('concerns').map(Number).filter(Boolean);
@@ -134,6 +135,9 @@ const [categories, concerns, ingredients, currencies] = await Promise.all([
   db.select().from(s.ingredients).orderBy(asc(s.ingredients.id)),
   listCurrencies(),
 ]);
+// Archived items are offered only where this product already has them (marked so the admin can untick them).
+const shown = <T extends { archived: boolean }>(list: T[], has: (x: T) => boolean) => list.filter((x) => !x.archived || has(x));
+const archivedMark = '<span class="mute" style="font-size:12px">(بایگانی)</span>';
 const [p] = id ? await db.select().from(s.products).where(eq(s.products.id, id)) : [];
 if (id && !p) return new Response(null, { status: 404 });
 const variants = id ? await db.select().from(s.variants).where(eq(s.variants.productId, id)).orderBy(asc(s.variants.sort)) : [];
@@ -172,11 +176,14 @@ const variantRows = [
                 : <option value={main.id} selected={p?.categoryId === main.id}>{main.name}</option>)}
             </select>
           </label>
-          <label class="field">نشان و ردیف صفحه‌ی اول <span class="hint">«پرفروش» و «ترند» محصول را اول ردیف‌های پرفروش‌ها و ترندها می‌آورد</span>
-            <select class="input" name="badge">
-              {[['', 'بدون نشان'], ['best', 'پرفروش'], ['new', 'جدید'], ['trend', 'ترند'], ['team', 'انتخاب تیم']].map(([v, l]) => <option value={v} selected={(p?.badge ?? '') === v}>{l}</option>)}
-            </select>
-          </label>
+          <div class="field">نشان‌ها و ردیف صفحه‌ی اول <span class="hint">چند گزینه را می‌توانید انتخاب کنید؛ «پرفروش» و «ترند» محصول را اول ردیف‌های پرفروش‌ها و ترندها می‌آورد</span>
+            <details class="msel">
+              <summary class="input">{(() => { const sel = submitted ? submitted.getAll('badges').map(String) : p?.badges ?? []; return sel.length ? Object.keys(BADGES).filter((b) => sel.includes(b)).map((b) => BADGES[b][0]).join('، ') : 'بدون نشان'; })()}</summary>
+              <div class="msel-list">
+                {Object.entries(BADGES).map(([k, [label]]) => <label class="cbx"><input type="checkbox" name="badges" value={k} checked={submitted ? submitted.getAll('badges').includes(k) : p?.badges.includes(k)} data-msel />{label}</label>)}
+              </div>
+            </details>
+          </div>
           <label class="field full">نامک آدرس (slug) <span class="hint">خالی بگذارید تا از نام لاتین ساخته شود. تغییر آن، لینک‌های قبلی را از کار می‌اندازد.</span>
             <input class="input en" name="slug" value={v('slug', p?.slug ?? '')} style="text-align:left" placeholder="niacinamide-10-zinc-1" />
           </label>
@@ -219,13 +226,13 @@ const variantRows = [
         <div class="ph"><h2>مناسب برای</h2></div>
         <div class="pb" style="display:flex;flex-direction:column;gap:14px">
           <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">نوع پوست (فیلتر فروشگاه)</legend>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{Object.entries(SKIN_TYPES).map(([k, l]) => <label class="cbx"><input type="checkbox" name="skinTypes" value={k} checked={p?.skinTypes.includes(k)} />{l}</label>)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{shown(skinTypes, (t) => !!p?.skinTypes.includes(t.slug)).map((t) => <label class="cbx"><input type="checkbox" name="skinTypes" value={t.slug} checked={p?.skinTypes.includes(t.slug)} />{t.name}{t.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
           <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">نگرانی‌های پوست (صفحه‌های نگرانی)</legend>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{concerns.map((c) => <label class="cbx"><input type="checkbox" name="concerns" value={c.id} checked={pc.includes(c.id)} />{c.name}</label>)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{shown(concerns, (c) => pc.includes(c.id)).map((c) => <label class="cbx"><input type="checkbox" name="concerns" value={c.id} checked={pc.includes(c.id)} />{c.name}{c.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
           <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">ترکیبات کلیدی (واژه‌نامه)</legend>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{ingredients.map((g) => <label class="cbx"><input type="checkbox" name="ingredients" value={g.id} checked={pi.includes(g.id)} />{g.nameFa}</label>)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{shown(ingredients, (g) => pi.includes(g.id)).map((g) => <label class="cbx"><input type="checkbox" name="ingredients" value={g.id} checked={pi.includes(g.id)} />{g.nameFa}{g.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
           <label class="field">برچسب‌های نوع پوست در صفحه‌ی محصول <span class="hint">با ویرگول جدا کنید</span><input class="input" name="skinTags" value={v('skinTags', (d.skinTags ?? []).join('، '))} placeholder="پوست چرب، مختلط، مستعد آکنه" /></label>
         </div>
@@ -317,4 +324,23 @@ const variantRows = [
   sel?.addEventListener('change', update);
   document.querySelectorAll('[data-amount]').forEach((inp) => inp.addEventListener('input', update));
   update();
+
+  // Badge multi-select: the closed box lists what is ticked; clicking outside closes it.
+  const msel = document.querySelector<HTMLDetailsElement>('.msel');
+  const summary = msel?.querySelector('summary');
+  msel?.addEventListener('change', () => {
+    const picked = [...msel.querySelectorAll<HTMLInputElement>('[data-msel]:checked')].map((c) => c.parentElement!.textContent!.trim());
+    summary!.textContent = picked.length ? picked.join('، ') : 'بدون نشان';
+  });
+  document.addEventListener('click', (e) => { if (msel?.open && !msel.contains(e.target as Node)) msel.open = false; });
 </script>
+
+<style>
+  .msel { position: relative; }
+  .msel summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 400; }
+  .msel summary::-webkit-details-marker { display: none; }
+  .msel summary::after { content: ''; width: 8px; height: 8px; border-inline-end: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); flex: 0 0 auto; }
+  .msel[open] summary::after { transform: rotate(-135deg); }
+  .msel-list { position: absolute; z-index: 10; top: calc(100% + 4px); inset-inline: 0; background: #FFFFFF; border: 1px solid #E3C7CE; box-shadow: 0 16px 32px -20px rgba(22,20,21,.35); padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; font-weight: 400; }
+  .msel-list .cbx { min-height: 40px; }
+</style>

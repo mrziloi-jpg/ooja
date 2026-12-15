@@ -11,11 +11,11 @@ import { and, desc, eq, gte } from 'drizzle-orm';
 
 const cat = await getCatalog();
 // Products marked "پرفروش" / "ترند" in the product editor lead their rows; the rest follow.
-const bestsellers = [...cat.products].sort((a, b) => Number(b.badge === 'best') - Number(a.badge === 'best') || a.sort - b.sort).slice(0, 10);
+const bestsellers = [...cat.products].sort((a, b) => Number(b.badges.includes('best')) - Number(a.badges.includes('best')) || a.sort - b.sort).slice(0, 10);
 // On sale = a size with a "price before discount" set in Admin › Products; biggest discount first.
 const onSale = cat.products.filter((p) => p.salePct > 0).sort((a, b) => b.salePct - a.salePct).slice(0, 10);
 // Trends: products the store marks "ترند" first, then the newest arrivals.
-const trends = [...cat.products].sort((a, b) => Number(b.badge === 'trend') - Number(a.badge === 'trend') || b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id).slice(0, 10);
+const trends = [...cat.products].sort((a, b) => Number(b.badges.includes('trend')) - Number(a.badges.includes('trend')) || b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id).slice(0, 10);
 const reviews = await db.select({ r: s.reviews, slug: s.products.slug, nameEn: s.products.nameEn })
   .from(s.reviews).innerJoin(s.products, eq(s.products.id, s.reviews.productId))
   .where(and(eq(s.reviews.approved, true), gte(s.reviews.rating, 5))).orderBy(desc(s.reviews.createdAt)).limit(3);

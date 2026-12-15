@@ -101,6 +101,18 @@ export const concerns = pgTable('concerns', {
   sub: text('sub'),
   intro: text('intro'), // SEO landing copy for /concern/[slug]
   sort: integer('sort').notNull().default(0),
+  // Archived: hidden from the site, menus, filters and the product editor; products keep the link (Admin › Concerns).
+  archived: boolean('archived').notNull().default(false),
+});
+
+// Skin types products are tagged with (shop filter, product editor), managed in Admin › Skin types. The five base
+// types (dry, oily, combination, sensitive, normal) also drive the quiz and routine builder, which keep their own list.
+export const skinTypes = pgTable('skin_types', {
+  id: serial('id').primaryKey(),
+  slug: text('slug').notNull().unique(), // stored in products.skin_types
+  name: text('name').notNull(),
+  sort: integer('sort').notNull().default(0),
+  archived: boolean('archived').notNull().default(false),
 });
 
 export const products = pgTable('products', {
@@ -117,11 +129,12 @@ export const products = pgTable('products', {
   shape: text('shape').notNull().default('dropper'), // dropper | tube | jar | stick (CSS fallback art)
   glass: text('glass').notNull().default('#FFFFFF'),
   image: text('image'), // base path of uploaded image variants, e.g. /media/p/12/abc
-  badge: text('badge'), // best | trend | team | new
+  badge: text('badge'), // no longer used: replaced by badges (kept so older releases still run on this schema)
+  badges: text('badges').array().notNull().default([]), // any of best | trend | team | new (BADGES in lib/format.ts)
   rating: real('rating').notNull().default(0),
   reviewsCount: integer('reviews_count').notNull().default(0),
   ircCode: text('irc_code'), // Iran FDA health registration code
-  skinTypes: text('skin_types').array().notNull().default([]), // dry | oily | combination | sensitive | normal
+  skinTypes: text('skin_types').array().notNull().default([]), // skin_types.slug values
   salesScore: integer('sales_score').notNull().default(0), // bumped on each paid order; drives "bestselling" sort
   details: jsonb('details').$type<ProductDetails>().notNull().default({}),
   active: boolean('active').notNull().default(true),
@@ -166,6 +179,7 @@ export const ingredients = pgTable('ingredients', {
   whenToUse: text('when_to_use'),
   pregnancy: text('pregnancy'),
   sort: integer('sort').notNull().default(0),
+  archived: boolean('archived').notNull().default(false), // hidden from the site and the product editor
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

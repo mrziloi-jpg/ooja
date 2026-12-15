@@ -78,6 +78,13 @@
       "when": 1797371937312,
       "tag": "0010_categories_tree",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797373364248,
+      "tag": "0011_taxonomy_badges",
+      "breakpoints": true
     }
   ]
 }

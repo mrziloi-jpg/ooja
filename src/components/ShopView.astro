@@ -2,7 +2,7 @@
 import Layout from '~/layouts/Layout.astro';
 import ProductCard from './ProductCard.astro';
 import { filterProducts, getCatalog, matches, parseShopQuery, PRICE_RANGES, type ShopQuery } from '~/lib/catalog';
-import { fa, SKIN_TYPES } from '~/lib/format';
+import { fa } from '~/lib/format';
 import { config } from '~/lib/config';
 
 interface Props {
@@ -33,7 +33,7 @@ const groups = [
   // On a main category's page, its subcategories; elsewhere every category a product can be in.
   { key: 'cat' as const, title: 'دسته‌بندی', opts: (q.main ? cat.tree.find((n) => n.main.slug === q.main)?.subs ?? [] : cat.leaves).map((c) => [c.slug, c.name]), has: (p: any, v: string) => p.category === v || p.mainCategory === v },
   { key: 'concern' as const, title: 'نگرانی پوست', opts: cat.concerns.map((c) => [c.slug, c.name]), has: (p: any, v: string) => p.concerns.includes(v) },
-  { key: 'skin' as const, title: 'نوع پوست', opts: Object.entries(SKIN_TYPES), has: (p: any, v: string) => p.skinTypes.includes(v) },
+  { key: 'skin' as const, title: 'نوع پوست', opts: cat.skinTypes.map((x) => [x.slug, x.name]), has: (p: any, v: string) => p.skinTypes.includes(v) },
   { key: 'ing' as const, title: 'ترکیب کلیدی', opts: cat.ingredients.map((i) => [i.slug, i.nameFa]), has: (p: any, v: string) => p.ingredients.includes(v) },
 ];
 const locked = (key: string, v: string) => ((preset as any)[key] ?? []).includes(v);

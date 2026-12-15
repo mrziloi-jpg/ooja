@@ -1,0 +1,97 @@
+---
+import AdminLayout from '~/layouts/AdminLayout.astro';
+import { asc, eq, sql as dsql } from 'drizzle-orm';
+import { db, schema as s } from '~/db';
+import { isUniqueViolation, num, str } from '~/lib/admin';
+import { invalidateCatalog } from '~/lib/catalog';
+import { fa } from '~/lib/format';
+
+// Skin concerns: menu "by skin need", shop filter, /concern/<slug> pages, product editor.
+// Archive instead of delete: products keep the link and the page redirects to the shop.
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+let error: string | null = null;
+class Invalid extends Error {}
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const action = str(f.get('action'));
+  const id = num(f.get('id'));
+  try {
+    if (action === 'archive' || action === 'restore') {
+      await db.update(s.concerns).set({ archived: action === 'archive' }).where(eq(s.concerns.id, id!));
+      invalidateCatalog();
+      return Astro.redirect(`/admin/concerns?ok=${encodeURIComponent(action === 'archive' ? 'بایگانی شد؛ صفحه‌ی آن به فروشگاه منتقل می‌شود.' : 'از بایگانی برگشت.')}`, 303);
+    }
+    const name = str(f.get('name')).slice(0, 60);
+    const slug = str(f.get('slug')).toLowerCase();
+    const values = { name, slug, sub: str(f.get('sub')).slice(0, 120) || null, intro: str(f.get('intro')).slice(0, 3000) || null, sort: num(f.get('sort')) ?? 0 };
+    if (!name) throw new Invalid('نام را بنویسید.');
+    if (!SLUG.test(slug) || slug.length > 40) throw new Invalid('نامک آدرس فقط حروف کوچک لاتین، عدد و خط تیره (مثلاً dark-circles).');
+    if (action === 'update' && id) await db.update(s.concerns).set(values).where(eq(s.concerns.id, id));
+    else await db.insert(s.concerns).values(values);
+    invalidateCatalog();
+    return Astro.redirect(`/admin/concerns?ok=${encodeURIComponent(`«${name}» ذخیره شد.`)}`, 303);
+  } catch (e) {
+    if (e instanceof Invalid) error = e.message;
+    else if (isUniqueViolation(e)) error = 'این نامک آدرس قبلاً استفاده شده است.';
+    else { error = 'ذخیره انجام نشد.'; console.error('[admin] concern save failed', e); }
+  }
+}
+
+const rows = await db.select({
+  c: s.concerns,
+  n: dsql<number>`(SELECT count(*)::int FROM product_concerns pc WHERE pc.concern_id = ${s.concerns.id})`,
+}).from(s.concerns).orderBy(asc(s.concerns.archived), asc(s.concerns.sort), asc(s.concerns.id));
+---
+<AdminLayout title="نگرانی‌های پوست" section="concerns">
+  {error && <p class="flash err" role="alert">{error}</p>}
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+    <section class="panel" style="flex:999 1 620px;min-width:0">
+      <div class="ph"><h2>نگرانی‌های پوست</h2><span class="mute" style="font-size:13px">منوی «بر اساس نیاز پوست»، فیلتر فروشگاه و صفحه‌ی هر نگرانی</span></div>
+      <div class="pb" style="display:flex;flex-direction:column;gap:10px">
+        {rows.map(({ c, n }) => (
+          <details class="tx-item" style={c.archived ? 'opacity:.6' : ''}>
+            <summary>
+              <span style="font-weight:700">{c.name}</span>
+              <span class="mute" style="font-size:13px">{fa(n)} محصول{c.archived ? ' · بایگانی' : ''}</span>
+            </summary>
+            <form method="post" class="grid2" style="padding-top:12px">
+              <input type="hidden" name="id" value={c.id} />
+              <label class="field">نام<input class="input" name="name" required value={c.name} /></label>
+              <label class="field">نامک آدرس <span class="hint">/concern/…</span><input class="input en" name="slug" required value={c.slug} style="text-align:left" /></label>
+              <label class="field">توضیح کوتاه<input class="input" name="sub" value={c.sub ?? ''} /></label>
+              <label class="field">ترتیب<input class="input en" name="sort" inputmode="numeric" value={c.sort} style="text-align:left" /></label>
+              <label class="field full">متن معرفی صفحه (برای گوگل)<textarea class="input" name="intro" rows="4" style="line-height:1.9">{c.intro ?? ''}</textarea></label>
+              <div class="full" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <button class="btn btn-dark" name="action" value="update">ذخیره</button>
+                {!c.archived && <a class="rowbtn" href={`/concern/${c.slug}`} target="_blank">مشاهده</a>}
+                {c.archived
+                  ? <button class="rowbtn" name="action" value="restore" formnovalidate>برگرداندن از بایگانی</button>
+                  : <button class="rowbtn" name="action" value="archive" formnovalidate>بایگانی</button>}
+              </div>
+            </form>
+          </details>
+        ))}
+      </div>
+      <p class="mute" style="margin:0;padding:0 20px 20px;font-size:13px;line-height:1.9">نگرانیِ بایگانی‌شده از منو، فیلتر، نقشه‌ی سایت و فرم محصول حذف می‌شود و صفحه‌اش به فروشگاه می‌رود؛ اتصالش به محصولات می‌ماند و با «برگرداندن» دوباره دیده می‌شود. تغییر نامک، لینک‌های قبلی صفحه را از کار می‌اندازد.</p>
+    </section>
+
+    <form class="panel" method="post" style="flex:1 1 300px;max-width:400px">
+      <input type="hidden" name="action" value="create" />
+      <div class="ph"><h2>نگرانی جدید</h2></div>
+      <div class="pb grid2">
+        <label class="field full">نام<input class="input" name="name" required placeholder="مثلاً تیرگی دور چشم" /></label>
+        <label class="field">نامک آدرس<input class="input en" name="slug" required placeholder="dark-circles" style="text-align:left" /></label>
+        <label class="field">ترتیب<input class="input en" name="sort" inputmode="numeric" value="10" style="text-align:left" /></label>
+        <label class="field full">توضیح کوتاه<input class="input" name="sub" /></label>
+        <label class="field full">متن معرفی صفحه<textarea class="input" name="intro" rows="3"></textarea></label>
+        <div class="full"><button class="btn btn-dark">افزودن</button></div>
+      </div>
+    </form>
+  </div>
+</AdminLayout>
+
+<style>
+  .tx-item { border: 1px solid #F6DCE2; padding: 12px 14px; }
+  .tx-item summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+</style>

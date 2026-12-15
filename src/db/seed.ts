@@ -112,7 +112,7 @@ await db.transaction(async (tx) => {
     const [row] = await tx.insert(s.products).values({
       slug: p.slug, nameEn: p.en, nameFa: p.fa, tagline: p.tagline, blurb: p.blurb, description: p.description ?? p.tagline,
       // rating/reviewsCount are recomputed from real approved reviews below; the design's numbers were placeholders.
-      categoryId: catId[p.cat], shape: p.shape, glass: p.glass, badge: p.badge,
+      categoryId: catId[p.cat], shape: p.shape, glass: p.glass, badges: p.badge ? [p.badge] : [],
       skinTypes: p.skins, salesScore: p.sales, details: p.details ?? {}, sort: i,
     }).returning({ id: s.products.id });
     prodId[p.slug] = row.id;

@@ -1,10 +1,17 @@
 ---
 import ShopView from '~/components/ShopView.astro';
+import { eq } from 'drizzle-orm';
+import { db, schema as s } from '~/db';
 import { getCatalog } from '~/lib/catalog';
 
 const cat = await getCatalog();
 const c = cat.concerns.find((x) => x.slug === Astro.params.slug);
-if (!c) return new Response(null, { status: 404 });
+if (!c) {
+  // An archived concern's page sends visitors (and search engines) to the shop instead of a dead end.
+  const [old] = await db.select({ id: s.concerns.id }).from(s.concerns).where(eq(s.concerns.slug, Astro.params.slug!)).limit(1);
+  if (old) return Astro.redirect('/shop', 301);
+  return new Response(null, { status: 404 });
+}
 ---
 <ShopView
   preset={{ concern: [c.slug] }}

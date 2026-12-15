@@ -27,7 +27,7 @@ if (Astro.request.method === 'POST') {
       sym: str(f.get('sym')).slice(0, 3) || null, pct: str(f.get('pct')) || null,
       functions: f.getAll('functions').map(String).filter((x) => FUNCTIONS.some((y) => y[0] === x)),
       goodFor: str(f.get('goodFor')) || null, whenToUse: str(f.get('whenToUse')) || null, pregnancy: str(f.get('pregnancy')) || null,
-      body: str(f.get('body')) || null, sort: num(f.get('sort')) ?? 0, updatedAt: new Date(),
+      body: str(f.get('body')) || null, sort: num(f.get('sort')) ?? 0, archived: f.get('archived') === 'on', updatedAt: new Date(),
     };
     try {
       let savedId = id;
@@ -86,6 +86,7 @@ const funcs = submitted ? submitted.getAll('functions').map(String) : g?.functio
           <label class="field">نامک آدرس (slug)<input class="input en" name="slug" value={v('slug', g?.slug)} style="text-align:left" placeholder="niacinamide" /></label>
           <label class="field">نماد کارت (۲ حرف)<input class="input en" name="sym" maxlength="3" value={v('sym', g?.sym)} style="text-align:left" placeholder="Ni" /></label>
           <label class="field">ترتیب نمایش<input class="input en" name="sort" inputmode="numeric" value={v('sort', g?.sort ?? 0)} style="text-align:left" /></label>
+          <label class="cbx"><input type="checkbox" name="archived" checked={submitted ? submitted.get('archived') === 'on' : g?.archived} />بایگانی <span class="hint">از سایت و فرم محصول پنهان می‌شود؛ روی محصولات می‌ماند</span></label>
           <button class="btn btn-dark" style="width:100%">ذخیره</button>
           <p class="mute" style="margin:0;font-size:13px;line-height:1.8">برای ارتباط محصول با این ترکیب، از صفحه‌ی ویرایش محصول بخش «ترکیبات کلیدی» را علامت بزنید. قوانین سازگاری در <span class="en">src/lib/ingredients.ts</span> تعریف شده‌اند.</p>
         </div>

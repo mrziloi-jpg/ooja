@@ -1,0 +1,89 @@
+---
+import AdminLayout from '~/layouts/AdminLayout.astro';
+import { asc, eq, sql as dsql } from 'drizzle-orm';
+import { db, schema as s } from '~/db';
+import { isUniqueViolation, num, str } from '~/lib/admin';
+import { invalidateCatalog } from '~/lib/catalog';
+import { fa } from '~/lib/format';
+
+// Skin types for products (shop filter, product editor). Archive instead of delete: products keep the value.
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+let error: string | null = null;
+class Invalid extends Error {}
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const action = str(f.get('action'));
+  const id = num(f.get('id'));
+  try {
+    if (action === 'archive' || action === 'restore') {
+      await db.update(s.skinTypes).set({ archived: action === 'archive' }).where(eq(s.skinTypes.id, id!));
+      invalidateCatalog();
+      return Astro.redirect(`/admin/skin-types?ok=${encodeURIComponent(action === 'archive' ? 'بایگانی شد؛ از سایت و فرم محصول حذف شد.' : 'از بایگانی برگشت.')}`, 303);
+    }
+    const name = str(f.get('name')).slice(0, 40);
+    const sort = num(f.get('sort')) ?? 0;
+    if (!name) throw new Invalid('نام را بنویسید.');
+    if (action === 'update' && id) {
+      // The slug is stored on products, so it can't change after creation.
+      await db.update(s.skinTypes).set({ name, sort }).where(eq(s.skinTypes.id, id));
+    } else {
+      const slug = str(f.get('slug')).toLowerCase();
+      if (!SLUG.test(slug) || slug.length > 30) throw new Invalid('شناسه فقط حروف کوچک لاتین، عدد و خط تیره (مثلاً acne-prone).');
+      await db.insert(s.skinTypes).values({ slug, name, sort });
+    }
+    invalidateCatalog();
+    return Astro.redirect(`/admin/skin-types?ok=${encodeURIComponent(`«${name}» ذخیره شد.`)}`, 303);
+  } catch (e) {
+    if (e instanceof Invalid) error = e.message;
+    else if (isUniqueViolation(e)) error = 'این شناسه قبلاً استفاده شده است.';
+    else { error = 'ذخیره انجام نشد.'; console.error('[admin] skin type save failed', e); }
+  }
+}
+
+const rows = await db.select({
+  t: s.skinTypes,
+  n: dsql<number>`(SELECT count(*)::int FROM products p WHERE ${s.skinTypes.slug} = ANY (p.skin_types))`,
+}).from(s.skinTypes).orderBy(asc(s.skinTypes.archived), asc(s.skinTypes.sort), asc(s.skinTypes.id));
+---
+<AdminLayout title="انواع پوست" section="skin-types">
+  {error && <p class="flash err" role="alert">{error}</p>}
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+    <section class="panel" style="flex:999 1 560px;min-width:0">
+      <div class="ph"><h2>انواع پوست</h2><span class="mute" style="font-size:13px">در فیلتر فروشگاه و فرم محصول</span></div>
+      <div class="pb" style="display:flex;flex-direction:column;gap:8px">
+        {rows.map(({ t, n }) => (
+          <form method="post" class="tx-row" style={t.archived ? 'opacity:.6' : ''}>
+            <input type="hidden" name="id" value={t.id} />
+            <label class="field">نام<input class="input" name="name" required value={t.name} /></label>
+            <label class="field" style="max-width:90px">ترتیب<input class="input en" name="sort" inputmode="numeric" value={t.sort} style="text-align:left" /></label>
+            <span class="mute en" style="font-size:13px;align-self:center">{t.slug}</span>
+            <span class="mute" style="font-size:13px;align-self:center">{fa(n)} محصول{t.archived ? ' · بایگانی' : ''}</span>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="btn btn-dark" name="action" value="update" style="min-height:44px">ذخیره</button>
+              {t.archived
+                ? <button class="rowbtn" name="action" value="restore" formnovalidate>برگرداندن</button>
+                : <button class="rowbtn" name="action" value="archive" formnovalidate>بایگانی</button>}
+            </div>
+          </form>
+        ))}
+      </div>
+      <p class="mute" style="margin:0;padding:0 20px 20px;font-size:13px;line-height:1.9">نوع پوستِ بایگانی‌شده از فیلتر فروشگاه و فرم محصول حذف می‌شود، ولی روی محصولات می‌ماند و با «برگرداندن» دوباره دیده می‌شود. نوع پوستی که مشتری در پروفایل، تست پوست و روتین‌ساز انتخاب می‌کند همان پنج نوع پایه است (خشک، چرب، مختلط، حساس، نرمال)، چون پیشنهاد روتین بر اساس آن‌ها ساخته می‌شود.</p>
+    </section>
+
+    <form class="panel" method="post" style="flex:1 1 300px;max-width:380px">
+      <input type="hidden" name="action" value="create" />
+      <div class="ph"><h2>نوع پوست جدید</h2></div>
+      <div class="pb grid2">
+        <label class="field full">نام<input class="input" name="name" required placeholder="مثلاً مستعد آکنه" /></label>
+        <label class="field">شناسه‌ی لاتین<input class="input en" name="slug" required placeholder="acne-prone" style="text-align:left" /></label>
+        <label class="field">ترتیب<input class="input en" name="sort" inputmode="numeric" value="10" style="text-align:left" /></label>
+        <div class="full"><button class="btn btn-dark">افزودن</button></div>
+      </div>
+    </form>
+  </div>
+</AdminLayout>
+
+<style>
+  .tx-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; align-items: end; padding: 10px 12px; border: 1px solid #F6DCE2; }
+</style>

@@ -21,6 +21,7 @@ export function jalaliDate(d: Date | string, opts: Intl.DateTimeFormatOptions = 
   return new Intl.DateTimeFormat('fa-IR-u-ca-persian', { timeZone: 'Asia/Tehran', ...opts }).format(new Date(d));
 }
 
+/** Product badges, in display order: label and solid (black) style. A product can have several. */
 export const BADGES: Record<string, [string, boolean]> = {
   best: ['پرفروش', true], trend: ['ترند', false], team: ['انتخاب تیم', false], new: ['جدید', true],
 };

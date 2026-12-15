@@ -1,6 +1,7 @@
 import { asc, eq } from 'drizzle-orm';
 import { db, sql, schema as s } from '~/db';
 import type { ProductDetails } from '~/db/schema';
+import { BADGES } from './format';
 
 export type Variant = { id: number; label: string; price: number; compareAt: number | null; stock: number };
 export type Product = {
@@ -8,7 +9,7 @@ export type Product = {
   description: string | null; inci: string | null; category: string; categoryName: string; role: string | null;
   /** The main category above `category` (e.g. "skincare" for "serums"); the category itself when it is a main one. */
   mainCategory: string; mainCategoryName: string;
-  shape: string; glass: string; image: string | null; badge: string | null; rating: number; reviewsCount: number;
+  shape: string; glass: string; image: string | null; badges: string[]; rating: number; reviewsCount: number;
   ircCode: string | null; skinTypes: string[]; salesScore: number; details: ProductDetails; sort: number;
   variants: Variant[]; concerns: string[]; ingredients: string[]; minPrice: number; inStock: boolean; updatedAt: Date; createdAt: Date;
   /** Biggest discount (whole percent) among in-stock sizes with a "price before discount"; 0 when not on sale. */
@@ -21,6 +22,7 @@ export const variantSalePct = (v: Pick<Variant, 'price' | 'compareAt'>) =>
 export type Category = typeof s.categories.$inferSelect;
 export type Concern = typeof s.concerns.$inferSelect;
 export type Ingredient = typeof s.ingredients.$inferSelect;
+export type SkinType = typeof s.skinTypes.$inferSelect;
 export type CategoryNode = { main: Category; subs: Category[] };
 export type Catalog = {
   products: Product[]; bySlug: Map<string, Product>; byId: Map<number, Product>;
@@ -30,7 +32,8 @@ export type Catalog = {
   tree: CategoryNode[];
   /** Categories a product can be filed under: subcategories, and main categories without any. */
   leaves: Category[];
-  concerns: Concern[]; ingredients: Ingredient[];
+  /** Not archived (archived ones are left out everywhere on the site, also from products' lists). */
+  concerns: Concern[]; ingredients: Ingredient[]; skinTypes: SkinType[];
 };
 
 /** Orders categories into main categories with their subcategories (by sort, then id). */
@@ -44,17 +47,19 @@ const TTL_MS = 60_000;
 let cache: { at: number; data: Promise<Catalog> } | null = null;
 
 async function load(): Promise<Catalog> {
-  const [rows, variants, pc, pi, categories, concerns, ingredients] = await Promise.all([
+  const [rows, variants, pc, pi, categories, concerns, ingredients, skinTypes] = await Promise.all([
     db.select({ p: s.products, c: s.categories }).from(s.products)
       .innerJoin(s.categories, eq(s.categories.id, s.products.categoryId))
       .where(eq(s.products.active, true)).orderBy(asc(s.products.sort), asc(s.products.id)),
     db.select().from(s.variants).orderBy(asc(s.variants.sort), asc(s.variants.id)),
-    sql<{ product_id: number; slug: string }[]>`SELECT pc.product_id, c.slug FROM product_concerns pc JOIN concerns c ON c.id = pc.concern_id`,
-    sql<{ product_id: number; slug: string }[]>`SELECT pi.product_id, i.slug FROM product_ingredients pi JOIN ingredients i ON i.id = pi.ingredient_id`,
+    sql<{ product_id: number; slug: string }[]>`SELECT pc.product_id, c.slug FROM product_concerns pc JOIN concerns c ON c.id = pc.concern_id WHERE NOT c.archived`,
+    sql<{ product_id: number; slug: string }[]>`SELECT pi.product_id, i.slug FROM product_ingredients pi JOIN ingredients i ON i.id = pi.ingredient_id WHERE NOT i.archived`,
     db.select().from(s.categories).orderBy(asc(s.categories.sort)),
-    db.select().from(s.concerns).orderBy(asc(s.concerns.sort)),
-    db.select().from(s.ingredients).orderBy(asc(s.ingredients.sort), asc(s.ingredients.id)),
+    db.select().from(s.concerns).where(eq(s.concerns.archived, false)).orderBy(asc(s.concerns.sort)),
+    db.select().from(s.ingredients).where(eq(s.ingredients.archived, false)).orderBy(asc(s.ingredients.sort), asc(s.ingredients.id)),
+    db.select().from(s.skinTypes).where(eq(s.skinTypes.archived, false)).orderBy(asc(s.skinTypes.sort), asc(s.skinTypes.id)),
   ]);
+  const activeSkins = new Set(skinTypes.map((t) => t.slug));
   const group = <T,>(list: { product_id: number }[], pick: (x: any) => T) => {
     const m = new Map<number, T[]>();
     for (const x of list) (m.get(x.product_id) ?? m.set(x.product_id, []).get(x.product_id)!).push(pick(x));
@@ -74,7 +79,7 @@ async function load(): Promise<Catalog> {
       id: p.id, slug: p.slug, nameEn: p.nameEn, nameFa: p.nameFa, tagline: p.tagline, blurb: p.blurb, description: p.description,
       inci: p.inci, category: c.slug, categoryName: c.name, role: c.role,
       mainCategory: main.slug, mainCategoryName: main.name, shape: p.shape, glass: p.glass, image: p.image,
-      badge: p.badge, rating: p.rating, reviewsCount: p.reviewsCount, ircCode: p.ircCode, skinTypes: p.skinTypes,
+      badges: Object.keys(BADGES).filter((b) => p.badges.includes(b)), rating: p.rating, reviewsCount: p.reviewsCount, ircCode: p.ircCode, skinTypes: p.skinTypes.filter((t) => activeSkins.has(t)),
       salesScore: p.salesScore, details: p.details ?? {}, sort: p.sort, variants: vs,
       concerns: cBy.get(p.id) ?? [], ingredients: iBy.get(p.id) ?? [],
       minPrice: vs.length ? Math.min(...vs.map((v) => v.price)) : 0, inStock: vs.some((v) => v.stock > 0), updatedAt: p.updatedAt, createdAt: p.createdAt,
@@ -86,7 +91,7 @@ async function load(): Promise<Catalog> {
     products, bySlug: new Map(products.map((p) => [p.slug, p])), byId: new Map(products.map((p) => [p.id, p])),
     categories: tree.flatMap(({ main, subs }) => [main, ...subs]), tree,
     leaves: tree.flatMap(({ main, subs }) => (subs.length ? subs : [main])),
-    concerns, ingredients,
+    concerns, ingredients, skinTypes,
   };
 }
 

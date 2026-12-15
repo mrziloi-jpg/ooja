@@ -1,13 +1,22 @@
 ---
 import AdminLayout from '~/layouts/AdminLayout.astro';
-import { sql } from '~/db';
+import { eq } from 'drizzle-orm';
+import { db, sql, schema as s } from '~/db';
+import { invalidateCatalog } from '~/lib/catalog';
 import { fa } from '~/lib/format';
 import { functionLabel } from '~/lib/ingredients';
 
-const rows = await sql<{ id: number; slug: string; name_en: string; name_fa: string; functions: string[]; body: string | null; products: number }[]>`
-  SELECT i.id, i.slug, i.name_en, i.name_fa, i.functions, i.body,
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const archived = f.get('action') === 'archive';
+  await db.update(s.ingredients).set({ archived, updatedAt: new Date() }).where(eq(s.ingredients.id, Number(f.get('id'))));
+  invalidateCatalog();
+  return Astro.redirect(`/admin/ingredients?ok=${encodeURIComponent(archived ? 'بایگانی شد؛ از سایت و فرم محصول پنهان شد.' : 'از بایگانی برگشت.')}`, 303);
+}
+const rows = await sql<{ id: number; slug: string; name_en: string; name_fa: string; functions: string[]; body: string | null; products: number; archived: boolean }[]>`
+  SELECT i.id, i.slug, i.name_en, i.name_fa, i.functions, i.body, i.archived,
     (SELECT count(*)::int FROM product_ingredients pi WHERE pi.ingredient_id = i.id) AS products
-  FROM ingredients i ORDER BY i.sort, i.id`;
+  FROM ingredients i ORDER BY i.archived, i.sort, i.id`;
 const words = (t: string | null) => (t ? t.trim().split(/\s+/).length : 0);
 ---
 <AdminLayout title="واژه‌نامه‌ی ترکیبات" section="ingredients">
@@ -23,12 +32,12 @@ const words = (t: string | null) => (t ? t.trim().split(/\s+/).length : 0);
           {rows.map((g) => {
             const w = words(g.body);
             return (
-              <tr>
-                <td><span style="display:flex;flex-direction:column;gap:2px"><a class="en" href={`/admin/ingredients/${g.id}`} style="font-weight:700">{g.name_en}</a><span class="mute" style="font-size:13px">{g.name_fa}</span></span></td>
+              <tr style={g.archived ? 'opacity:.6' : ''}>
+                <td><span style="display:flex;flex-direction:column;gap:2px"><a class="en" href={`/admin/ingredients/${g.id}`} style="font-weight:700">{g.name_en}</a><span class="mute" style="font-size:13px">{g.name_fa}{g.archived ? ' · بایگانی' : ''}</span></span></td>
                 <td>{functionLabel(g.functions) || '—'}</td>
                 <td>{fa(g.products)}</td>
                 <td>{w === 0 ? <span class="st s-canceled">ندارد</span> : w < 300 ? <span class="st s-ready">{fa(w)} کلمه</span> : <span class="st s-delivered">{fa(w)} کلمه</span>}</td>
-                <td style="white-space:nowrap"><a class="rowbtn" href={`/admin/ingredients/${g.id}`}>ویرایش</a> · <a class="rowbtn" href={`/shop?ing=${g.slug}`} target="_blank">محصولات در سایت</a></td>
+                <td style="white-space:nowrap"><a class="rowbtn" href={`/admin/ingredients/${g.id}`}>ویرایش</a> · <a class="rowbtn" href={`/shop?ing=${g.slug}`} target="_blank">محصولات در سایت</a> · <form method="post" style="display:inline"><input type="hidden" name="id" value={g.id} /><button class="rowbtn" name="action" value={g.archived ? 'restore' : 'archive'}>{g.archived ? 'برگرداندن' : 'بایگانی'}</button></form></td>
               </tr>
             );
           })}

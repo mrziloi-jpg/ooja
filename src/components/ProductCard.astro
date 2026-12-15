@@ -6,7 +6,8 @@ import Stars from './Stars.astro';
 
 interface Props { p: Product; height?: number; eager?: boolean; headingLevel?: 'h2' | 'h3' }
 const { p, height = 340, eager = false, headingLevel = 'h3' } = Astro.props;
-const badge = p.badge ? BADGES[p.badge] : null;
+// Cards have room for one badge: the first in BADGES order.
+const badge = p.badges.length ? BADGES[p.badges[0]] : null;
 const first = p.variants.find((v) => v.stock > 0) ?? p.variants[0];
 const H = headingLevel;
 const off = variantSalePct(first);

@@ -18,7 +18,7 @@ const d = p.details;
 const store = await getStore();
 const first = p.variants.find((v) => v.stock > 0) ?? p.variants[0];
 const firstOff = variantSalePct(first);
-const badge = p.badge ? BADGES[p.badge] : null;
+const badges = p.badges.map((b) => BADGES[b][0]);
 const reviews = await db.select().from(s.reviews)
   .where(and(eq(s.reviews.productId, p.id), eq(s.reviews.approved, true)))
   .orderBy(desc(s.reviews.createdAt)).limit(50);
@@ -111,7 +111,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
       {p.image
         ? <ProductArt shape={p.shape} glass={p.glass} nameEn={p.nameEn} image={p.image} eager />
         : <div class="hero-bottle" style="position:absolute;left:50%;bottom:15%;transform:translateX(-50%) scale(2.3);transform-origin:bottom center"><ProductArt shape={p.shape} glass={p.glass} nameEn={p.nameEn} /></div>}
-      {badge && <span style="position:absolute;top:16px;inset-inline-start:16px;font-size:12px;font-weight:600;padding:4px 9px;background:#161415;color:#FFFFFF">{badge[0]}</span>}
+      {badges.length > 0 && <span style="position:absolute;top:16px;inset-inline-start:16px;display:flex;gap:6px">{badges.map((b) => <span style="font-size:12px;font-weight:600;padding:4px 9px;background:#161415;color:#FFFFFF">{b}</span>)}</span>}
     </div>
 
     <div style="flex:1 1 420px;min-width:0;max-width:560px;display:flex;flex-direction:column;gap:18px">
