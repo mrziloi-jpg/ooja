@@ -94,7 +94,8 @@ export function tier(spend: number): { label: string; cls: string } {
 }
 
 export const PAY_LABELS: Record<string, string> = { gateway: 'درگاه', cod: 'پرداخت در محل', credit: 'اعتبار باشگاه' };
-export const SHIP_LABELS: Record<string, string> = { post: 'پست پیشتاز', tipax: 'تیپاکس', courier: 'پیک تهران' };
+// Tipax and the Tehran courier are no longer offered; their labels stay for older orders.
+export const SHIP_LABELS: Record<string, string> = { post: 'پست پیشتاز', regular: 'پست معمولی', tipax: 'تیپاکس', courier: 'پیک تهران' };
 export const ADMIN_STATUS_LABELS: Record<string, string> = {
   awaiting_payment: 'در انتظار پرداخت', pending: 'در انتظار آماده‌سازی', ready: 'آماده‌ی ارسال', shipped: 'ارسال شده',
   delivered: 'تحویل شده', canceled: 'لغو شده', returned: 'درخواست مرجوعی',

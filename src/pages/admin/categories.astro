@@ -1,0 +1,130 @@
+---
+import AdminLayout from '~/layouts/AdminLayout.astro';
+import { eq, sql as dsql } from 'drizzle-orm';
+import { db, schema as s } from '~/db';
+import { isUniqueViolation, num, str } from '~/lib/admin';
+import { categoryTree, invalidateCatalog } from '~/lib/catalog';
+import { fa } from '~/lib/format';
+
+// Two levels only: main categories (menu items, e.g. "مراقبت پوست") and their subcategories (e.g. "سرم‌ها").
+// Products go in a subcategory, or in a main category that has none.
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+let error: string | null = null;
+class Invalid extends Error {} // a message for the admin, not a failure to log
+
+const all = await db.select().from(s.categories);
+const counts = new Map((await db.select({ id: s.products.categoryId, n: dsql<number>`count(*)::int` }).from(s.products).groupBy(s.products.categoryId)).map((r) => [r.id, r.n]));
+const hasSubs = (id: number) => all.some((c) => c.parentId === id);
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const action = str(f.get('action'));
+  const id = num(f.get('id'));
+  try {
+    if (action === 'delete') {
+      const c = all.find((x) => x.id === id);
+      if (!c) throw new Invalid('دسته پیدا نشد.');
+      if (hasSubs(c.id)) throw new Invalid(`«${c.name}» زیردسته دارد؛ اول زیردسته‌ها را حذف یا جابه‌جا کنید.`);
+      if (counts.get(c.id)) throw new Invalid(`«${c.name}» ${fa(counts.get(c.id)!)} محصول دارد؛ اول محصول‌ها را به دسته‌ی دیگری ببرید.`);
+      await db.delete(s.categories).where(eq(s.categories.id, c.id));
+      invalidateCatalog();
+      return Astro.redirect(`/admin/categories?ok=${encodeURIComponent(`«${c.name}» حذف شد.`)}`, 303);
+    }
+    const name = str(f.get('name')).slice(0, 60);
+    const slug = str(f.get('slug')).toLowerCase();
+    const parentId = num(f.get('parentId')) || null;
+    const sort = num(f.get('sort')) ?? 0;
+    const role = str(f.get('role')).slice(0, 60) || null;
+    if (!name) throw new Invalid('نام دسته را بنویسید.');
+    if (!SLUG.test(slug) || slug.length > 40) throw new Invalid('نامک آدرس فقط حروف کوچک لاتین، عدد و خط تیره (مثلاً eye-care).');
+    if (parentId) {
+      const parent = all.find((x) => x.id === parentId);
+      if (!parent || parent.parentId != null) throw new Invalid('دسته‌ی بالایی باید یک دسته‌ی اصلی باشد (فقط دو سطح).');
+      if (parentId === id) throw new Invalid('یک دسته نمی‌تواند زیردسته‌ی خودش باشد.');
+      if (id && hasSubs(id)) throw new Invalid('این دسته زیردسته دارد و نمی‌تواند زیر دسته‌ی دیگری برود.');
+      // Products filed directly under a main category would disappear from its menu once it gets subcategories.
+      if (counts.get(parentId) && !hasSubs(parentId)) throw new Invalid(`«${parent.name}» خودش محصول دارد؛ اول آن محصول‌ها را به یک زیردسته ببرید، بعد زیردسته اضافه کنید.`);
+    }
+    const values = { name, slug, parentId, sort, role };
+    if (action === 'update' && id) {
+      const before = all.find((x) => x.id === id);
+      await db.update(s.categories).set(values).where(eq(s.categories.id, id));
+      invalidateCatalog();
+      const moved = before && before.slug !== slug ? ' آدرس صفحه‌ی آن عوض شد؛ لینک‌های قبلی کار نمی‌کنند.' : '';
+      return Astro.redirect(`/admin/categories?ok=${encodeURIComponent(`«${name}» ذخیره شد.${moved}`)}`, 303);
+    }
+    await db.insert(s.categories).values(values);
+    invalidateCatalog();
+    return Astro.redirect(`/admin/categories?ok=${encodeURIComponent(`«${name}» اضافه شد.`)}`, 303);
+  } catch (e: any) {
+    if (e instanceof Invalid) error = e.message;
+    else if (isUniqueViolation(e)) error = 'این نامک آدرس قبلاً برای دسته‌ی دیگری استفاده شده است.';
+    else { error = 'ذخیره انجام نشد.'; console.error('[admin] category save failed', e); }
+  }
+}
+
+const tree = categoryTree(all);
+const mains = tree.map((n) => n.main);
+---
+<AdminLayout title="دسته‌بندی‌ها" section="categories">
+  {error && <p class="flash err" role="alert">{error}</p>}
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+    <section class="panel" style="flex:999 1 620px;min-width:0">
+      <div class="ph"><h2>دسته‌ها و زیردسته‌ها</h2><span class="mute" style="font-size:13px">دسته‌های اصلی در منوی بالای سایت دیده می‌شوند؛ ترتیب با عدد «ترتیب» (کوچک‌تر، جلوتر)</span></div>
+      <div class="pb" style="display:flex;flex-direction:column;gap:18px">
+        {tree.map(({ main, subs }) => (
+          <div style="display:flex;flex-direction:column;gap:8px">
+            {[main, ...subs].map((c) => {
+              const n = counts.get(c.id) ?? 0;
+              const isSub = c.parentId != null;
+              return (
+                <form method="post" class="cat-row" style={isSub ? 'margin-inline-start:28px' : 'background:#FDE8ED'}>
+                  <input type="hidden" name="id" value={c.id} />
+                  <label class="field">{isSub ? 'زیردسته' : 'دسته‌ی اصلی'}<input class="input" name="name" required value={c.name} /></label>
+                  <label class="field">نامک آدرس<input class="input en" name="slug" required value={c.slug} style="text-align:left" /></label>
+                  <label class="field">زیرِ
+                    <select class="input" name="parentId">
+                      <option value="">— دسته‌ی اصلی —</option>
+                      {mains.filter((m) => m.id !== c.id).map((m) => <option value={m.id} selected={c.parentId === m.id}>{m.name}</option>)}
+                    </select>
+                  </label>
+                  <label class="field" style="max-width:90px">ترتیب<input class="input en" name="sort" inputmode="numeric" value={c.sort} style="text-align:left" /></label>
+                  <label class="field">مرحله در روتین <span class="hint">اختیاری</span><input class="input" name="role" value={c.role ?? ''} /></label>
+                  <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+                    <button class="btn btn-dark" name="action" value="update" style="min-height:44px">ذخیره</button>
+                    <a class="rowbtn" href={`/shop/${c.slug}`} target="_blank">مشاهده</a>
+                    <span class="mute" style="font-size:13px;align-self:center">{fa(n)} محصول</span>
+                    {n === 0 && (isSub || !subs.length) && <button class="rowbtn" name="action" value="delete" formnovalidate style="color:#A3261B">حذف</button>}
+                  </div>
+                </form>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <form class="panel" method="post" style="flex:1 1 300px;max-width:400px">
+      <input type="hidden" name="action" value="create" />
+      <div class="ph"><h2>دسته‌ی جدید</h2></div>
+      <div class="pb grid2">
+        <label class="field full">نام<input class="input" name="name" required placeholder="مثلاً ماسک‌ها" /></label>
+        <label class="field full">نامک آدرس <span class="hint">در آدرس صفحه: /shop/…</span><input class="input en" name="slug" required placeholder="masks" style="text-align:left" /></label>
+        <label class="field full">زیرِ
+          <select class="input" name="parentId">
+            <option value="">— دسته‌ی اصلی (در منوی بالا) —</option>
+            {mains.map((m) => <option value={m.id}>{m.name}</option>)}
+          </select>
+        </label>
+        <label class="field">ترتیب<input class="input en" name="sort" inputmode="numeric" value="10" style="text-align:left" /></label>
+        <label class="field">مرحله در روتین<input class="input" name="role" placeholder="اختیاری" /></label>
+        <div class="full"><button class="btn btn-dark">افزودن دسته</button></div>
+      </div>
+      <p class="mute" style="margin:0;padding:0 20px 20px;font-size:13px;line-height:1.9">فقط دو سطح: دسته‌ی اصلی و زیردسته. محصول را در زیردسته قرار دهید؛ صفحه‌ی دسته‌ی اصلی محصولات همه‌ی زیردسته‌هایش را نشان می‌دهد. دسته‌ای که محصول یا زیردسته دارد حذف نمی‌شود.</p>
+    </form>
+  </div>
+</AdminLayout>
+
+<style>
+  .cat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; padding: 12px; border: 1px solid #F6DCE2; }
+</style>

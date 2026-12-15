@@ -18,8 +18,8 @@ const Checkout = z.object({
   postal: z.string().transform((v) => toEn(v).replace(/\D/g, '')).pipe(z.string().length(10)),
   landline: z.string().max(20).optional(),
   saveAddress: z.boolean(),
-  shipMethod: z.enum(['post', 'tipax', 'courier']),
-  payMethod: z.enum(['gateway', 'cod', 'credit']),
+  shipMethod: z.enum(['post', 'regular']),
+  payMethod: z.enum(['gateway', 'credit']),
   terms: z.literal(true),
   utm: z.record(z.string().max(100)).optional(),
 });

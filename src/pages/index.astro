@@ -5,12 +5,13 @@ import ProductArt from '~/components/ProductArt.astro';
 import Stars from '~/components/Stars.astro';
 import { getCatalog } from '~/lib/catalog';
 import { fa } from '~/lib/format';
-import { config } from '~/lib/config';
+import { config, FEATURES } from '~/lib/config';
 import { db, schema as s } from '~/db';
 import { and, desc, eq, gte } from 'drizzle-orm';
 
 const cat = await getCatalog();
-const bestsellers = [...cat.products].sort((a, b) => a.sort - b.sort).slice(0, 10);
+// Products marked "پرفروش" / "ترند" in the product editor lead their rows; the rest follow.
+const bestsellers = [...cat.products].sort((a, b) => Number(b.badge === 'best') - Number(a.badge === 'best') || a.sort - b.sort).slice(0, 10);
 // On sale = a size with a "price before discount" set in Admin › Products; biggest discount first.
 const onSale = cat.products.filter((p) => p.salePct > 0).sort((a, b) => b.salePct - a.salePct).slice(0, 10);
 // Trends: products the store marks "ترند" first, then the newest arrivals.
@@ -150,14 +151,14 @@ const jsonLd = [
   <!-- Membership + consultation -->
   <section class="wrap" style="padding-bottom:96px">
     <div style="display:flex;flex-wrap:wrap;gap:16px">
-      <div style="flex:1 1 480px;min-width:0;border:1px solid #161415;padding:clamp(28px,4vw,48px);display:flex;flex-direction:column;gap:22px">
+      {FEATURES.club && <div style="flex:1 1 480px;min-width:0;border:1px solid #161415;padding:clamp(28px,4vw,48px);display:flex;flex-direction:column;gap:22px">
         <p class="kicker">باشگاه مشتریان</p>
         <h2 class="h2">عضو شوید؛ از اولین خرید.</h2>
         <ul class="benefits">
           {['امتیاز با هر خرید', 'دسترسی زودتر به محصولات جدید', 'ذخیره‌ی روتین و سابقه‌ی خرید', 'هدیه‌ی روز تولد'].map((b) => <li><Fragment set:html={check} />{b}</li>)}
         </ul>
         <div><a class="btn btn-dark" href="/login">ساخت حساب کاربری</a></div>
-      </div>
+      </div>}
       <div style="flex:1 1 400px;min-width:0;background:#FDE8ED;padding:clamp(28px,4vw,48px);display:flex;flex-direction:column;justify-content:space-between;gap:22px">
         <div style="display:flex;flex-direction:column;gap:14px">
           <p class="kicker">مشاوره‌ی آنلاین</p>

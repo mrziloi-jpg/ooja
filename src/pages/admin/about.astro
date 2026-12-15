@@ -1,0 +1,45 @@
+---
+import AdminLayout from '~/layouts/AdminLayout.astro';
+import { str } from '~/lib/admin';
+import { ABOUT_DEFAULTS, ABOUT_FIELDS, aboutTexts, type AboutKey } from '~/lib/about';
+import { getSettings, saveSettings } from '~/lib/settings';
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  if (f.get('action') === 'reset') {
+    await saveSettings({ about: {} });
+    return Astro.redirect(`/admin/about?ok=${encodeURIComponent('متن‌های پیش‌فرض برگردانده شد.')}`, 303);
+  }
+  // Only fields that differ from the default are stored, so later changes to the defaults still show up.
+  const about = Object.fromEntries((Object.keys(ABOUT_DEFAULTS) as AboutKey[]).flatMap((k) => {
+    const v = str(f.get(k)).replace(/\r\n/g, '\n').slice(0, 5000);
+    return v && v !== ABOUT_DEFAULTS[k].trim() ? [[k, v]] : [];
+  }));
+  await saveSettings({ about });
+  return Astro.redirect(`/admin/about?ok=${encodeURIComponent('صفحه‌ی درباره‌ی ما ذخیره شد. تغییرات تا چند دقیقه‌ی دیگر روی سایت دیده می‌شود.')}`, 303);
+}
+const a = aboutTexts((await getSettings()).about);
+---
+<AdminLayout title="صفحه‌ی درباره‌ی ما" section="about">
+  <form method="post" style="display:flex;flex-direction:column;gap:16px;max-width:900px">
+    <p class="mute" style="margin:0;font-size:14px;line-height:1.9">متن هر بخش صفحه‌ی <a href="/about" target="_blank" style="text-decoration:underline">درباره‌ی ما</a> را اینجا ویرایش کنید. فیلدی که خالی بماند، متن پیش‌فرض را نشان می‌دهد. سال تأسیس از <a href="/admin/settings" style="text-decoration:underline">تنظیمات</a> می‌آید.</p>
+    {ABOUT_FIELDS.map(({ section, fields }) => (
+      <section class="panel">
+        <div class="ph"><h2>{section}</h2></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:14px">
+          {fields.map(([k, label, rows]) => (
+            <label class="field">{label}
+              {rows > 1
+                ? <textarea class="input" name={k} rows={rows} style="line-height:1.9">{a[k]}</textarea>
+                : <input class="input" name={k} value={a[k]} />}
+            </label>
+          ))}
+        </div>
+      </section>
+    ))}
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-dark">ذخیره</button>
+      <button class="btn btn-line" name="action" value="reset" formnovalidate>برگرداندن متن‌های پیش‌فرض</button>
+    </div>
+  </form>
+</AdminLayout>

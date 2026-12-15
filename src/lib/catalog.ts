@@ -6,6 +6,8 @@ export type Variant = { id: number; label: string; price: number; compareAt: num
 export type Product = {
   id: number; slug: string; nameEn: string; nameFa: string; tagline: string | null; blurb: string | null;
   description: string | null; inci: string | null; category: string; categoryName: string; role: string | null;
+  /** The main category above `category` (e.g. "skincare" for "serums"); the category itself when it is a main one. */
+  mainCategory: string; mainCategoryName: string;
   shape: string; glass: string; image: string | null; badge: string | null; rating: number; reviewsCount: number;
   ircCode: string | null; skinTypes: string[]; salesScore: number; details: ProductDetails; sort: number;
   variants: Variant[]; concerns: string[]; ingredients: string[]; minPrice: number; inStock: boolean; updatedAt: Date; createdAt: Date;
@@ -19,10 +21,24 @@ export const variantSalePct = (v: Pick<Variant, 'price' | 'compareAt'>) =>
 export type Category = typeof s.categories.$inferSelect;
 export type Concern = typeof s.concerns.$inferSelect;
 export type Ingredient = typeof s.ingredients.$inferSelect;
+export type CategoryNode = { main: Category; subs: Category[] };
 export type Catalog = {
   products: Product[]; bySlug: Map<string, Product>; byId: Map<number, Product>;
-  categories: Category[]; concerns: Concern[]; ingredients: Ingredient[];
+  /** Every category, main ones each followed by their subcategories. */
+  categories: Category[];
+  /** Main categories with their subcategories, in menu order. */
+  tree: CategoryNode[];
+  /** Categories a product can be filed under: subcategories, and main categories without any. */
+  leaves: Category[];
+  concerns: Concern[]; ingredients: Ingredient[];
 };
+
+/** Orders categories into main categories with their subcategories (by sort, then id). */
+export function categoryTree(all: Category[]): CategoryNode[] {
+  const order = (a: Category, b: Category) => a.sort - b.sort || a.id - b.id;
+  return all.filter((c) => c.parentId == null).sort(order)
+    .map((main) => ({ main, subs: all.filter((c) => c.parentId === main.id).sort(order) }));
+}
 
 const TTL_MS = 60_000;
 let cache: { at: number; data: Promise<Catalog> } | null = null;
@@ -48,11 +64,16 @@ async function load(): Promise<Catalog> {
   const cBy = group(pc, (x) => x.slug as string);
   const iBy = group(pi, (x) => x.slug as string);
 
+  const tree = categoryTree(categories);
+  const mainOf = new Map(tree.flatMap(({ main, subs }) => [main, ...subs].map((c) => [c.id, main] as const)));
+
   const products: Product[] = rows.map(({ p, c }) => {
     const vs = vBy.get(p.id) ?? [];
+    const main = mainOf.get(c.id) ?? c;
     return {
       id: p.id, slug: p.slug, nameEn: p.nameEn, nameFa: p.nameFa, tagline: p.tagline, blurb: p.blurb, description: p.description,
-      inci: p.inci, category: c.slug, categoryName: c.name, role: c.role, shape: p.shape, glass: p.glass, image: p.image,
+      inci: p.inci, category: c.slug, categoryName: c.name, role: c.role,
+      mainCategory: main.slug, mainCategoryName: main.name, shape: p.shape, glass: p.glass, image: p.image,
       badge: p.badge, rating: p.rating, reviewsCount: p.reviewsCount, ircCode: p.ircCode, skinTypes: p.skinTypes,
       salesScore: p.salesScore, details: p.details ?? {}, sort: p.sort, variants: vs,
       concerns: cBy.get(p.id) ?? [], ingredients: iBy.get(p.id) ?? [],
@@ -63,7 +84,9 @@ async function load(): Promise<Catalog> {
 
   return {
     products, bySlug: new Map(products.map((p) => [p.slug, p])), byId: new Map(products.map((p) => [p.id, p])),
-    categories, concerns, ingredients,
+    categories: tree.flatMap(({ main, subs }) => [main, ...subs]), tree,
+    leaves: tree.flatMap(({ main, subs }) => (subs.length ? subs : [main])),
+    concerns, ingredients,
   };
 }
 
@@ -83,7 +106,8 @@ export function invalidateCatalog() {
 
 // ---- Shop filtering (pure; runs over the in-memory catalog) ----
 
-export type ShopQuery = { q: string; cat: string[]; concern: string[]; skin: string[]; ing: string[]; price: string; sort: string; sale: boolean };
+/** `main`: fixed main category of a page like /shop/skincare (its own products and its subcategories'). */
+export type ShopQuery = { q: string; main: string; cat: string[]; concern: string[]; skin: string[]; ing: string[]; price: string; sort: string; sale: boolean };
 
 export const PRICE_RANGES: [string, string, number, number][] = [
   ['all', 'همه', 0, Infinity],
@@ -96,6 +120,7 @@ export function parseShopQuery(u: URL): ShopQuery {
   const list = (k: string) => u.searchParams.getAll(k).flatMap((v) => v.split(',')).filter(Boolean);
   return {
     q: (u.searchParams.get('q') ?? '').trim().slice(0, 80),
+    main: '',
     cat: list('cat'), concern: list('concern'), skin: list('skin'), ing: list('ing'),
     price: u.searchParams.get('price') ?? 'all',
     sort: u.searchParams.get('sort') ?? 'rec',
@@ -112,7 +137,8 @@ export function matches(p: Product, q: ShopQuery, cat: Catalog, skip?: keyof Sho
     const hay = norm(`${p.nameEn} ${p.nameFa} ${p.tagline ?? ''} ${p.categoryName} ${ingNames} ${concernNames}`);
     if (!norm(q.q).split(/\s+/).every((w) => hay.includes(w))) return false;
   }
-  if (skip !== 'cat' && q.cat.length && !q.cat.includes(p.category)) return false;
+  if (q.main && p.mainCategory !== q.main) return false;
+  if (skip !== 'cat' && q.cat.length && !q.cat.includes(p.category) && !q.cat.includes(p.mainCategory)) return false;
   if (skip !== 'concern' && q.concern.length && !q.concern.some((c) => p.concerns.includes(c))) return false;
   if (skip !== 'skin' && q.skin.length && !q.skin.some((c) => p.skinTypes.includes(c))) return false;
   if (skip !== 'ing' && q.ing.length && !q.ing.some((c) => p.ingredients.includes(c))) return false;

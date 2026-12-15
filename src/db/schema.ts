@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import {
   pgTable, serial, integer, bigint, text, varchar, boolean, timestamp, real, primaryKey, index, uniqueIndex, pgEnum, jsonb, numeric,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
 export type ProductDetails = {
@@ -82,13 +83,16 @@ export const addresses = pgTable('addresses', {
   isDefault: boolean('is_default').notNull().default(false),
 });
 
+// Two levels: main categories (parentId null, e.g. "مراقبت پوست") and their subcategories (e.g. "سرم‌ها").
+// Products belong to a subcategory, or to a main category that has none; a main category's page lists both.
 export const categories = pgTable('categories', {
   id: serial('id').primaryKey(),
   slug: text('slug').notNull().unique(),
   name: text('name').notNull(),
+  parentId: integer('parent_id').references((): AnyPgColumn => categories.id, { onDelete: 'restrict' }),
   role: text('role'), // step name in a routine, e.g. "پاکسازی"
   sort: integer('sort').notNull().default(0),
-});
+}, (t) => [index('categories_parent_idx').on(t.parentId)]);
 
 export const concerns = pgTable('concerns', {
   id: serial('id').primaryKey(),

@@ -9,19 +9,19 @@ let error: string | null = null;
 const safeUrl = (v: string) => (/^https?:\/\/\S+$/.test(v) ? v.slice(0, 300) : '');
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
-  const prices = { post: num(f.get('post')), tipax: num(f.get('tipax')), courier: num(f.get('courier')) };
+  const prices = { post: num(f.get('post')), regular: num(f.get('regular')) };
   const freeShipFrom = num(f.get('freeShipFrom'));
   const lowStock = num(f.get('lowStock'));
   const lines = (k: string) => str(f.get(k)).split('\n').map((x) => x.trim()).filter(Boolean);
   if (Object.values(prices).some((p) => p == null || p < 0) || freeShipFrom == null || freeShipFrom < 0 || lowStock == null || lowStock < 0) {
     error = 'هزینه‌ها و آستانه‌ها باید عدد نامنفی باشند.';
-  } else if (!['gateway', 'cod', 'credit'].some((k) => f.get(`pay_${k}`) === 'on')) {
+  } else if (!['gateway', 'credit'].some((k) => f.get(`pay_${k}`) === 'on')) {
     error = 'حداقل یک روش پرداخت باید فعال باشد.';
   } else {
     await saveSettings({
-      shipPrices: prices as { post: number; tipax: number; courier: number },
+      shipPrices: prices as { post: number; regular: number },
       freeShipFrom, lowStock,
-      payments: { gateway: f.get('pay_gateway') === 'on', cod: f.get('pay_cod') === 'on', credit: f.get('pay_credit') === 'on' },
+      payments: { gateway: f.get('pay_gateway') === 'on', credit: f.get('pay_credit') === 'on' },
       supportPhone: str(f.get('supportPhone')),
       promos: lines('promos').slice(0, 6),
       experts: lines('experts').slice(0, 20),
@@ -41,7 +41,7 @@ if (Astro.request.method === 'POST') {
   }
 }
 const st = await getSettings();
-const PAY: [keyof typeof st.payments, string][] = [['gateway', 'پرداخت اینترنتی (درگاه شاپرک)'], ['cod', 'پرداخت در محل (پیک تهران)'], ['credit', 'اعتبار باشگاه مشتریان']];
+const PAY: [keyof typeof st.payments, string][] = [['gateway', 'پرداخت اینترنتی (درگاه شاپرک)'], ['credit', 'اعتبار باشگاه مشتریان']];
 ---
 <AdminLayout title="تنظیمات" section="settings">
   {error && <p class="flash err" role="alert">{error}</p>}
@@ -50,8 +50,7 @@ const PAY: [keyof typeof st.payments, string][] = [['gateway', 'پرداخت ا�
       <div class="ph"><h2>ارسال</h2></div>
       <div class="pb" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
         <label class="field">پست پیشتاز (تومان)<input class="input en" name="post" inputmode="numeric" value={st.shipPrices.post} style="text-align:left" /></label>
-        <label class="field">تیپاکس (تومان)<input class="input en" name="tipax" inputmode="numeric" value={st.shipPrices.tipax} style="text-align:left" /></label>
-        <label class="field">پیک تهران (تومان)<input class="input en" name="courier" inputmode="numeric" value={st.shipPrices.courier} style="text-align:left" /></label>
+        <label class="field">پست معمولی (تومان)<input class="input en" name="regular" inputmode="numeric" value={st.shipPrices.regular ?? 40000} style="text-align:left" /></label>
         <label class="field">حد ارسال رایگان (تومان)<input class="input en" name="freeShipFrom" inputmode="numeric" value={st.freeShipFrom} style="text-align:left" /></label>
       </div>
     </section>

@@ -23,6 +23,9 @@ export const config = {
 // Parts of the site that are switched off for now but kept for later.
 export const FEATURES = {
   careers: false, // "فرصت‌های شغلی": footer link + the section on /about (also needs a support email in Admin › Settings)
+  // "باشگاه مشتریان": points per purchase, store credit at checkout, the home and login pitches, Account › Points.
+  // Off: no points are earned and credit can't be used; stored points and credit are kept for when it comes back.
+  club: false,
 };
 
 // Store rules, kept in one place so cart, checkout and copy agree.
@@ -30,12 +33,10 @@ export const STORE = {
   freeShipFrom: 1_500_000,
   shipping: [
     { id: 'post', name: 'پست پیشتاز', eta: '۳ تا ۵ روز کاری · سراسر کشور', price: 60_000 },
-    { id: 'tipax', name: 'تیپاکس', eta: '۲ تا ۳ روز کاری · مراکز استان‌ها', price: 85_000 },
-    { id: 'courier', name: 'پیک فوری تهران', eta: 'تحویل همان روز برای سفارش تا ساعت ۱۴', price: 120_000, tehranOnly: true },
-  ],
+    { id: 'regular', name: 'پست معمولی', eta: '۵ تا ۷ روز کاری · سراسر کشور', price: 40_000 },
+  ] as { id: 'post' | 'regular'; name: string; eta: string; price: number; tehranOnly?: boolean }[],
   payments: [
     { id: 'gateway', name: 'پرداخت اینترنتی (درگاه شاپرک)', desc: 'با همه‌ی کارت‌های عضو شتاب' },
-    { id: 'cod', name: 'پرداخت در محل', desc: 'فقط با پیک فوری تهران، با کارتخوان', needsShip: 'courier' },
     { id: 'credit', name: 'اعتبار باشگاه مشتریان', desc: 'باقی‌مانده از درگاه پرداخت می‌شود', needsLogin: true },
   ],
   provinces: ['تهران', 'البرز', 'اصفهان', 'فارس', 'خراسان رضوی', 'آذربایجان شرقی', 'آذربایجان غربی', 'مازندران', 'گیلان', 'خوزستان', 'کرمان', 'یزد', 'قم', 'همدان', 'کرمانشاه', 'هرمزگان', 'سایر استان‌ها'],

@@ -1,4 +1,5 @@
 ---
+import { FEATURES } from '~/lib/config';
 import Layout from './Layout.astro';
 import { count, eq } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
@@ -18,7 +19,7 @@ const nav = [
   ['addresses', '/account/addresses', 'آدرس‌ها', ''],
   ['wishlist', '/account/wishlist', 'علاقه‌مندی‌ها', w.n ? fa(w.n) : ''],
   ['routine', '/account/routine', 'روتین من', ''],
-  ['points', '/account/points', 'امتیازها', ''],
+  ...(FEATURES.club ? [['points', '/account/points', 'امتیازها', '']] : []),
   ['profile', '/account/profile', 'اطلاعات حساب', ''],
 ];
 const ok = Astro.url.searchParams.get('ok');

@@ -16,6 +16,7 @@ const nav = [
   ['dash', '/admin', 'داشبورد', 0],
   ['orders', '/admin/orders', 'سفارش‌ها', counts.orders],
   ['products', '/admin/products', 'محصولات و موجودی', counts.products],
+  ['categories', '/admin/categories', 'دسته‌بندی‌ها', 0],
   ['currencies', '/admin/currencies', 'ارزها و نرخ‌ها', 0],
   ['customers', '/admin/customers', 'مشتریان', 0],
   ['discounts', '/admin/discounts', 'کدهای تخفیف', 0],
@@ -23,6 +24,7 @@ const nav = [
   ['reviews', '/admin/reviews', 'نظرات', counts.reviews],
   ['consults', '/admin/consultations', 'مشاوره‌ها', 0],
   ['messages', '/admin/messages', 'پیام‌های پشتیبانی', counts.messages],
+  ['about', '/admin/about', 'صفحه‌ی درباره‌ی ما', 0],
   ['settings', '/admin/settings', 'تنظیمات', 0],
 ] as const;
 const ok = Astro.url.searchParams.get('ok');

@@ -1,12 +1,13 @@
 import { sql as dsql } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
-import { STORE } from './config';
+import { FEATURES, STORE } from './config';
+import type { About } from './about';
 
 // Admin-editable store settings. Defaults come from STORE in config.ts; saved values override them.
 export type Settings = {
-  shipPrices: Record<'post' | 'tipax' | 'courier', number>;
+  shipPrices: Record<'post' | 'regular', number>;
   freeShipFrom: number;
-  payments: Record<'gateway' | 'cod' | 'credit', boolean>;
+  payments: Record<'gateway' | 'credit', boolean>;
   lowStock: number;
   supportPhone: string;
   promos: string[];
@@ -23,12 +24,13 @@ export type Settings = {
   privacy: string;
   returns: string;
   guide: string; // shopping & shipping guide
+  about: Partial<About>; // About page texts (Admin › About); missing or empty fields use lib/about.ts
 };
 
 const DEFAULTS: Settings = {
   shipPrices: Object.fromEntries(STORE.shipping.map((x) => [x.id, x.price])) as Settings['shipPrices'],
   freeShipFrom: STORE.freeShipFrom,
-  payments: { gateway: true, cod: true, credit: true },
+  payments: { gateway: true, credit: true },
   lowStock: 10,
   supportPhone: '',
   promos: STORE.promos,
@@ -43,6 +45,7 @@ const DEFAULTS: Settings = {
   privacy: '',
   returns: '',
   guide: '',
+  about: {},
 };
 
 const TTL_MS = 60_000;
@@ -77,7 +80,7 @@ export async function getStore() {
   return {
     freeShipFrom: st.freeShipFrom,
     shipping: STORE.shipping.map((x) => ({ ...x, price: st.shipPrices[x.id as keyof Settings['shipPrices']] ?? x.price })),
-    payments: STORE.payments.filter((p) => st.payments[p.id as keyof Settings['payments']] !== false),
+    payments: STORE.payments.filter((p) => st.payments[p.id as keyof Settings['payments']] !== false && (p.id !== 'credit' || FEATURES.club)),
     provinces: STORE.provinces,
     promos: st.promos.length ? st.promos : STORE.promos,
     pointsPerToman: STORE.pointsPerToman,

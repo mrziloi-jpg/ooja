@@ -29,6 +29,10 @@ const dist = [5, 4, 3, 2, 1].map((n) => {
 const ingredients = p.ingredients.map((slug) => cat.ingredients.find((i) => i.slug === slug)).filter(Boolean);
 
 // "Complete the routine": one product from each other routine step, preferring the same concerns.
+// Breadcrumb: main category, then the subcategory (just one when the product sits in a main category).
+const crumbs = p.mainCategory !== p.category
+  ? [{ slug: p.mainCategory, name: p.mainCategoryName }, { slug: p.category, name: p.categoryName }]
+  : [{ slug: p.category, name: p.categoryName }];
 const steps = ['cleansers', 'serums', 'moisturizers', 'spf'].filter((c) => c !== p.category);
 const bundle = steps.map((c) => cat.products
   .filter((x) => x.category === c && x.inStock)
@@ -62,8 +66,8 @@ const jsonLd: object[] = [
     '@context': 'https://schema.org', '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'خانه', item: site + '/' },
-      { '@type': 'ListItem', position: 2, name: p.categoryName, item: `${site}/shop/${p.category}` },
-      { '@type': 'ListItem', position: 3, name: p.nameEn, item: url },
+      ...crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 2, name: c.name, item: `${site}/shop/${c.slug}` })),
+      { '@type': 'ListItem', position: crumbs.length + 2, name: p.nameEn, item: url },
     ],
   },
 ];
@@ -95,7 +99,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
   <div class="wrap" style="padding-top:20px">
     <nav aria-label="مسیر" style="font-size:14px;color:#6E6163;display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px">
       <a href="/" style="color:#6E6163">خانه</a><span aria-hidden="true">/</span>
-      <a href={`/shop/${p.category}`} style="color:#6E6163">{p.categoryName}</a><span aria-hidden="true">/</span>
+      {crumbs.map((c) => <><a href={`/shop/${c.slug}`} style="color:#6E6163">{c.name}</a><span aria-hidden="true">/</span></>)}
       <span class="en" style="color:#161415">{p.nameEn}</span>
     </nav>
   </div>
@@ -164,12 +168,14 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
         <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"></path><path d="m9 12 2 2 4-4"></path></svg><span>اصالت کالا تضمین‌شده{p.ircCode ? <> · کد IRC: <span class="en">{p.ircCode}</span></> : ' · دارای مجوز سازمان غذا و دارو'}</span></li>
       </ul>
 
+      <!-- Specs wrap into rows of cells (any number of them). Each cell's 1px shadow draws the dividers, so a
+           half-empty last row stays white. -->
       {!!d.specs?.length && (
-        <div style={`display:grid;grid-template-columns:repeat(${d.specs.length},minmax(0,1fr));border:1px solid #F6DCE2`}>
-          {d.specs.map((sp, i) => (
-            <div style={`padding:12px;text-align:center;${i ? 'border-inline-start:1px solid #F6DCE2' : ''}`}>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:#FFFFFF;border:1px solid #F6DCE2;overflow:hidden">
+          {d.specs.map((sp) => (
+            <div style="padding:12px 14px;box-shadow:0 0 0 1px #F6DCE2">
               <p style="margin:0;font-size:12px;color:#6E6163">{sp.label}</p>
-              <p style="margin:4px 0 0;font-size:14px;font-weight:700">{sp.value}</p>
+              <p style="margin:4px 0 0;font-size:14px;font-weight:700;overflow-wrap:anywhere">{sp.value}</p>
             </div>
           ))}
         </div>

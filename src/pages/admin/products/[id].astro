@@ -4,7 +4,7 @@ import AdminLayout from '~/layouts/AdminLayout.astro';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import type { ProductDetails } from '~/db/schema';
-import { invalidateCatalog } from '~/lib/catalog';
+import { categoryTree, invalidateCatalog } from '~/lib/catalog';
 import { isUniqueViolation, num, str } from '~/lib/admin';
 import { SKIN_TYPES } from '~/lib/format';
 import { deleteProductImage, saveProductImage } from '~/lib/media';
@@ -31,6 +31,9 @@ if (Astro.request.method === 'POST') {
     if (!slug) throw new Error('نامک (slug) معتبر نیست.');
     const categoryId = num(f.get('categoryId'));
     if (!categoryId) throw new Error('دسته را انتخاب کنید.');
+    // A main category with subcategories only groups them; products go in one of the subcategories.
+    const [sub] = await db.select({ id: s.categories.id }).from(s.categories).where(eq(s.categories.parentId, categoryId)).limit(1);
+    if (sub) throw new Error('این دسته زیردسته دارد؛ یکی از زیردسته‌هایش را انتخاب کنید.');
     // Imported products are priced in their currency; the toman price follows the currency's current rate.
     const cur = await getCurrency(str(f.get('currency')) || TOMAN);
     if (!cur) throw new Error('ارز انتخاب‌شده پیدا نشد.');
@@ -163,9 +166,13 @@ const variantRows = [
           <label class="field full">نام لاتین (فرمول)<input class="input en" name="nameEn" required value={v('nameEn', p?.nameEn ?? '')} style="text-align:left" placeholder="Niacinamide 10% + Zinc 1%" /></label>
           <label class="field full">نام فارسی<input class="input" name="nameFa" required value={v('nameFa', p?.nameFa ?? '')} /></label>
           <label class="field">دسته
-            <select class="input" name="categoryId" required>{categories.map((c) => <option value={c.id} selected={p?.categoryId === c.id}>{c.name}</option>)}</select>
+            <select class="input" name="categoryId" required>
+              {categoryTree(categories).map(({ main, subs }) => subs.length
+                ? <optgroup label={main.name}>{subs.map((c) => <option value={c.id} selected={p?.categoryId === c.id}>{c.name}</option>)}</optgroup>
+                : <option value={main.id} selected={p?.categoryId === main.id}>{main.name}</option>)}
+            </select>
           </label>
-          <label class="field">نشان
+          <label class="field">نشان و ردیف صفحه‌ی اول <span class="hint">«پرفروش» و «ترند» محصول را اول ردیف‌های پرفروش‌ها و ترندها می‌آورد</span>
             <select class="input" name="badge">
               {[['', 'بدون نشان'], ['best', 'پرفروش'], ['new', 'جدید'], ['trend', 'ترند'], ['team', 'انتخاب تیم']].map(([v, l]) => <option value={v} selected={(p?.badge ?? '') === v}>{l}</option>)}
             </select>

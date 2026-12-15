@@ -1,4 +1,5 @@
 ---
+import { FEATURES } from '~/lib/config';
 import Layout from '~/layouts/Layout.astro';
 import Login from '~/islands/Login';
 
@@ -16,11 +17,11 @@ const check = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" strok
       </section>
       <aside style="flex:1 1 380px;min-width:0;background:#161415;color:#FFFFFF;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:32px">
         <div style="display:flex;flex-direction:column;gap:14px">
-          <p style="margin:0;font-size:13px;font-weight:600;color:#FCC7D5">باشگاه مشتریان تینتد</p>
+          <p style="margin:0;font-size:13px;font-weight:600;color:#FCC7D5">{FEATURES.club ? 'باشگاه مشتریان تینتد' : 'حساب کاربری تینتد'}</p>
           <p style="margin:0;font-size:clamp(24px,2.6vw,34px);font-weight:700;line-height:1.5">با یک حساب، روتینتان همیشه همراهتان است.</p>
         </div>
         <ul class="perks-dark">
-          {['پیگیری سفارش‌ها و خرید دوباره با یک کلیک', 'ذخیره‌ی روتین پیشنهادی و علاقه‌مندی‌ها', 'امتیاز با هر خرید و هدیه‌ی تولد', 'یادآوری تمام شدن محصول'].map((t) => <li><Fragment set:html={check} />{t}</li>)}
+          {['پیگیری سفارش‌ها و خرید دوباره با یک کلیک', 'ذخیره‌ی روتین پیشنهادی و علاقه‌مندی‌ها', ...(FEATURES.club ? ['امتیاز با هر خرید و هدیه‌ی تولد'] : []), 'یادآوری تمام شدن محصول'].map((t) => <li><Fragment set:html={check} />{t}</li>)}
         </ul>
       </aside>
     </div>

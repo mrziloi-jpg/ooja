@@ -3,10 +3,11 @@ import AccountLayout from '~/layouts/AccountLayout.astro';
 import { desc, eq } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import { redeemPoints, tierOf } from '~/lib/account';
-import { STORE } from '~/lib/config';
+import { FEATURES, STORE } from '~/lib/config';
 import { fa, jalaliDate, money } from '~/lib/format';
 
 const u = Astro.locals.user!;
+if (!FEATURES.club) return Astro.redirect('/account', 302);
 if (Astro.request.method === 'POST') {
   const ok = await redeemPoints(u.id);
   const msg = ok ? `${fa(STORE.redeemPoints)} امتیاز به ${money(STORE.redeemCredit)} اعتبار خرید تبدیل شد. در صفحه‌ی پرداخت قابل استفاده است.` : 'امتیاز کافی ندارید.';

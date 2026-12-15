@@ -2,7 +2,7 @@ import { randomInt } from 'node:crypto';
 import { and, eq, gte, inArray, lt, sql as dsql } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import { readCart, clearCart } from './cart';
-import { config } from './config';
+import { config, FEATURES } from './config';
 import { getStore } from './settings';
 import { evaluateDiscount, shippingCost } from './pricing';
 import { requestPayment, verifyPayment } from './payment';
@@ -30,7 +30,6 @@ export async function placeOrder(cartId: string, input: CheckoutInput, userId: n
   if (!store.payments.some((p) => p.id === input.payMethod)) return { ok: false, error: 'این روش پرداخت در حال حاضر فعال نیست.' };
   const ship = await shippingCost(input.shipMethod, input.province, cart.subtotal);
   if (ship === null) return { ok: false, error: 'روش ارسال انتخاب‌شده برای این استان در دسترس نیست.' };
-  if (input.payMethod === 'cod' && input.shipMethod !== 'courier') return { ok: false, error: 'پرداخت در محل فقط با پیک فوری تهران ممکن است.' };
   if (input.payMethod === 'credit' && !userId) return { ok: false, error: 'برای استفاده از اعتبار باید وارد حساب شوید.' };
 
   // Re-evaluate the discount at order time; never trust what the cart page showed.
@@ -126,7 +125,7 @@ async function finalizeOrder(orderId: number, cartId: string | null) {
   await db.transaction(async (tx) => {
     if (o.discountCode) await tx.update(s.discountCodes).set({ used: dsql`${s.discountCodes.used} + 1` }).where(eq(s.discountCodes.code, o.discountCode));
     for (const it of items) if (it.productId) await tx.update(s.products).set({ salesScore: dsql`${s.products.salesScore} + ${it.qty}` }).where(eq(s.products.id, it.productId));
-    const earned = Math.floor(o.total * (await getStore()).pointsPerToman);
+    const earned = FEATURES.club ? Math.floor(o.total * (await getStore()).pointsPerToman) : 0;
     if (o.userId && earned > 0) {
       await tx.update(s.users).set({ points: dsql`${s.users.points} + ${earned}` }).where(eq(s.users.id, o.userId));
       await tx.insert(s.pointsLedger).values({ userId: o.userId, delta: earned, reason: 'order', orderId: o.id });
