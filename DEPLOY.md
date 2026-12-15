@@ -1,4 +1,4 @@
-# Deploying OOJA SHOP: production + staging on one server
+# Deploying Tinted: production + staging on one server
 
 Instructions for the person or agent who deploys and runs the site. Read the whole file before running anything. Values marked **ASK** come from the project owner: never invent domains, phone numbers, credentials or a backup destination.
 
@@ -37,7 +37,7 @@ One server runs **two fully separate environments** behind **one shared edge pro
         └───────┬─────────────────┬────────┘
    Docker network "edge" (172.31.250.0/24)
                 │                 │
-   oojashop.ir  │                 │  staging.oojashop.ir
+   tinted.ir  │                 │  staging.tinted.ir
    www → apex   │                 │  (always basic auth + noindex)
    ┌────────────▼──────┐   ┌──────▼─────────────┐
    │ nginx (cache)     │   │ nginx (cache)      │
@@ -50,7 +50,7 @@ One server runs **two fully separate environments** behind **one shared edge pro
 
 | | Production | Staging |
 |---|---|---|
-| Domain | `oojashop.ir` (`www.oojashop.ir` redirects to it) | `staging.oojashop.ir` |
+| Domain | `tinted.ir` (`www.tinted.ir` redirects to it) | `staging.tinted.ir` |
 | Directory | `/opt/lumiere` (git checkout) | `/opt/lumiere-staging` (git checkout) |
 | Compose project | `lumiere` | `lumiere-staging` |
 | Compose files | `docker-compose.yml` + `deploy/compose.prod.yml` | `docker-compose.yml` + `deploy/compose.staging.yml` |
@@ -104,7 +104,7 @@ Each environment directory has its own `.env` (`chmod 600`), copied from `.env.e
 
 | Variable | Production `/opt/lumiere/.env` | Staging `/opt/lumiere-staging/.env` |
 |---|---|---|
-| `SITE_URL` | `https://oojashop.ir` | `https://staging.oojashop.ir` |
+| `SITE_URL` | `https://tinted.ir` | `https://staging.tinted.ir` |
 | `POSTGRES_PASSWORD` | Its own: `openssl rand -base64 32 \| tr -d '/+='` | A **different** one, generated the same way |
 | `REGISTRY` | `docker.arvancloud.ir/` | `docker.arvancloud.ir/` |
 | `PAYMENT_PROVIDER` | `mock` before launch, `zarinpal` at launch | Ignored (forced to `mock`) |
@@ -130,7 +130,7 @@ For a fresh server. If the old single stack is running, do §6 first; it tells y
 
 ### 5.1 DNS
 
-The A records for `oojashop.ir`, `www.oojashop.ir` and `staging.oojashop.ir` must point to the server **before** step 5.5. Check with `getent hosts oojashop.ir www.oojashop.ir staging.oojashop.ir`. **ASK** the owner if they do not.
+The A records for `tinted.ir`, `www.tinted.ir` and `staging.tinted.ir` must point to the server **before** step 5.5. Check with `getent hosts tinted.ir www.tinted.ir staging.tinted.ir`. **ASK** the owner if they do not.
 
 ### 5.2 Checkouts
 
@@ -168,8 +168,8 @@ At this point the edge serves only port 80: ACME challenges, redirects to HTTPS,
 One certificate per environment:
 
 ```sh
-sudo certbot certonly --webroot -w /var/www/certbot --cert-name oojashop.ir -d oojashop.ir -d www.oojashop.ir
-sudo certbot certonly --webroot -w /var/www/certbot --cert-name staging.oojashop.ir -d staging.oojashop.ir
+sudo certbot certonly --webroot -w /var/www/certbot --cert-name tinted.ir -d tinted.ir -d www.tinted.ir
+sudo certbot certonly --webroot -w /var/www/certbot --cert-name staging.tinted.ir -d staging.tinted.ir
 sudo install -m 755 /opt/lumiere/deploy/edge/certbot-deploy-hook.sh /etc/letsencrypt/renewal-hooks/deploy/reload-lumiere-edge.sh
 sudo certbot renew --dry-run
 ```
@@ -246,14 +246,14 @@ Off-server copies are covered in §10.
 ## 6. Migrating from the old single stack
 
 **Current state:** `/opt/lumiere` runs the old single stack (project `lumiere`).
-- It serves `staging.oojashop.ir`, with its own nginx publishing 80/443.
+- It serves `staging.tinted.ir`, with its own nginx publishing 80/443.
 - TLS is configured inside `deploy/nginx.conf`, with certificate copies in `deploy/certs/`.
 - An HSTS fix was made locally on the server and never committed.
 - Its database holds test data that may be discarded.
 
 **Target:** that directory becomes production, and staging moves to `/opt/lumiere-staging`.
 
-Expect `staging.oojashop.ir` to be offline for roughly 15–30 minutes, from step 6.3 until staging's first release in 6.7. Nothing public depends on it.
+Expect `staging.tinted.ir` to be offline for roughly 15–30 minutes, from step 6.3 until staging's first release in 6.7. Nothing public depends on it.
 
 **6.1 Look first.**
 
@@ -261,8 +261,8 @@ Expect `staging.oojashop.ir` to be offline for roughly 15–30 minutes, from ste
 cd /opt/lumiere
 git status && git diff --stat     # expect the local HSTS change in deploy/nginx.conf; note anything else
 docker compose ps
-sudo ls /etc/letsencrypt/live/    # is there a staging.oojashop.ir certificate?
-sudo grep authenticator /etc/letsencrypt/renewal/staging.oojashop.ir.conf 2>/dev/null
+sudo ls /etc/letsencrypt/live/    # is there a staging.tinted.ir certificate?
+sudo grep authenticator /etc/letsencrypt/renewal/staging.tinted.ir.conf 2>/dev/null
 ```
 
 **6.2 Back up the test data**, even though it may be discarded. **ASK** the owner whether anything in it (products edited in the admin, uploaded photos) should be kept on staging.
@@ -306,7 +306,7 @@ docker volume rm lumiere_pgdata lumiere_media lumiere_nginxcache
 
 **6.6 Environment files.**
 - The old `.env` described staging. Use it as the starting point for `/opt/lumiere-staging/.env`, but give it a **new** `POSTGRES_PASSWORD`.
-- Rewrite `/opt/lumiere/.env` as production: `SITE_URL=https://oojashop.ir`, its own new `POSTGRES_PASSWORD`, and the rest of §4.
+- Rewrite `/opt/lumiere/.env` as production: `SITE_URL=https://tinted.ir`, its own new `POSTGRES_PASSWORD`, and the rest of §4.
 
 ```sh
 git clone https://github.com/mrziloi-jpg/ooja.git /opt/lumiere-staging   # after sudo mkdir/chown as in 5.2
@@ -321,9 +321,9 @@ sudo mkdir -p /var/www/certbot
 - At **5.5**, keep the existing staging certificate but switch its renewal to webroot. The old one was probably issued with `--standalone`, which cannot renew while the edge holds port 80:
 
   ```sh
-  sudo certbot reconfigure --cert-name staging.oojashop.ir --webroot --webroot-path /var/www/certbot
+  sudo certbot reconfigure --cert-name staging.tinted.ir --webroot --webroot-path /var/www/certbot
   # certbot older than 2.3 has no "reconfigure"; re-issue instead:
-  # sudo certbot certonly --webroot -w /var/www/certbot --cert-name staging.oojashop.ir -d staging.oojashop.ir --force-renewal
+  # sudo certbot certonly --webroot -w /var/www/certbot --cert-name staging.tinted.ir -d staging.tinted.ir --force-renewal
   ```
 
   Then issue the production certificate, install the hook and run `certbot renew --dry-run` as in 5.5.
@@ -461,7 +461,7 @@ Only when the owner says so, after the hand-over list (§14) is done:
 3. Test one real payment with a small amount, and an OTP login.
 4. Remove the lock: `sh deploy/edge/prod-auth.sh off`. Type `launch`; the script shows the anonymous status (200).
 5. Delete `/opt/lumiere/.smoke-auth`.
-6. Submit `https://oojashop.ir/sitemap.xml` to Google Search Console, and `https://oojashop.ir/feeds/products.json` to Torob and Emalls.
+6. Submit `https://tinted.ir/sitemap.xml` to Google Search Console, and `https://tinted.ir/feeds/products.json` to Torob and Emalls.
 
 To lock production again (maintenance, emergency): `sh deploy/edge/prod-auth.sh on`. `prod-auth.sh status` shows the current state.
 
@@ -470,13 +470,13 @@ To lock production again (maintenance, emergency): `sh deploy/edge/prod-auth.sh 
 After a release, beyond the automatic smoke test:
 
 ```sh
-H="--resolve oojashop.ir:443:127.0.0.1"; A="-u <user>:<password>"   # drop $A after launch
-curl -sI $H $A https://oojashop.ir/ | grep -iE 'strict-transport|x-cache'    # HSTS; MISS then HIT within 60 s
-curl -sI $H $A https://oojashop.ir/cart | grep -i cache-control             # "private, no-store"
-curl -sI http://oojashop.ir/ | grep -i location                              # https://oojashop.ir/
-curl -sI https://www.oojashop.ir/ | grep -i location                         # https://oojashop.ir/
-curl -sI https://staging.oojashop.ir/ | head -1                              # 401
-curl -s  https://staging.oojashop.ir/robots.txt                              # Disallow: /
+H="--resolve tinted.ir:443:127.0.0.1"; A="-u <user>:<password>"   # drop $A after launch
+curl -sI $H $A https://tinted.ir/ | grep -iE 'strict-transport|x-cache'    # HSTS; MISS then HIT within 60 s
+curl -sI $H $A https://tinted.ir/cart | grep -i cache-control             # "private, no-store"
+curl -sI http://tinted.ir/ | grep -i location                              # https://tinted.ir/
+curl -sI https://www.tinted.ir/ | grep -i location                         # https://tinted.ir/
+curl -sI https://staging.tinted.ir/ | head -1                              # 401
+curl -s  https://staging.tinted.ir/robots.txt                              # Disallow: /
 sh deploy/dc.sh prod exec app node -e "console.log(new Intl.DateTimeFormat('fa-IR-u-ca-persian',{dateStyle:'long'}).format(new Date()))"
 sh deploy/dc.sh prod exec app sh -c 'touch /media/.w && rm /media/.w && echo media writable'
 docker ps --format '{{.Names}}\t{{.Ports}}'      # only lumiere-edge-nginx-1 publishes ports

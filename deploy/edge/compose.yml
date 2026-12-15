@@ -1,5 +1,5 @@
 # Shared edge proxy: the ONLY container that publishes ports 80/443 on the server.
-# It terminates TLS for production (oojashop.ir, www) and staging (staging.oojashop.ir) and proxies to each
+# It terminates TLS for production (tinted.ir, www) and staging (staging.tinted.ir) and proxies to each
 # environment's inner nginx over the external "edge" Docker network.
 #
 # Runs from the production checkout:  docker compose -f /opt/lumiere/deploy/edge/compose.yml up -d

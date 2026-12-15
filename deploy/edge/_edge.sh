@@ -33,8 +33,8 @@ public_status() {
 # Certificate name for an environment (must match sites/<env>.conf and the certbot --cert-name).
 cert_name() {
   case "$1" in
-    prod) echo oojashop.ir ;;
-    staging) echo staging.oojashop.ir ;;
+    prod) echo tinted.ir ;;
+    staging) echo staging.tinted.ir ;;
     *) die "unknown environment '$1' (use prod or staging)" ;;
   esac
 }
