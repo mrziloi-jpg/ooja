@@ -45,6 +45,8 @@ const path = Astro.url.pathname;
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- eNamad (trust seal) ownership check for tinted.ir; the empty file public/23702544.txt is the same check. -->
+  <meta name="enamad" content="23702544" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={canonicalUrl} />
