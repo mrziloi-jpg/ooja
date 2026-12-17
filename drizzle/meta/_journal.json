@@ -85,6 +85,13 @@
       "when": 1797373364248,
       "tag": "0011_taxonomy_badges",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797510586220,
+      "tag": "0012_product_gallery",
+      "breakpoints": true
     }
   ]
 }

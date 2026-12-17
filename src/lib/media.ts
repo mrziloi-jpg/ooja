@@ -4,14 +4,16 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { config } from './config';
 
-const SIZES = [480, 960];
+/** Most photos a product can have (cover included). */
+export const MAX_PHOTOS = 12;
+const SIZES = [480, 960, 1600]; // 1600: full-screen zoom on the product page (photos uploaded before it have 480/960 only)
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
 
 export const mediaRoot = () => path.resolve(config.mediaDir);
 
 /**
- * Converts an uploaded product photo once, at upload time, into AVIF + WebP at 480 and 960 px wide (4:5 crop).
+ * Converts an uploaded product photo once, at upload time, into AVIF + WebP at 480, 960 and 1600 px wide (4:5 crop).
  * Returns the public base path, e.g. "/media/p/12/a1b2c3"; files are "<base>-480.avif", "<base>-960.webp", etc.
  */
 export async function saveProductImage(productId: number, file: File): Promise<string> {

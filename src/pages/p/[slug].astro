@@ -1,6 +1,7 @@
 ---
 import Layout from '~/layouts/Layout.astro';
 import ProductArt from '~/components/ProductArt.astro';
+import ProductGallery from '~/components/ProductGallery.astro';
 import ProductCard from '~/components/ProductCard.astro';
 import Stars from '~/components/Stars.astro';
 import { getCatalog, variantSalePct } from '~/lib/catalog';
@@ -105,14 +106,7 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
   </div>
 
   <section class="wrap" style="display:flex;flex-wrap:wrap;gap:clamp(24px,4vw,64px);padding-bottom:72px;align-items:flex-start" data-product={p.id}>
-    <div class="stage pstage" style="flex:1 1 520px;min-height:620px;background:#FFFFFF;border:1px solid #F6DCE2">
-      {!p.image && <div aria-hidden="true" style="position:absolute;left:50%;top:46%;width:520px;height:520px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(255,255,255,.8) 35%,rgba(255,255,255,0) 68%)"></div>}
-      {!p.image && <div aria-hidden="true" style="position:absolute;left:50%;bottom:13%;width:300px;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 70%)"></div>}
-      {p.image
-        ? <ProductArt shape={p.shape} glass={p.glass} nameEn={p.nameEn} image={p.image} eager />
-        : <div class="hero-bottle" style="position:absolute;left:50%;bottom:15%;transform:translateX(-50%) scale(2.3);transform-origin:bottom center"><ProductArt shape={p.shape} glass={p.glass} nameEn={p.nameEn} /></div>}
-      {badges.length > 0 && <span style="position:absolute;top:16px;inset-inline-start:16px;display:flex;gap:6px">{badges.map((b) => <span style="font-size:12px;font-weight:600;padding:4px 9px;background:#161415;color:#FFFFFF">{b}</span>)}</span>}
-    </div>
+    <ProductGallery p={p} badges={badges} />
 
     <div style="flex:1 1 420px;min-width:0;max-width:560px;display:flex;flex-direction:column;gap:18px">
       <div style="display:flex;flex-direction:column;gap:8px">
@@ -377,8 +371,6 @@ const bundleIds = bundle.map((b) => b.variants.find((v) => v.stock > 0)!.id);
   .starpick input:focus-visible + label { outline: 2px solid #161415; }
   .mbar { display: none; }
   @media (max-width: 760px) {
-    .pstage { min-height: 440px !important; }
-    .hero-bottle { transform: translateX(-50%) scale(1.7) !important; }
     .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 64px; z-index: 44; background: #FFFFFF; border-top: 1px solid #161415; padding: 10px 16px; gap: 12px; align-items: center; justify-content: space-between; }
     body { padding-bottom: 136px; }
     .relgrid { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px !important; margin: 0 -16px; padding: 0 16px; scroll-padding-inline: 16px; scrollbar-width: none; }

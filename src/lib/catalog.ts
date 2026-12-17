@@ -9,7 +9,7 @@ export type Product = {
   description: string | null; inci: string | null; category: string; categoryName: string; role: string | null;
   /** The main category above `category` (e.g. "skincare" for "serums"); the category itself when it is a main one. */
   mainCategory: string; mainCategoryName: string;
-  shape: string; glass: string; image: string | null; badges: string[]; rating: number; reviewsCount: number;
+  shape: string; glass: string; image: string | null; gallery: string[]; badges: string[]; rating: number; reviewsCount: number;
   ircCode: string | null; skinTypes: string[]; salesScore: number; details: ProductDetails; sort: number;
   variants: Variant[]; concerns: string[]; ingredients: string[]; minPrice: number; inStock: boolean; updatedAt: Date; createdAt: Date;
   /** Biggest discount (whole percent) among in-stock sizes with a "price before discount"; 0 when not on sale. */
@@ -78,7 +78,7 @@ async function load(): Promise<Catalog> {
     return {
       id: p.id, slug: p.slug, nameEn: p.nameEn, nameFa: p.nameFa, tagline: p.tagline, blurb: p.blurb, description: p.description,
       inci: p.inci, category: c.slug, categoryName: c.name, role: c.role,
-      mainCategory: main.slug, mainCategoryName: main.name, shape: p.shape, glass: p.glass, image: p.image,
+      mainCategory: main.slug, mainCategoryName: main.name, shape: p.shape, glass: p.glass, image: p.image, gallery: p.gallery,
       badges: Object.keys(BADGES).filter((b) => p.badges.includes(b)), rating: p.rating, reviewsCount: p.reviewsCount, ircCode: p.ircCode, skinTypes: p.skinTypes.filter((t) => activeSkins.has(t)),
       salesScore: p.salesScore, details: p.details ?? {}, sort: p.sort, variants: vs,
       concerns: cBy.get(p.id) ?? [], ingredients: iBy.get(p.id) ?? [],

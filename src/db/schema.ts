@@ -129,6 +129,8 @@ export const products = pgTable('products', {
   shape: text('shape').notNull().default('dropper'), // dropper | tube | jar | stick (CSS fallback art)
   glass: text('glass').notNull().default('#FFFFFF'),
   image: text('image'), // base path of uploaded image variants, e.g. /media/p/12/abc
+  // More photos after the cover (image), in gallery order; base paths like image (/media/p/<id>/<name>).
+  gallery: text('gallery').array().notNull().default([]),
   badge: text('badge'), // no longer used: replaced by badges (kept so older releases still run on this schema)
   badges: text('badges').array().notNull().default([]), // any of best | trend | team | new (BADGES in lib/format.ts)
   rating: real('rating').notNull().default(0),

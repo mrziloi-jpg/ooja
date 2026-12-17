@@ -5,9 +5,9 @@ import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import type { ProductDetails } from '~/db/schema';
 import { categoryTree, invalidateCatalog } from '~/lib/catalog';
-import { BADGES } from '~/lib/format';
+import { BADGES, fa } from '~/lib/format';
 import { isUniqueViolation, num, str } from '~/lib/admin';
-import { deleteProductImage, saveProductImage } from '~/lib/media';
+import { deleteProductImage, MAX_PHOTOS, saveProductImage } from '~/lib/media';
 import { getCurrency, listCurrencies, ROUND_TO, TOMAN, toToman } from '~/lib/currency';
 
 const isNew = Astro.params.id === 'new';
@@ -107,17 +107,15 @@ if (Astro.request.method === 'POST') {
       return pid!;
     });
 
-    // Photo changes happen after the row exists (new products need an id for the folder).
-    const [current] = await db.select({ image: s.products.image }).from(s.products).where(eq(s.products.id, savedId));
+    // Photos change after the row exists (new products need an id for the folder). The editor lists the current
+    // photos as "photo" fields in their new order (first = cover); any photo missing from the list was removed.
+    const [current] = await db.select({ image: s.products.image, gallery: s.products.gallery }).from(s.products).where(eq(s.products.id, savedId));
+    const known = [current.image, ...current.gallery].filter((x): x is string => !!x);
+    let photos = f.get('photosForm') ? f.getAll('photo').map(String).filter((x, i, all) => known.includes(x) && all.indexOf(x) === i) : known;
     const file = f.get('image');
-    if (file instanceof File && file.size > 0) {
-      const base = await saveProductImage(savedId, file);
-      await db.update(s.products).set({ image: base }).where(eq(s.products.id, savedId));
-      await deleteProductImage(current.image);
-    } else if (f.get('removeImage') === 'on') {
-      await db.update(s.products).set({ image: null }).where(eq(s.products.id, savedId));
-      await deleteProductImage(current.image);
-    }
+    if (file instanceof File && file.size > 0) photos = [...photos, await saveProductImage(savedId, file)];
+    await db.update(s.products).set({ image: photos[0] ?? null, gallery: photos.slice(1) }).where(eq(s.products.id, savedId));
+    for (const old of known) if (!photos.includes(old)) await deleteProductImage(old);
 
     invalidateCatalog();
     return Astro.redirect(`/admin/products/${savedId}?ok=${encodeURIComponent('محصول ذخیره شد.')}`, 303);
@@ -140,6 +138,7 @@ const shown = <T extends { archived: boolean }>(list: T[], has: (x: T) => boolea
 const archivedMark = '<span class="mute" style="font-size:12px">(بایگانی)</span>';
 const [p] = id ? await db.select().from(s.products).where(eq(s.products.id, id)) : [];
 if (id && !p) return new Response(null, { status: 404 });
+const photos = p ? [p.image, ...p.gallery].filter((x): x is string => !!x) : [];
 const variants = id ? await db.select().from(s.variants).where(eq(s.variants.productId, id)).orderBy(asc(s.variants.sort)) : [];
 const pc = id ? (await db.select().from(s.productConcerns).where(eq(s.productConcerns.productId, id))).map((x) => x.concernId) : [];
 const pi = id ? (await db.select().from(s.productIngredients).where(eq(s.productIngredients.productId, id))).map((x) => x.ingredientId) : [];
@@ -279,17 +278,38 @@ const variantRows = [
       </section>
 
       <section class="panel">
-        <div class="ph"><h2>تصویر محصول</h2></div>
-        <div class="pb" style="display:flex;flex-direction:column;gap:10px">
-          {p?.image && (
+        <div class="ph"><h2>عکس‌های محصول</h2><span class="mute" style="font-size:13px">{fa(photos.length)} از {fa(MAX_PHOTOS)}</span></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:12px">
+          <input type="hidden" name="photosForm" value="1" />
+          <p class="mute" style="margin:0;font-size:13px;line-height:1.8">عکس اول، عکس اصلی است (کارت محصول، سبد خرید و ترب). ترتیب را با دکمه‌ها یا کشیدن عوض کنید؛ تغییر ترتیب و حذف با «ذخیره» اعمال می‌شود. نسبت ۴:۵ (مثلاً ۱۶۰۰×۲۰۰۰) و پس‌زمینه‌ی سفید بهترین نتیجه را می‌دهد.</p>
+          <ol class="pg-grid" data-photos>
+            {photos.map((b, i) => (
+              <li class="pg-item" draggable="true">
+                <input type="hidden" name="photo" value={b} />
+                <img src={`${b}-480.webp`} alt={`عکس ${fa(i + 1)}`} width="480" height="600" loading="lazy" />
+                <span class="pg-n" data-pg-n>{i === 0 ? 'اصلی' : fa(i + 1)}</span>
+                <span class="pg-act">
+                  <button type="button" data-pg="first" title="عکس اصلی شود" aria-label="عکس اصلی شود">★</button>
+                  <button type="button" data-pg="prev" title="جلوتر" aria-label="جلوتر">→</button>
+                  <button type="button" data-pg="next" title="عقب‌تر" aria-label="عقب‌تر">←</button>
+                  <button type="button" data-pg="remove" title="حذف" aria-label="حذف" style="color:#A3261B">✕</button>
+                </span>
+              </li>
+            ))}
+          </ol>
+          {!photos.length && <p class="mute" data-pg-empty style="margin:0;font-size:13px">هنوز عکسی ندارد؛ طرح بطری نمایش داده می‌شود.</p>}
+          {p ? (
             <>
-              <img src={`${p.image}-480.webp`} alt="" width="480" height="600" style="width:100%;height:auto;background:#FDE8ED" />
-              <label class="cbx"><input type="checkbox" name="removeImage" />حذف تصویر (نمایش طرح بطری)</label>
+              <label class="btn btn-line" style="cursor:pointer;min-height:44px">+ افزودن عکس (چند عکس با هم)
+                <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" data-pg-upload={`/admin/products/${p.id}/images`} data-pg-max={MAX_PHOTOS} class="sr-only" />
+              </label>
+              <p data-pg-status aria-live="polite" class="mute" style="margin:0;font-size:13px"></p>
             </>
+          ) : (
+            <label class="field">عکس اصلی <span class="hint">بعد از اولین ذخیره می‌توانید عکس‌های بیشتری اضافه کنید</span>
+              <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" style="font-size:14px" />
+            </label>
           )}
-          <label class="field">{p?.image ? 'جایگزینی تصویر' : 'بارگذاری تصویر'} <span class="hint">JPG/PNG/WebP، حداکثر ۱۰ مگابایت. نسبت ۴:۵ بهترین نتیجه را می‌دهد؛ نسخه‌های سبک AVIF/WebP خودکار ساخته می‌شوند.</span>
-            <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" style="font-size:14px" />
-          </label>
         </div>
       </section>
 
@@ -333,6 +353,72 @@ const variantRows = [
     summary!.textContent = picked.length ? picked.join('، ') : 'بدون نشان';
   });
   document.addEventListener('click', (e) => { if (msel?.open && !msel.contains(e.target as Node)) msel.open = false; });
+
+  // ---- Photos: upload one by one (each request under the proxies' size limit), reorder, set cover, remove.
+  // The list's hidden "photo" inputs are what the form saves; the server deletes photos missing from it.
+  const grid = document.querySelector<HTMLOListElement>('[data-photos]');
+  const renumber = () => {
+    grid?.querySelectorAll<HTMLElement>('[data-pg-n]').forEach((el, i) => { el.textContent = i === 0 ? 'اصلی' : (i + 1).toLocaleString('fa-IR'); });
+    document.querySelector<HTMLElement>('[data-pg-empty]')?.toggleAttribute('hidden', !!grid?.children.length);
+  };
+  grid?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pg]');
+    const li = btn?.closest('li');
+    if (!btn || !li || !grid) return;
+    const act = btn.dataset.pg;
+    if (act === 'first') grid.prepend(li);
+    else if (act === 'prev' && li.previousElementSibling) li.previousElementSibling.before(li);
+    else if (act === 'next' && li.nextElementSibling) li.nextElementSibling.after(li);
+    else if (act === 'remove') li.remove();
+    renumber();
+  });
+  // Drag to reorder (mouse); the buttons do the same with keyboard or touch.
+  let dragged: HTMLElement | null = null;
+  grid?.addEventListener('dragstart', (e) => { dragged = (e.target as HTMLElement).closest('li'); dragged?.classList.add('dragging'); });
+  grid?.addEventListener('dragend', () => { dragged?.classList.remove('dragging'); dragged = null; renumber(); });
+  grid?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const over = (e.target as HTMLElement).closest('li');
+    if (!dragged || !over || over === dragged) return;
+    const r = over.getBoundingClientRect();
+    // RTL grid: the first half of an item is its right side.
+    if (e.clientX > r.left + r.width / 2) over.before(dragged); else over.after(dragged);
+  });
+
+  const upload = document.querySelector<HTMLInputElement>('[data-pg-upload]');
+  const status = document.querySelector<HTMLElement>('[data-pg-status]');
+  upload?.addEventListener('change', async () => {
+    const files = [...(upload.files ?? [])];
+    const max = Number(upload.dataset.pgMax) || 12;
+    upload.disabled = true;
+    let done = 0;
+    const errors: string[] = [];
+    for (const file of files) {
+      if ((grid?.children.length ?? 0) >= max) { errors.push(`حداکثر ${max.toLocaleString('fa-IR')} عکس`); break; }
+      status!.textContent = `در حال بارگذاری ${(done + 1).toLocaleString('fa-IR')} از ${files.length.toLocaleString('fa-IR')}…`;
+      const body = new FormData();
+      body.append('image', file);
+      try {
+        const res = await fetch(upload.dataset.pgUpload!, { method: 'POST', body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.base) { errors.push(`${file.name}: ${data.error ?? 'ناموفق'}`); continue; }
+        const li = document.createElement('li');
+        li.className = 'pg-item';
+        li.draggable = true;
+        li.innerHTML = `<input type="hidden" name="photo"><img alt="" width="480" height="600"><span class="pg-n" data-pg-n></span><span class="pg-act"><button type="button" data-pg="first" title="عکس اصلی شود" aria-label="عکس اصلی شود">★</button><button type="button" data-pg="prev" title="جلوتر" aria-label="جلوتر">→</button><button type="button" data-pg="next" title="عقب‌تر" aria-label="عقب‌تر">←</button><button type="button" data-pg="remove" title="حذف" aria-label="حذف" style="color:#A3261B">✕</button></span>`;
+        li.querySelector('input')!.value = data.base;
+        li.querySelector('img')!.src = `${data.base}-480.webp`;
+        grid?.append(li);
+        done++;
+        renumber();
+      } catch {
+        errors.push(`${file.name}: اتصال برقرار نشد`);
+      }
+    }
+    upload.value = '';
+    upload.disabled = false;
+    status!.textContent = (done ? `${done.toLocaleString('fa-IR')} عکس اضافه شد و روی سایت دیده می‌شود. ` : '') + (errors.length ? `خطا: ${errors.join('؛ ')}` : '');
+  });
 </script>
 
 <style>
@@ -343,4 +429,14 @@ const variantRows = [
   .msel[open] summary::after { transform: rotate(-135deg); }
   .msel-list { position: absolute; z-index: 10; top: calc(100% + 4px); inset-inline: 0; background: #FFFFFF; border: 1px solid #E3C7CE; box-shadow: 0 16px 32px -20px rgba(22,20,21,.35); padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; font-weight: 400; }
   .msel-list .cbx { min-height: 40px; }
+
+  .pg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .pg-item { position: relative; border: 1px solid #F6DCE2; background: #FFFFFF; cursor: grab; }
+  .pg-item:first-child { border: 2px solid #161415; }
+  .pg-item.dragging { opacity: .4; }
+  .pg-item img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .pg-n { position: absolute; top: 4px; inset-inline-start: 4px; font-size: 11px; font-weight: 700; padding: 2px 6px; background: #161415; color: #FFFFFF; }
+  .pg-act { display: flex; justify-content: space-between; border-top: 1px solid #F6DCE2; }
+  .pg-act button { flex: 1; min-height: 32px; border: 0; background: #FFFFFF; font-size: 13px; cursor: pointer; }
+  .pg-act button:hover { background: #FDE8ED; }
 </style>
