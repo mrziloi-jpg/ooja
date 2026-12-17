@@ -56,7 +56,7 @@ const slides = [hero, side1, side2];
               <div class="mh-art" aria-hidden="true">
                 {!b.image && <span class="mh-glow" style={dark ? 'background:radial-gradient(circle,rgba(185,132,81,.45) 0%,rgba(185,132,81,.12) 45%,rgba(22,20,21,0) 70%)' : 'background:radial-gradient(circle,#FFFFFF 0%,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 70%)'}></span>}
                 {!b.image && <span class="mh-floor" style={dark ? 'background:radial-gradient(ellipse,rgba(0,0,0,.6) 0%,rgba(0,0,0,0) 70%)' : ''}></span>}
-                <BannerArt b={b} cat={cat} scale={i === 0 ? 1.32 : 1.5} gap={i === 0 ? 30 : 30} imgStyle="max-height:300px;margin:0 auto" eager={i === 0} sizes="100vw" />
+                <BannerArt b={b} cat={cat} scale={i === 0 ? 1.32 : 1.5} gap={30} fill={!!b.image} eager={i === 0} sizes="100vw" />
               </div>
               <div class="mh-copy">
                 {b.kicker && <p class="mh-kick" style={dark ? 'color:#FCC7D5' : 'color:#6E6163'}>{b.kicker}</p>}
@@ -83,7 +83,7 @@ const slides = [hero, side1, side2];
         </div>
         <div class="hero-art" aria-hidden="true" dir="ltr">
           {hero.image
-            ? <div style="position:absolute;inset:24px;display:flex;align-items:center;justify-content:center"><BannerArt b={hero} cat={cat} imgStyle="max-height:100%" eager sizes="(max-width: 1040px) 100vw, 45vw" /></div>
+            ? <BannerArt b={hero} cat={cat} fill eager sizes="(max-width: 1040px) 100vw, 45vw" />
             : <><div class="hero-plinth"></div><div class="hero-trio"><BannerArt b={hero} cat={cat} scale={1.8} gap={36} /></div></>}
         </div>
       </div>
@@ -94,9 +94,12 @@ const slides = [hero, side1, side2];
           return (
             <a href={b.link} class="stage" style={`flex:1 1 300px;min-height:300px;justify-content:space-between;align-items:stretch;flex-direction:column;padding:28px;text-decoration:none;${dark ? 'background:#161415;color:#FFFFFF' : 'background:#FFFFFF;border:1px solid #F6DCE2'}`}>
               <span style={`position:relative;z-index:2;font-size:13px;font-weight:600;color:${dark ? '#FCC7D5' : '#6E6163'}`}>{b.kicker}</span>
-              <div aria-hidden="true" dir="ltr" style={b.image ? 'position:absolute;left:16px;top:16px;bottom:16px;width:46%;z-index:1;display:flex;align-items:center;justify-content:center' : 'position:absolute;left:36px;bottom:28px;z-index:1'}>
-                <BannerArt b={b} cat={cat} scale={1.15} gap={14} imgStyle="max-height:100%" sizes="(max-width: 1040px) 50vw, 15vw" />
-              </div>
+              {b.image ? <>
+                <div aria-hidden="true" style="position:absolute;inset:0;z-index:0"><BannerArt b={b} cat={cat} fill sizes="(max-width: 1040px) 100vw, 30vw" /></div>
+                <div aria-hidden="true" style={`position:absolute;inset:0;z-index:1;background:linear-gradient(to left,${dark ? 'rgba(22,20,21,.82) 0%,rgba(22,20,21,.45) 45%,rgba(22,20,21,0) 75%' : 'rgba(255,255,255,.9) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 75%'})`}></div>
+              </> : (
+                <div aria-hidden="true" dir="ltr" style="position:absolute;left:36px;bottom:28px;z-index:1"><BannerArt b={b} cat={cat} scale={1.15} gap={14} /></div>
+              )}
               <span style="position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;max-width:230px">
                 <span style="font-size:26px;font-weight:700;line-height:1.45">{lines(b.title).map((l, j) => <>{j > 0 && <br />}{l}</>)}</span>
                 {b.cta && <span class="ulink" style={dark ? 'color:#FFFFFF' : ''}>{b.cta} <Fragment set:html={arrow} /></span>}

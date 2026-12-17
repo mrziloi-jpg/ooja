@@ -50,12 +50,13 @@ if (Astro.request.method === 'POST') {
 }
 
 const banners = bannerTexts((await getSettings()).banners);
-const products = await db.select({ slug: s.products.slug, nameFa: s.products.nameFa, nameEn: s.products.nameEn }).from(s.products).orderBy(asc(s.products.sort), asc(s.products.id));
+const products = await db.select({ slug: s.products.slug, nameFa: s.products.nameFa, nameEn: s.products.nameEn, active: s.products.active }).from(s.products).orderBy(asc(s.products.sort), asc(s.products.id));
+const inactive = new Set(products.filter((p) => !p.active).map((p) => p.slug));
 ---
 <AdminLayout title="بنرهای صفحه‌ی اول" section="banners">
   {error && <p class="flash err" role="alert">{error}</p>}
   <p class="mute" style="margin:0 0 16px;font-size:14px;line-height:1.9;max-width:900px">
-    هر بنر یا یک تصویر دارد، یا بطری محصولاتی که انتخاب می‌کنید (همان طرح کارت محصولات). اگر تصویر بگذارید، جای محصولات را می‌گیرد. تصویر با پس‌زمینه‌ی سفید یا بدون پس‌زمینه (PNG) بهترین نتیجه را می‌دهد؛ حداقل ۱۶۰۰ پیکسل عرض برای بنر اصلی.
+    عکس بنر تمام کادر را پر می‌کند (لبه‌ها در صورت لزوم بریده می‌شوند)؛ سوژه را وسط عکس بگذارید. هر بنر یا یک تصویر دارد، یا بطری محصولاتی که انتخاب می‌کنید (همان طرح کارت محصولات). اگر تصویر بگذارید، جای محصولات را می‌گیرد. برای بنر اصلی عکسی با حداقل ۱۶۰۰ پیکسل عرض بگذارید.
     لینک‌ها: آدرس داخل سایت مثل <span class="en">/shop/serums</span> یا <span class="en">/p/niacinamide-10-zinc-1</span>، یا <span class="en">#shop</span> برای رفتن به پرفروش‌ها.
   </p>
   <div style="display:flex;flex-direction:column;gap:16px;max-width:900px">
@@ -84,11 +85,12 @@ const products = await db.select({ slug: s.products.slug, nameFa: s.products.nam
             {L.maxProducts > 0 && <>
               <fieldset class="full" style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">
                 <legend style="font-size:13px;font-weight:600;margin-bottom:6px">محصولات تصویر (اگر تصویری آپلود نشده باشد؛ حداکثر {L.maxProducts.toLocaleString('fa-IR')})</legend>
+                {!b.image && b.products.some((x) => inactive.has(x)) && <p class="flash err" style="margin:0">محصول غیرفعال در سایت نشان داده نمی‌شود؛ محصول فعال دیگری انتخاب کنید یا تصویر بگذارید.</p>}
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
                   {Array.from({ length: L.maxProducts }, (_, i) => (
                     <select class="input" name="products" aria-label={`محصول ${i + 1}`}>
                       <option value="">—</option>
-                      {products.map((p) => <option value={p.slug} selected={b.products[i] === p.slug}>{p.nameFa} · {p.nameEn}</option>)}
+                      {products.map((p) => <option value={p.slug} selected={b.products[i] === p.slug}>{p.nameFa} · {p.nameEn}{p.active ? '' : ' (غیرفعال)'}</option>)}
                     </select>
                   ))}
                 </div>
