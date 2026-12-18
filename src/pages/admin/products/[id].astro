@@ -290,8 +290,8 @@ const variantRows = [
                 <span class="pg-n" data-pg-n>{i === 0 ? 'اصلی' : fa(i + 1)}</span>
                 <span class="pg-act">
                   <button type="button" data-pg="first" title="عکس اصلی شود" aria-label="عکس اصلی شود">★</button>
-                  <button type="button" data-pg="prev" title="جلوتر" aria-label="جلوتر">→</button>
-                  <button type="button" data-pg="next" title="عقب‌تر" aria-label="عقب‌تر">←</button>
+                  <button type="button" data-pg="prev" title="جلوتر" aria-label="جلوتر">›</button>
+                  <button type="button" data-pg="next" title="عقب‌تر" aria-label="عقب‌تر">‹</button>
                   <button type="button" data-pg="remove" title="حذف" aria-label="حذف" style="color:#A3261B">✕</button>
                 </span>
               </li>
@@ -405,7 +405,7 @@ const variantRows = [
         const li = document.createElement('li');
         li.className = 'pg-item';
         li.draggable = true;
-        li.innerHTML = `<input type="hidden" name="photo"><img alt="" width="480" height="600"><span class="pg-n" data-pg-n></span><span class="pg-act"><button type="button" data-pg="first" title="عکس اصلی شود" aria-label="عکس اصلی شود">★</button><button type="button" data-pg="prev" title="جلوتر" aria-label="جلوتر">→</button><button type="button" data-pg="next" title="عقب‌تر" aria-label="عقب‌تر">←</button><button type="button" data-pg="remove" title="حذف" aria-label="حذف" style="color:#A3261B">✕</button></span>`;
+        li.innerHTML = `<input type="hidden" name="photo"><img alt="" width="480" height="600"><span class="pg-n" data-pg-n></span><span class="pg-act"><button type="button" data-pg="first" title="عکس اصلی شود" aria-label="عکس اصلی شود">★</button><button type="button" data-pg="prev" title="جلوتر" aria-label="جلوتر">›</button><button type="button" data-pg="next" title="عقب‌تر" aria-label="عقب‌تر">‹</button><button type="button" data-pg="remove" title="حذف" aria-label="حذف" style="color:#A3261B">✕</button></span>`;
         li.querySelector('input')!.value = data.base;
         li.querySelector('img')!.src = `${data.base}-480.webp`;
         grid?.append(li);

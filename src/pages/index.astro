@@ -51,7 +51,7 @@ const slides = [hero, side1, side2];
         {slides.map((b, i) => {
           const dark = b.theme === 'dark';
           return (
-            <div class="mh-slide" role="group" aria-roledescription="slide" aria-label={`${fa(i + 1)} از ${fa(slides.length)}`} style={dark ? 'background:#161415;color:#FFFFFF' : 'background:#FFFFFF'}>
+            <div class:list={['mh-slide', { 'mh-photo': !!b.image, 'mh-photo-dark': !!b.image && dark }]} role="group" aria-roledescription="slide" aria-label={`${fa(i + 1)} از ${fa(slides.length)}`} style={dark ? 'background:#161415;color:#FFFFFF' : 'background:#FFFFFF'}>
               <span class="mh-count" dir="ltr" aria-hidden="true" style={dark ? 'color:#FFFFFF' : ''}>{`0${i + 1} / 0${slides.length}`}</span>
               <div class="mh-art" aria-hidden="true">
                 {!b.image && <span class="mh-glow" style={dark ? 'background:radial-gradient(circle,rgba(185,132,81,.45) 0%,rgba(185,132,81,.12) 45%,rgba(22,20,21,0) 70%)' : 'background:radial-gradient(circle,#FFFFFF 0%,rgba(255,255,255,.8) 38%,rgba(255,255,255,0) 70%)'}></span>}

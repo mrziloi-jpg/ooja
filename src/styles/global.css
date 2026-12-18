@@ -170,6 +170,12 @@ textarea.input{padding:12px 14px;line-height:1.8}
 .mh-track::-webkit-scrollbar{display:none}
 .mh-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;height:500px;display:flex;flex-direction:column;position:relative;overflow:hidden;color:#161415}
 .mh-art{flex:1 1 auto;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px}
+/* A slide with a photo: the photo fills the slide and the copy sits over its bottom on a fade (like the desktop cards). */
+.mh-photo .mh-art{position:absolute;inset:0;padding:0}
+.mh-photo .mh-copy{position:relative;z-index:1;margin-top:auto;padding-top:72px;background:linear-gradient(to top,rgba(255,255,255,.96) 0%,rgba(255,255,255,.85) 55%,rgba(255,255,255,0) 100%)}
+.mh-photo-dark .mh-copy{background:linear-gradient(to top,rgba(22,20,21,.92) 0%,rgba(22,20,21,.7) 55%,rgba(22,20,21,0) 100%)}
+.mh-photo .mh-count{z-index:1;background:rgba(255,255,255,.85)}
+.mh-photo-dark .mh-count{background:rgba(22,20,21,.6)}
 .mh-art .mh-glow{position:absolute;left:50%;top:52%;width:340px;height:340px;transform:translate(-50%,-50%);border-radius:50%}
 .mh-art .mh-floor{position:absolute;left:50%;bottom:12px;width:240px;height:22px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 70%)}
 .mh-copy{flex:0 0 auto;padding:4px 20px 22px;display:flex;flex-direction:column;gap:8px}
