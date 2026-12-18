@@ -4,7 +4,7 @@ import { asc } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import { str } from '~/lib/admin';
 import { BANNER_DEFAULTS, BANNER_LABELS, bannerTexts, safeLink, type Banner, type BannerSlot } from '~/lib/banners';
-import { deleteBannerImage, saveBannerImage } from '~/lib/media';
+import { deleteBannerImage, saveBannerImage, IMAGE_ACCEPT } from '~/lib/media';
 import { getSettings, saveSettings } from '~/lib/settings';
 
 const SLOTS = Object.keys(BANNER_DEFAULTS) as BannerSlot[];
@@ -102,7 +102,7 @@ const inactive = new Set(products.filter((p) => !p.active).map((p) => p.slug));
                     <label class="cbx"><input type="checkbox" name="removeImage" />حذف تصویر (برگشت به محصولات)</label>
                   </div>
                 )}
-                <input class="input" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" style="padding:10px" />
+                <input class="input" type="file" name="image" accept={IMAGE_ACCEPT} style="padding:10px" />
               </div>
             </>}
             <div class="full" style="display:flex;gap:10px;flex-wrap:wrap">

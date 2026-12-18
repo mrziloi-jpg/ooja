@@ -7,7 +7,7 @@ import type { ProductDetails } from '~/db/schema';
 import { categoryTree, invalidateCatalog } from '~/lib/catalog';
 import { BADGES, fa } from '~/lib/format';
 import { isUniqueViolation, num, str } from '~/lib/admin';
-import { deleteProductImage, MAX_PHOTOS, saveProductImage } from '~/lib/media';
+import { deleteProductImage, MAX_PHOTOS, saveProductImage, IMAGE_ACCEPT } from '~/lib/media';
 import { getCurrency, listCurrencies, ROUND_TO, TOMAN, toToman } from '~/lib/currency';
 
 const isNew = Astro.params.id === 'new';
@@ -224,14 +224,14 @@ const variantRows = [
       <section class="panel">
         <div class="ph"><h2>مناسب برای</h2></div>
         <div class="pb" style="display:flex;flex-direction:column;gap:14px">
-          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">نوع پوست (فیلتر فروشگاه)</legend>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{shown(skinTypes, (t) => !!p?.skinTypes.includes(t.slug)).map((t) => <label class="cbx"><input type="checkbox" name="skinTypes" value={t.slug} checked={p?.skinTypes.includes(t.slug)} />{t.name}{t.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
+          <fieldset style="border:0;padding:0;margin:0"><legend class="qa-legend">نوع پوست (فیلتر فروشگاه) <button type="button" class="qa-btn" data-qa-open="skin" aria-label="افزودن نوع پوست جدید">+ جدید</button></legend>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="skin" data-qa-name="skinTypes">{shown(skinTypes, (t) => !!p?.skinTypes.includes(t.slug)).map((t) => <label class="cbx"><input type="checkbox" name="skinTypes" value={t.slug} checked={p?.skinTypes.includes(t.slug)} />{t.name}{t.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
-          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">نگرانی‌های پوست (صفحه‌های نگرانی)</legend>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{shown(concerns, (c) => pc.includes(c.id)).map((c) => <label class="cbx"><input type="checkbox" name="concerns" value={c.id} checked={pc.includes(c.id)} />{c.name}{c.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
+          <fieldset style="border:0;padding:0;margin:0"><legend class="qa-legend">نگرانی‌های پوست (صفحه‌های نگرانی) <button type="button" class="qa-btn" data-qa-open="concern" aria-label="افزودن نگرانی پوستی جدید">+ جدید</button></legend>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="concern" data-qa-name="concerns">{shown(concerns, (c) => pc.includes(c.id)).map((c) => <label class="cbx"><input type="checkbox" name="concerns" value={c.id} checked={pc.includes(c.id)} />{c.name}{c.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
-          <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;margin-bottom:6px">ترکیبات کلیدی (واژه‌نامه)</legend>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 16px">{shown(ingredients, (g) => pi.includes(g.id)).map((g) => <label class="cbx"><input type="checkbox" name="ingredients" value={g.id} checked={pi.includes(g.id)} />{g.nameFa}{g.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
+          <fieldset style="border:0;padding:0;margin:0"><legend class="qa-legend">ترکیبات کلیدی (واژه‌نامه) <button type="button" class="qa-btn" data-qa-open="ingredient" aria-label="افزودن ترکیب کلیدی جدید">+ جدید</button></legend>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="ingredient" data-qa-name="ingredients">{shown(ingredients, (g) => pi.includes(g.id)).map((g) => <label class="cbx"><input type="checkbox" name="ingredients" value={g.id} checked={pi.includes(g.id)} />{g.nameFa}{g.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
           <label class="field">برچسب‌های نوع پوست در صفحه‌ی محصول <span class="hint">با ویرگول جدا کنید</span><input class="input" name="skinTags" value={v('skinTags', (d.skinTags ?? []).join('، '))} placeholder="پوست چرب، مختلط، مستعد آکنه" /></label>
         </div>
@@ -301,13 +301,13 @@ const variantRows = [
           {p ? (
             <>
               <label class="btn btn-line" style="cursor:pointer;min-height:44px">+ افزودن عکس (چند عکس با هم)
-                <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" data-pg-upload={`/admin/products/${p.id}/images`} data-pg-max={MAX_PHOTOS} class="sr-only" />
+                <input type="file" multiple accept={IMAGE_ACCEPT} data-pg-upload={`/admin/products/${p.id}/images`} data-pg-max={MAX_PHOTOS} class="sr-only" />
               </label>
               <p data-pg-status aria-live="polite" class="mute" style="margin:0;font-size:13px"></p>
             </>
           ) : (
             <label class="field">عکس اصلی <span class="hint">بعد از اولین ذخیره می‌توانید عکس‌های بیشتری اضافه کنید</span>
-              <input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/avif" style="font-size:14px" />
+              <input type="file" name="image" accept={IMAGE_ACCEPT} style="font-size:14px" />
             </label>
           )}
         </div>
@@ -324,6 +324,35 @@ const variantRows = [
       </section>
     </div>
   </form>
+
+  <!-- "+ جدید" in "مناسب برای": add a concern, ingredient or skin type without leaving the product. -->
+  <dialog class="qa-dialog" data-qa-dialog aria-labelledby="qa-title">
+    <form method="dialog" data-qa-form novalidate>
+      <input type="hidden" name="kind" />
+      <div class="ph"><h2 id="qa-title" data-qa-title></h2><button type="button" class="rowbtn" data-qa-close aria-label="بستن">✕</button></div>
+      <div class="pb grid2">
+        <div class="full" data-qa-kind="concern" style="display:contents">
+          <label class="field full">نام <span class="hint">مثلاً تیرگی دور چشم</span><input class="input" name="name" data-qa-first /></label>
+          <label class="field full">نامک آدرس <span class="hint">لاتین، برای /concern/…؛ مثلاً dark-circles</span><input class="input en" name="slug" style="text-align:left" /></label>
+          <label class="field full">توضیح کوتاه <span class="hint">اختیاری</span><input class="input" name="sub" /></label>
+        </div>
+        <div class="full" data-qa-kind="ingredient" style="display:contents">
+          <label class="field">نام فارسی<input class="input" name="nameFa" data-qa-first placeholder="کافئین" /></label>
+          <label class="field">نام لاتین<input class="input en" name="nameEn" style="text-align:left" placeholder="Caffeine" /></label>
+          <label class="field full">چه می‌کند؟ <span class="hint">یک جمله؛ بقیه‌ی جزئیات را بعداً در صفحه‌ی ترکیبات کامل کنید</span><textarea class="input" name="does" rows="2"></textarea></label>
+        </div>
+        <div class="full" data-qa-kind="skin" style="display:contents">
+          <label class="field">نام<input class="input" name="name" data-qa-first placeholder="مستعد آکنه" /></label>
+          <label class="field">شناسه‌ی لاتین<input class="input en" name="slug" style="text-align:left" placeholder="acne-prone" /></label>
+        </div>
+        <p class="flash err full" role="alert" data-qa-error hidden style="margin:0"></p>
+        <div class="full" style="display:flex;gap:10px">
+          <button type="submit" class="btn btn-dark" data-qa-submit>افزودن و انتخاب</button>
+          <button type="button" class="btn btn-line" data-qa-close>انصراف</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
 </AdminLayout>
 
 <script>
@@ -385,6 +414,57 @@ const variantRows = [
     if (e.clientX > r.left + r.width / 2) over.before(dragged); else over.after(dragged);
   });
 
+  // ---- "+ جدید": create a concern / ingredient / skin type in a modal and tick it in the product form.
+  const qaDialog = document.querySelector<HTMLDialogElement>('[data-qa-dialog]');
+  const qaForm = qaDialog?.querySelector<HTMLFormElement>('[data-qa-form]');
+  const qaError = qaDialog?.querySelector<HTMLElement>('[data-qa-error]');
+  const QA_TITLES: Record<string, string> = { concern: 'نگرانی پوستی جدید', ingredient: 'ترکیب کلیدی جدید', skin: 'نوع پوست جدید' };
+  let qaKind = '';
+  document.querySelectorAll<HTMLButtonElement>('[data-qa-open]').forEach((b) => b.addEventListener('click', () => {
+    if (!qaDialog || !qaForm) return;
+    qaKind = b.dataset.qaOpen!;
+    qaForm.reset();
+    (qaForm.elements.namedItem('kind') as HTMLInputElement).value = qaKind;
+    qaDialog.querySelector('[data-qa-title]')!.textContent = QA_TITLES[qaKind];
+    // Only this kind's fields are shown and sent (the kinds share field names like "name" and "slug").
+    qaDialog.querySelectorAll<HTMLElement>('[data-qa-kind]').forEach((g) => {
+      const on = g.dataset.qaKind === qaKind;
+      g.style.display = on ? 'contents' : 'none';
+      g.querySelectorAll<HTMLInputElement>('input, textarea').forEach((i) => { i.disabled = !on; });
+    });
+    if (qaError) qaError.hidden = true;
+    qaDialog.showModal();
+    qaDialog.querySelector<HTMLElement>(`[data-qa-kind="${qaKind}"] [data-qa-first]`)?.focus();
+  }));
+  qaDialog?.querySelectorAll('[data-qa-close]').forEach((b) => b.addEventListener('click', () => qaDialog.close()));
+  qaForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const submit = qaForm.querySelector<HTMLButtonElement>('[data-qa-submit]')!;
+    submit.disabled = true;
+    try {
+      const res = await fetch('/admin/quick-add', { method: 'POST', body: new FormData(qaForm) });
+      const data = await res.json().catch(() => ({ error: 'پاسخ نامعتبر از سرور.' }));
+      if (!res.ok) { qaError!.textContent = data.error ?? 'ذخیره انجام نشد.'; qaError!.hidden = false; return; }
+      // Add it to the product's list, already ticked; it is linked to the product when the product is saved.
+      const list = document.querySelector<HTMLElement>(`[data-qa-list="${qaKind}"]`);
+      const label = document.createElement('label');
+      label.className = 'cbx';
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.name = list?.dataset.qaName ?? '';
+      box.value = data.value;
+      box.checked = true;
+      label.append(box, data.label);
+      list?.append(label);
+      qaDialog!.close();
+    } catch {
+      qaError!.textContent = 'اتصال برقرار نشد؛ دوباره تلاش کنید.';
+      qaError!.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
   const upload = document.querySelector<HTMLInputElement>('[data-pg-upload]');
   const status = document.querySelector<HTMLElement>('[data-pg-status]');
   upload?.addEventListener('change', async () => {
@@ -429,6 +509,13 @@ const variantRows = [
   .msel[open] summary::after { transform: rotate(-135deg); }
   .msel-list { position: absolute; z-index: 10; top: calc(100% + 4px); inset-inline: 0; background: #FFFFFF; border: 1px solid #E3C7CE; box-shadow: 0 16px 32px -20px rgba(22,20,21,.35); padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; font-weight: 400; }
   .msel-list .cbx { min-height: 40px; }
+
+  .qa-legend { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .qa-btn { min-height: 32px; padding: 0 12px; border: 1px solid #161415; background: #FFFFFF; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .qa-btn:hover { background: #161415; color: #FFFFFF; }
+  .qa-dialog { width: min(520px, calc(100vw - 32px)); padding: 0; border: 1px solid #F6DCE2; }
+  .qa-dialog::backdrop { background: rgba(22,20,21,.45); }
+  .qa-dialog .ph { display: flex; justify-content: space-between; align-items: center; }
 
   .pg-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
   .pg-item { position: relative; border: 1px solid #F6DCE2; background: #FFFFFF; cursor: grab; }

@@ -8,7 +8,19 @@ import { config } from './config';
 export const MAX_PHOTOS = 12;
 const SIZES = [480, 960, 1600]; // 1600: full-screen zoom on the product page (photos uploaded before it have 480/960 only)
 const MAX_BYTES = 10 * 1024 * 1024;
-const ALLOWED = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']);
+// Checked on the file's content, not the type the browser reports: Windows often sends AVIF (and sometimes WebP)
+// with an empty type. sharp reports AVIF as "heif".
+const FORMATS = new Set(['jpeg', 'png', 'webp', 'heif', 'avif']);
+/** For <input type="file" accept>: types and extensions, so the picker shows AVIF files on Windows too. */
+export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif';
+
+async function readImage(file: File) {
+  if (file.size > MAX_BYTES) throw new Error('حجم تصویر باید کمتر از ۱۰ مگابایت باشد.');
+  const input = Buffer.from(await file.arrayBuffer());
+  const meta = await sharp(input).metadata().catch(() => null);
+  if (!meta?.width || !meta.format || !FORMATS.has(meta.format)) throw new Error('فقط تصاویر JPG، PNG، WebP یا AVIF مجاز است.');
+  return input;
+}
 
 export const mediaRoot = () => path.resolve(config.mediaDir);
 
@@ -17,12 +29,7 @@ export const mediaRoot = () => path.resolve(config.mediaDir);
  * Returns the public base path, e.g. "/media/p/12/a1b2c3"; files are "<base>-480.avif", "<base>-960.webp", etc.
  */
 export async function saveProductImage(productId: number, file: File): Promise<string> {
-  if (!ALLOWED.has(file.type)) throw new Error('فقط تصاویر JPG، PNG، WebP یا AVIF مجاز است.');
-  if (file.size > MAX_BYTES) throw new Error('حجم تصویر باید کمتر از ۱۰ مگابایت باشد.');
-
-  const input = Buffer.from(await file.arrayBuffer());
-  const meta = await sharp(input).metadata().catch(() => null);
-  if (!meta?.width) throw new Error('فایل تصویر معتبر نیست.');
+  const input = await readImage(file);
 
   const dir = path.join(mediaRoot(), 'p', String(productId));
   await mkdir(dir, { recursive: true });
@@ -51,11 +58,7 @@ const BANNER_SIZES = [800, 1600];
  * Returns the public base path, e.g. "/media/b/a1b2c3"; files are "<base>-800.avif", "<base>-1600.webp", etc.
  */
 export async function saveBannerImage(file: File): Promise<string> {
-  if (!ALLOWED.has(file.type)) throw new Error('فقط تصاویر JPG، PNG، WebP یا AVIF مجاز است.');
-  if (file.size > MAX_BYTES) throw new Error('حجم تصویر باید کمتر از ۱۰ مگابایت باشد.');
-  const input = Buffer.from(await file.arrayBuffer());
-  const meta = await sharp(input).metadata().catch(() => null);
-  if (!meta?.width) throw new Error('فایل تصویر معتبر نیست.');
+  const input = await readImage(file);
 
   const dir = path.join(mediaRoot(), 'b');
   await mkdir(dir, { recursive: true });
