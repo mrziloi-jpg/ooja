@@ -193,8 +193,13 @@ export async function checkRows(grid: string[][]): Promise<{ rows: ImportRow[]; 
 
     const cat = find(leaves, v('category'), (c) => [c.name, c.slug]);
     if (!cat) err(`دسته‌ی «${v('category')}» پیدا نشد (باید یک زیردسته باشد).`);
-    const cur = find(currencies, v('currency'), (c) => [c.code, c.name, c.symbol]) ?? (/^(تومان|toman|irt|irr)$/i.test(v('currency')) ? currencies.find((c) => c.code === TOMAN) : undefined);
-    if (!cur) err(`ارز «${v('currency')}» پیدا نشد.`);
+    // Exact code / name / symbol, the usual short names (دلار، درهم، تومان), or the start of a name (e.g. "دلار" for "دلار آمریکا").
+    const curText = v('currency');
+    const ALIASES: Record<string, string> = { 'تومان': TOMAN, 'toman': TOMAN, 'irr': TOMAN, 'ریال': TOMAN, 'دلار': 'USD', 'dollar': 'USD', 'درهم': 'AED', 'dirham': 'AED' };
+    const cur = find(currencies, curText, (c) => [c.code, c.name, c.symbol])
+      ?? currencies.find((c) => c.code === ALIASES[norm(curText)])
+      ?? (norm(curText).length >= 3 ? currencies.find((c) => norm(c.name).startsWith(norm(curText))) : undefined);
+    if (!cur) err(`ارز «${curText}» پیدا نشد (تومان، دلار یا درهم).`);
     else if (cur.code !== TOMAN && !cur.rate) err(`نرخ ${cur.name} ثبت نشده است.`);
 
     const variants: { label: string; price: number; compareAt: number | null; stock: number }[] = [];
