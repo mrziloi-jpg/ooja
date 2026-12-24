@@ -118,6 +118,8 @@ export const skinTypes = pgTable('skin_types', {
 export const products = pgTable('products', {
   id: serial('id').primaryKey(),
   slug: text('slug').notNull().unique(),
+  // The product's code in the catalog sheet (Admin › Imports): stable, so a re-upload updates instead of duplicating.
+  sku: text('sku').unique(),
   nameEn: text('name_en').notNull(),
   nameFa: text('name_fa').notNull(),
   tagline: text('tagline'),
@@ -399,3 +401,39 @@ export const currencyRates = pgTable('currency_rates', {
   source: text('source').notNull(), // navasan | manual | held
   createdAt: createdAt(),
 }, (t) => [index('currency_rates_code_idx').on(t.code, t.createdAt)]);
+
+// ---- Catalog sheet imports (Admin › Imports). One upload = one batch: every "ready" row becomes an item that is
+// compared with the site (new / changed / unchanged / hidden / error), gets photos and checks, and is published only
+// when the admin approves it. "before" keeps what an update replaced, so a published batch can be undone.
+export const importBatches = pgTable('import_batches', {
+  id: serial('id').primaryKey(),
+  fileName: text('file_name').notNull(),
+  status: text('status').notNull().default('open'), // open | published | undone | discarded
+  createdBy: integer('created_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: createdAt(),
+  publishedAt: timestamp('published_at', { withTimezone: true }),
+  undoneAt: timestamp('undone_at', { withTimezone: true }),
+});
+
+export const importItems = pgTable('import_items', {
+  id: serial('id').primaryKey(),
+  batchId: integer('batch_id').notNull().references(() => importBatches.id, { onDelete: 'cascade' }),
+  line: integer('line').notNull(), // row in the file (header = 1)
+  sku: text('sku').notNull(),
+  kind: text('kind').notNull(), // create | update | hide | unchanged | skip | error
+  productId: integer('product_id').references(() => products.id, { onDelete: 'set null' }),
+  nameEn: text('name_en').notNull().default(''),
+  nameFa: text('name_fa').notNull().default(''),
+  data: jsonb('data'), // the row, checked and normalized (what publishing writes)
+  changes: jsonb('changes').notNull().default([]), // [{ field, label, from, to, pct?, fact? }]
+  errors: text('errors').array().notNull().default([]),
+  warnings: text('warnings').array().notNull().default([]),
+  needsFacts: boolean('needs_facts').notNull().default(false), // ingredients / sizes / claims new or changed
+  needsPriceOk: boolean('needs_price_ok').notNull().default(false), // a price moved more than the guard allows
+  photos: text('photos').array().notNull().default([]), // uploaded in the batch, added on publish
+  sourceUrl: text('source_url'),
+  confidence: text('confidence'),
+  aiNotes: text('ai_notes'),
+  published: boolean('published').notNull().default(false),
+  before: jsonb('before'), // product as it was, for undo (updates only)
+}, (t) => [index('import_items_batch_idx').on(t.batchId)]);

@@ -1,17 +1,10 @@
-// Bulk product import (Admin › Products › ورود گروهی) from an Excel (.xlsx) or CSV file, e.g. a Google Sheet filled
-// with Gemini's help. Rows are checked first (preview), then created as drafts (inactive) for the admin to review.
-// Photos are added afterwards on the result page, matched to rows by file name.
+// Catalog sheet columns and file reading (Excel .xlsx / CSV) for Admin › Imports. The batch logic (compare with the
+// site, checks, publish, undo) is in catalog-sync.ts.
 import { unzipSync, strFromU8 } from 'fflate';
-import { eq } from 'drizzle-orm';
-import { db, schema as s } from '~/db';
-import type { ProductDetails } from '~/db/schema';
-import { categoryTree, invalidateCatalog } from './catalog';
-import { listCurrencies, TOMAN, toToman } from './currency';
-import { BADGES } from './format';
 
 // ---- Columns. The first row of the sheet holds these keys (English, so Persian text in cells never breaks matching).
 export const COLUMNS: { key: string; label: string; required?: boolean; help: string; example: string }[] = [
-  { key: 'row_id', label: 'شماره‌ی ردیف', required: true, help: 'عدد یکتا در همین فایل؛ نام عکس‌ها با آن شروع می‌شود (12.jpg، 12-2.jpg)', example: '1' },
+  { key: 'row_id', label: 'شماره‌ی ردیف', help: 'برای مرتب بودن شیت؛ اختیاری', example: '1' },
   { key: 'name_en', label: 'نام لاتین', required: true, help: 'نام کامل انگلیسی با برند', example: 'The Ordinary Niacinamide 10% + Zinc 1%' },
   { key: 'name_fa', label: 'نام فارسی', required: true, help: 'نام فارسی محصول', example: 'سرم نیاسینامید ۱۰٪ + زینک ۱٪ اوردینری' },
   { key: 'category', label: 'دسته', required: true, help: 'نام یا نامک یک زیردسته از «دسته‌بندی‌ها»', example: 'سرم‌ها' },
@@ -47,9 +40,13 @@ export const COLUMNS: { key: string; label: string; required?: boolean; help: st
   { key: 'badges', label: 'نشان‌ها', help: 'اختیاری: پرفروش، ترند، جدید، انتخاب تیم', example: 'جدید' },
   { key: 'irc_code', label: 'کد IRC', help: 'اختیاری', example: '' },
   { key: 'shape', label: 'شکل بطری', help: 'برای محصول بدون عکس: قطره‌چکان، تیوپ، ظرف، استیک', example: 'قطره‌چکان' },
-  { key: 'source_url', label: 'منبع اطلاعات', help: 'لینک صفحه‌ای که اطلاعات از آن آمده (ذخیره نمی‌شود؛ برای بررسی)', example: 'https://theordinary.com/…' },
+  { key: 'source_url', label: 'منبع اطلاعات', help: 'لینک صفحه‌ای که اطلاعات از آن آمده (برای بررسی)', example: 'https://theordinary.com/…' },
+  { key: 'sku', label: 'کد محصول', help: 'یکتا، حروف کوچک لاتین و خط تیره (برند-محصول-حجم)؛ هرگز عوض نشود. خالی = از نام لاتین ساخته می‌شود. نام عکس‌ها با آن شروع می‌شود', example: 'ordinary-niacinamide-10-zinc-30ml' },
+  { key: 'status', label: 'وضعیت', help: 'ready = به سایت برود، draft = هنوز نه، hidden = از سایت برداشته شود', example: 'ready' },
+  { key: 'confidence', label: 'اطمینان هوش مصنوعی', help: 'بالا، متوسط یا پایین', example: 'بالا' },
+  { key: 'ai_notes', label: 'یادداشت هوش مصنوعی', help: 'چه چیزی پیدا نشد یا مطمئن نیست', example: '' },
 ];
-const KEYS = new Set(COLUMNS.map((c) => c.key));
+export const KEYS = new Set(COLUMNS.map((c) => c.key));
 
 /** CSV template: UTF-8 with BOM (so Excel shows Persian), header row of keys, one example row. */
 export function templateCsv() {
@@ -126,158 +123,5 @@ export function readSheet(name: string, data: Uint8Array): string[][] {
   if (/\.xlsx$/i.test(name) || (data[0] === 0x50 && data[1] === 0x4b)) return parseXlsx(data);
   if (/\.xls$/i.test(name)) throw new Error('فرمت قدیمی .xls پشتیبانی نمی‌شود؛ فایل را با فرمت .xlsx یا CSV ذخیره کنید.');
   return parseCsv(new TextDecoder('utf-8').decode(data));
-}
-
-// ---- Checking rows.
-
-const norm = (t: string) => t.normalize('NFC').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[‌‏‎]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-const toEnDigits = (t: string) => t.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-const number = (t: string) => { const v = toEnDigits(t).replace(/[,٬\s]/g, '').replace('٫', '.'); return v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : NaN; };
-const list = (t: string) => t.split(/[,،;؛\n]/).map((x) => x.trim()).filter(Boolean);
-const parts = (t: string) => t.split(/\s*\|\s*|\n/).map((x) => x.trim()).filter(Boolean);
-const slugify = (v: string) => v.toLowerCase().replace(/%/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90);
-const SHAPES: Record<string, string> = { dropper: 'dropper', tube: 'tube', jar: 'jar', stick: 'stick', 'قطره‌چکان': 'dropper', 'قطره چکان': 'dropper', 'تیوپ': 'tube', 'ظرف': 'jar', 'کاسه‌ای': 'jar', 'استیک': 'stick' };
-
-export type ImportRow = {
-  line: number; // line in the file (header = 1)
-  rowId: string;
-  nameEn: string; nameFa: string; slug: string;
-  errors: string[]; warnings: string[];
-  sourceUrl: string;
-  data?: {
-    categoryId: number; categoryName: string; currency: string; currencyName: string;
-    variants: { label: string; price: number; compareAt: number | null; stock: number }[];
-    values: Record<string, unknown>; concernIds: number[]; ingredientIds: number[];
-  };
-};
-
-/** Checks every row against the site's categories, currencies and taxonomy. Nothing is written. */
-export async function checkRows(grid: string[][]): Promise<{ rows: ImportRow[]; problem?: string }> {
-  const [header, ...body] = grid;
-  if (!header) return { rows: [], problem: 'فایل خالی است.' };
-  const keys = header.map((h) => {
-    const k = norm(h).replace(/\s+/g, '_');
-    return KEYS.has(k) ? k : COLUMNS.find((c) => norm(c.label) === norm(h))?.key ?? '';
-  });
-  const missing = COLUMNS.filter((c) => c.required && !keys.includes(c.key)).map((c) => c.key);
-  if (missing.length) return { rows: [], problem: `ستون‌های لازم در ردیف اول نیستند: ${missing.join('، ')}. ردیف اول باید نام ستون‌های قالب باشد.` };
-
-  const [cats, currencies, skinTypes, concerns, ingredients, existing] = await Promise.all([
-    db.select().from(s.categories), listCurrencies(),
-    db.select().from(s.skinTypes).where(eq(s.skinTypes.archived, false)),
-    db.select().from(s.concerns).where(eq(s.concerns.archived, false)),
-    db.select().from(s.ingredients).where(eq(s.ingredients.archived, false)),
-    db.select({ slug: s.products.slug }).from(s.products),
-  ]);
-  const leaves = categoryTree(cats).flatMap(({ main, subs }) => (subs.length ? subs : [main]));
-  const taken = new Set(existing.map((x) => x.slug));
-  const seenIds = new Set<string>();
-  const find = <T,>(items: T[], name: string, keysOf: (x: T) => string[]) => items.find((x) => keysOf(x).some((k) => norm(k) === norm(name)));
-  const badgeByLabel = Object.fromEntries(Object.entries(BADGES).flatMap(([k, [label]]) => [[norm(label), k], [k, k]]));
-
-  const rows: ImportRow[] = [];
-  body.forEach((cells, i) => {
-    const v = (k: string) => (cells[keys.indexOf(k)] ?? '').trim();
-    if (!cells.some((c) => c.trim())) return; // blank line
-    const r: ImportRow = { line: i + 2, rowId: toEnDigits(v('row_id')), nameEn: v('name_en'), nameFa: v('name_fa'), slug: slugify(v('name_en')), errors: [], warnings: [], sourceUrl: v('source_url') };
-    rows.push(r);
-    const err = (m: string) => r.errors.push(m), warn = (m: string) => r.warnings.push(m);
-
-    if (!/^\d{1,6}$/.test(r.rowId)) err('row_id باید عدد باشد.');
-    else if (seenIds.has(r.rowId)) err(`row_id ${r.rowId} تکراری است.`);
-    seenIds.add(r.rowId);
-    if (!r.nameEn || !r.nameFa) err('نام لاتین و نام فارسی لازم است.');
-    if (!r.slug) err('نام لاتین باید حروف لاتین داشته باشد.');
-    else if (taken.has(r.slug)) err(`محصولی با همین نام لاتین قبلاً در سایت هست (${r.slug}).`);
-    else taken.add(r.slug);
-
-    const cat = find(leaves, v('category'), (c) => [c.name, c.slug]);
-    if (!cat) err(`دسته‌ی «${v('category')}» پیدا نشد (باید یک زیردسته باشد).`);
-    // Exact code / name / symbol, the usual short names (دلار، درهم، تومان), or the start of a name (e.g. "دلار" for "دلار آمریکا").
-    const curText = v('currency');
-    const ALIASES: Record<string, string> = { 'تومان': TOMAN, 'toman': TOMAN, 'irr': TOMAN, 'ریال': TOMAN, 'دلار': 'USD', 'dollar': 'USD', 'درهم': 'AED', 'dirham': 'AED' };
-    const cur = find(currencies, curText, (c) => [c.code, c.name, c.symbol])
-      ?? currencies.find((c) => c.code === ALIASES[norm(curText)])
-      ?? (norm(curText).length >= 3 ? currencies.find((c) => norm(c.name).startsWith(norm(curText))) : undefined);
-    if (!cur) err(`ارز «${curText}» پیدا نشد (تومان، دلار یا درهم).`);
-    else if (cur.code !== TOMAN && !cur.rate) err(`نرخ ${cur.name} ثبت نشده است.`);
-
-    const variants: { label: string; price: number; compareAt: number | null; stock: number }[] = [];
-    for (const n of [1, 2]) {
-      const label = v(`size_${n}`), price = number(v(`price_${n}`)), compareAt = number(v(`compare_at_${n}`)), stock = number(v(`stock_${n}`));
-      if (!label && price === null) continue;
-      if (!label || !price || Number.isNaN(price) || price <= 0) { err(`حجم ${n}: عنوان و قیمت (عدد مثبت) لازم است.`); continue; }
-      if (compareAt !== null && (Number.isNaN(compareAt) || compareAt <= price)) err(`حجم ${n}: قیمت قبل از تخفیف باید بیشتر از قیمت باشد.`);
-      if (stock !== null && (Number.isNaN(stock) || stock < 0 || !Number.isInteger(stock))) err(`حجم ${n}: موجودی باید عدد صحیح باشد.`);
-      variants.push({ label, price, compareAt: compareAt && !Number.isNaN(compareAt) ? compareAt : null, stock: stock && !Number.isNaN(stock) ? stock : 0 });
-    }
-    if (!variants.length) err('حداقل یک حجم با قیمت لازم است.');
-    else if (variants.every((x) => x.stock === 0)) warn('موجودی صفر است؛ محصول «ناموجود» نشان داده می‌شود.');
-
-    const pick = <T extends { id?: number },>(col: string, items: T[], keysOf: (x: T) => string[], what: string) => list(v(col)).flatMap((name) => {
-      const hit = find(items, name, keysOf);
-      if (!hit) warn(`${what} «${name}» در سایت نیست و نادیده گرفته شد (از دکمه‌ی «+ جدید» در فرم محصول اضافه کنید).`);
-      return hit ? [hit] : [];
-    });
-    const skins = pick('skin_types', skinTypes, (x) => [x.name, x.slug], 'نوع پوست').map((x) => x.slug);
-    const concernIds = pick('concerns', concerns, (x) => [x.name, x.slug], 'نگرانی').map((x) => x.id);
-    const ingredientIds = pick('key_ingredients', ingredients, (x) => [x.nameFa, x.nameEn, x.slug], 'ترکیب').map((x) => x.id);
-    const badges = list(v('badges')).flatMap((b) => {
-      const k = badgeByLabel[norm(b)];
-      if (!k) warn(`نشان «${b}» شناخته نشد.`);
-      return k ? [k] : [];
-    });
-    const shapeRaw = v('shape');
-    const shape = shapeRaw ? SHAPES[norm(shapeRaw)] ?? SHAPES[shapeRaw] : 'dropper';
-    if (!shape) warn(`شکل «${shapeRaw}» شناخته نشد؛ قطره‌چکان در نظر گرفته شد.`);
-    if (!v('description')) warn('توضیح خالی است.');
-    if (!v('inci')) warn('فهرست کامل ترکیبات (INCI) خالی است.');
-    if (!r.sourceUrl) warn('منبع اطلاعات (source_url) خالی است؛ اطلاعات را با سایت برند چک کنید.');
-
-    const specs = parts(v('specs')).map((l) => { const [label, ...rest] = l.split(/[:：]/); return { label: label.trim(), value: rest.join(':').trim() }; }).filter((x) => x.label && x.value);
-    const faqs = [1, 2, 3].map((n) => ({ q: v(`faq_${n}_q`), a: v(`faq_${n}_a`) })).filter((x) => x.q && x.a);
-    const details: ProductDetails = {
-      kicker: v('kicker') || undefined,
-      skinTags: list(v('skin_tags')),
-      specs, whatFor: parts(v('what_for')), steps: parts(v('how_to_use')),
-      tips: v('tips') || undefined, compatGood: v('good_with') || undefined, compatAvoid: v('avoid_with') || undefined,
-      faqs,
-    };
-    if (r.errors.length || !cat || !cur) return;
-    r.data = {
-      categoryId: cat.id, categoryName: cat.name, currency: cur.code, currencyName: cur.name, variants, concernIds, ingredientIds,
-      values: {
-        slug: r.slug, nameEn: r.nameEn.slice(0, 200), nameFa: r.nameFa.slice(0, 200), categoryId: cat.id,
-        tagline: v('tagline') || null, description: v('description') || null, inci: v('inci') || null, ircCode: v('irc_code') || null,
-        badges, shape: shape ?? 'dropper', glass: '#FFFFFF', skinTypes: skins, sort: 100, active: false, details, currency: cur.code,
-      },
-    };
-  });
-  return { rows };
-}
-
-/** Creates the checked rows as inactive products. Returns row_id → product id for the photo step. */
-export async function importRows(rows: ImportRow[]) {
-  const ready = rows.filter((r) => r.data && !r.errors.length);
-  const rates = Object.fromEntries((await listCurrencies()).map((c) => [c.code, c.rate]));
-  const created: { rowId: string; id: number; nameEn: string; slug: string }[] = [];
-  await db.transaction(async (tx) => {
-    for (const r of ready) {
-      const d = r.data!;
-      const [{ id }] = await tx.insert(s.products).values(d.values as typeof s.products.$inferInsert).returning({ id: s.products.id });
-      const foreign = d.currency !== TOMAN;
-      await tx.insert(s.variants).values(d.variants.map((x, i) => ({
-        productId: id, label: x.label, stock: x.stock, sort: i,
-        ...(foreign
-          ? { basePrice: x.price, baseCompareAt: x.compareAt, price: toToman(x.price, rates[d.currency]!), compareAt: x.compareAt ? toToman(x.compareAt, rates[d.currency]!) : null }
-          : { basePrice: null, baseCompareAt: null, price: Math.round(x.price), compareAt: x.compareAt ? Math.round(x.compareAt) : null }),
-      })));
-      if (d.concernIds.length) await tx.insert(s.productConcerns).values(d.concernIds.map((concernId) => ({ productId: id, concernId })));
-      if (d.ingredientIds.length) await tx.insert(s.productIngredients).values(d.ingredientIds.map((ingredientId) => ({ productId: id, ingredientId })));
-      created.push({ rowId: r.rowId, id, nameEn: r.nameEn, slug: r.slug });
-    }
-  });
-  invalidateCatalog();
-  return created;
 }
 

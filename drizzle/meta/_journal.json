@@ -92,6 +92,13 @@
       "when": 1797510586220,
       "tag": "0012_product_gallery",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798129552659,
+      "tag": "0013_catalog_imports",
+      "breakpoints": true
     }
   ]
 }

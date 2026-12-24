@@ -1,0 +1,253 @@
+---
+// Review of one import batch: what changes on the site, photos, AI checks, then publish (or discard / undo).
+import AdminLayout from '~/layouts/AdminLayout.astro';
+import { asc, eq } from 'drizzle-orm';
+import { db, schema as s } from '~/db';
+import { PRICE_GUARD, publishBatch, undoBatch, type Change, type ItemData } from '~/lib/catalog-sync';
+import { IMAGE_ACCEPT } from '~/lib/media';
+import { fa, jalaliDate } from '~/lib/format';
+
+const id = Number(Astro.params.id);
+if (!Number.isInteger(id)) return new Response(null, { status: 404 });
+let error: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  const ids = (k: string) => new Set(f.getAll(k).map(Number).filter(Number.isInteger));
+  try {
+    const action = String(f.get('action'));
+    if (action === 'publish') {
+      const { done, held } = await publishBatch(id, ids('choose'), ids('facts'), ids('price'));
+      const msg = `${fa(done)} مورد منتشر شد.${held.length ? ` منتشر نشد: ${held.join('؛ ')}` : ''}`;
+      return Astro.redirect(`/admin/imports/${id}?${done ? 'ok' : 'err'}=${encodeURIComponent(msg)}`, 303);
+    }
+    if (action === 'discard') {
+      await db.update(s.importBatches).set({ status: 'discarded' }).where(eq(s.importBatches.id, id));
+      return Astro.redirect(`/admin/imports?ok=${encodeURIComponent('دسته کنار گذاشته شد؛ چیزی در سایت عوض نشد.')}`, 303);
+    }
+    if (action === 'undo') {
+      const n = await undoBatch(id);
+      return Astro.redirect(`/admin/imports/${id}?ok=${encodeURIComponent(`${fa(n)} تغییر بازگردانده شد (محصولات جدید پنهان شدند).`)}`, 303);
+    }
+  } catch (e) {
+    error = e instanceof Error ? e.message : 'انجام نشد.';
+    console.error('[imports] action failed', e);
+  }
+}
+
+const [batch] = await db.select().from(s.importBatches).where(eq(s.importBatches.id, id));
+if (!batch) return new Response(null, { status: 404 });
+const items = await db.select().from(s.importItems).where(eq(s.importItems.batchId, id)).orderBy(asc(s.importItems.line));
+const open = batch.status === 'open';
+const anyPublished = items.some((x) => x.published);
+const by = (k: string) => items.filter((x) => x.kind === k);
+const groups: [string, string, typeof items][] = [
+  ['error', 'خطا (وارد نمی‌شوند؛ در شیت درست کنید و دوباره بارگذاری کنید)', by('error')],
+  ['create', 'محصولات جدید', by('create')],
+  ['update', 'تغییرات', by('update')],
+  ['hide', 'برداشتن از سایت', by('hide')],
+];
+const STATUS_FA: Record<string, string> = { open: 'در انتظار بررسی', published: 'منتشر شد', undone: 'بازگردانده شد', discarded: 'کنار گذاشته شد' };
+const quiet = [...by('unchanged'), ...by('skip')];
+const pctText = (p?: number) => (p === undefined ? '' : `${p > 0 ? '+' : ''}${Math.round(p * 100).toLocaleString('fa-IR')}٪`);
+const skus = items.filter((x) => (x.kind === 'create' || x.kind === 'update') && !x.published).map((x) => x.sku);
+---
+<AdminLayout title={`بررسی شیت #${fa(id)}`} section="imports">
+  {error && <p class="flash err" role="alert">{error}</p>}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <a href="/admin/imports" class="rowbtn">→ همه‌ی شیت‌ها</a>
+    <span class="mute" style="font-size:13px"><span class="en">{batch.fileName}</span> · {jalaliDate(batch.createdAt)}</span>
+  </div>
+
+  <section class="panel">
+    <div class="ph"><h2>خلاصه</h2>
+      <span style="display:flex;gap:8px;flex-wrap:wrap">
+        {open && <form method="post"><input type="hidden" name="action" value="discard" /><button class="rowbtn">کنار گذاشتن این دسته</button></form>}
+        {anyPublished && batch.status !== 'undone' && <form method="post" data-confirm-undo><input type="hidden" name="action" value="undo" /><button class="rowbtn" style="color:#A3261B">بازگرداندن همه‌ی تغییرات منتشرشده</button></form>}
+      </span>
+    </div>
+    <div class="pb" style="display:flex;gap:18px;flex-wrap:wrap;font-size:14px">
+      {[['create', 'جدید'], ['update', 'تغییر'], ['hide', 'برداشتن'], ['unchanged', 'بدون تغییر'], ['skip', 'رد شده (draft)'], ['error', 'خطا']].map(([k, l]) => <span><b>{fa(by(k).length)}</b> {l}</span>)}
+      <span class="mute">وضعیت: {STATUS_FA[batch.status] ?? batch.status}</span>
+    </div>
+  </section>
+
+  {open && skus.length > 0 && (
+    <section class="panel">
+      <div class="ph"><h2>عکس‌ها</h2></div>
+      <div class="pb" style="display:flex;flex-direction:column;gap:10px" data-imp-photos={JSON.stringify(skus)} data-imp-url={`/admin/imports/${id}/photos`}>
+        <p class="mute" style="margin:0;font-size:13px;line-height:1.9">همه‌ی عکس‌ها را با هم انتخاب کنید. نام فایل = کد محصول: <span class="en">ordinary-niacinamide-30ml.jpg</span> عکس اصلی، <span class="en">ordinary-niacinamide-30ml-2.jpg</span>، <span class="en">-3</span>… عکس‌های بعدی. با انتشار به محصول اضافه می‌شوند (اگر محصول عکس داشته باشد، بعد از عکس‌های فعلی).</p>
+        <label class="btn btn-line" style="cursor:pointer;align-self:flex-start">انتخاب عکس‌ها<input type="file" multiple accept={IMAGE_ACCEPT} class="sr-only" data-imp-files /></label>
+        <p aria-live="polite" class="mute" style="margin:0;font-size:13px" data-imp-status></p>
+      </div>
+    </section>
+  )}
+
+  <form method="post" style="display:flex;flex-direction:column;gap:16px">
+    <input type="hidden" name="action" value="publish" />
+    {groups.filter(([, , list]) => list.length).map(([kind, title, list]) => (
+      <section class="panel">
+        <div class="ph"><h2>{title} <span class="mute" style="font-weight:400">({fa(list.length)})</span></h2>
+          {open && kind !== 'error' && <label class="cbx" style="font-size:13px"><input type="checkbox" data-select-all={kind} />انتخاب همه</label>}
+        </div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:12px">
+          {list.map((it) => {
+            const changes = it.changes as Change[];
+            const d = it.data as ItemData | null;
+            const can = open && !it.published && kind !== 'error';
+            return (
+              <article class:list={['imp', { 'imp-err': kind === 'error', 'imp-done': it.published }]} data-kind={kind}>
+                <header class="imp-h">
+                  {can && <input type="checkbox" name="choose" value={it.id} checked={!it.needsFacts && !it.needsPriceOk} data-choose={kind} aria-label={`انتخاب ${it.sku}`} />}
+                  <span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1">
+                    <span class="en" style="font-weight:700">{it.nameEn || d?.nameEn || it.sku}</span>
+                    <span class="mute" style="font-size:13px">{it.nameFa} · <span class="en">{it.sku}</span> · خط {fa(it.line)}</span>
+                  </span>
+                  {it.published && <span class="st s-delivered">منتشر شد</span>}
+                  {it.productId && <a class="rowbtn" href={`/admin/products/${it.productId}`} target="_blank">محصول</a>}
+                  {it.sourceUrl && /^https?:\/\//.test(it.sourceUrl) && <a class="rowbtn" href={it.sourceUrl} target="_blank" rel="noopener noreferrer">منبع</a>}
+                </header>
+
+                {it.errors.map((m) => <p class="imp-e">{m}</p>)}
+
+                {changes.length > 0 && (
+                  <table class="imp-diff">
+                    <tbody>
+                      {changes.map((c) => (
+                        <tr class:list={{ 'imp-fact': c.fact, 'imp-big': c.pct !== undefined && Math.abs(c.pct) > PRICE_GUARD }}>
+                          <th scope="row">{c.label}{c.fact && <span class="imp-tag">اطلاعات</span>}</th>
+                          <td class="imp-from">{c.from}</td>
+                          <td aria-hidden="true">←</td>
+                          <td class="imp-to">{c.to}{c.pct !== undefined && <span class="imp-pct"> {pctText(c.pct)}</span>}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+
+                {it.photos.length > 0 && <div class="imp-ph">{it.photos.map((b) => <img src={`${b}-480.webp`} alt="" width="60" height="75" loading="lazy" />)}</div>}
+                <div class="imp-ph" data-photos-for={it.sku}></div>
+
+                {(it.confidence || it.aiNotes) && <p class="imp-ai">هوش مصنوعی: {it.confidence && <b>اطمینان {it.confidence}</b>}{it.aiNotes && ` · ${it.aiNotes}`}</p>}
+                {it.warnings.length > 0 && <ul class="imp-w">{it.warnings.map((m) => <li>{m}</li>)}</ul>}
+
+                {can && (it.needsFacts || it.needsPriceOk) && (
+                  <div class="imp-checks">
+                    {it.needsFacts && <label class="cbx"><input type="checkbox" name="facts" value={it.id} data-needs={it.id} />اطلاعات مشخص‌شده با «اطلاعات» (ترکیبات، حجم، ادعاها) را با بسته یا سایت برند چک کردم</label>}
+                    {it.needsPriceOk && <label class="cbx"><input type="checkbox" name="price" value={it.id} data-needs={it.id} />تغییر بزرگ قیمت (بیش از {fa(PRICE_GUARD * 100)}٪) یا تغییر ارز را تأیید می‌کنم</label>}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+
+    {quiet.length > 0 && (
+      <details class="panel">
+        <summary class="ph" style="cursor:pointer"><h2>بدون تغییر یا رد شده <span class="mute" style="font-weight:400">({fa(quiet.length)})</span></h2></summary>
+        <div class="pb" style="display:flex;flex-direction:column;gap:6px;font-size:13px">
+          {quiet.map((it) => <span><span class="en">{it.sku}</span> · {it.nameFa || it.nameEn} <span class="mute">{it.kind === 'skip' ? `— ${it.warnings[0] ?? 'draft'}` : '— بدون تغییر'}</span></span>)}
+        </div>
+      </details>
+    )}
+
+    {open && (by('create').length + by('update').length + by('hide').length) > 0 && (
+      <div class="panel pb" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;z-index:5">
+        <button class="btn btn-dark">انتشار موارد انتخاب‌شده</button>
+        <span class="mute" style="font-size:13px">موارد دارای «اطلاعات» یا تغییر بزرگ قیمت فقط با زدن تیک تأییدشان منتشر می‌شوند. بعد از انتشار، همه را می‌توانید یکجا بازگردانید.</span>
+      </div>
+    )}
+  </form>
+</AdminLayout>
+
+<style>
+  .imp { border: 1px solid #F6DCE2; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; }
+  .imp-err { border-color: #A3261B; }
+  .imp-done { opacity: .7; }
+  .imp-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .imp-h input[type=checkbox] { width: 20px; height: 20px; flex: 0 0 auto; }
+  .imp-e { margin: 0; font-size: 13px; color: #A3261B; }
+  .imp-diff { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .imp-diff th, .imp-diff td { padding: 6px 8px; border-top: 1px solid #F8E1E6; text-align: start; vertical-align: top; }
+  .imp-diff th { font-weight: 600; white-space: nowrap; width: 1%; }
+  .imp-from { color: #756A6C; text-decoration: line-through; max-width: 340px; }
+  .imp-to { font-weight: 600; max-width: 340px; }
+  .imp-pct { color: #6E6163; font-weight: 400; }
+  .imp-big .imp-pct { color: #A3261B; font-weight: 700; }
+  .imp-fact th { color: #161415; }
+  .imp-tag { margin-inline-start: 6px; font-size: 11px; font-weight: 600; padding: 1px 6px; background: #FDE8ED; }
+  .imp-ph { display: flex; gap: 6px; flex-wrap: wrap; }
+  .imp-ph:empty { display: none; }
+  .imp-ph img { width: 60px; height: 75px; object-fit: cover; border: 1px solid #F6DCE2; }
+  .imp-ai { margin: 0; font-size: 13px; color: #4F4648; }
+  .imp-w { margin: 0; padding-inline-start: 18px; font-size: 12px; color: #6E6163; display: flex; flex-direction: column; gap: 2px; }
+  .imp-checks { display: flex; flex-direction: column; gap: 6px; padding: 10px; background: #FDE8ED; }
+</style>
+
+<script>
+  // "Select all" per group; ticking a confirmation also selects its item.
+  document.querySelectorAll<HTMLInputElement>('[data-select-all]').forEach((all) => all.addEventListener('change', () => {
+    document.querySelectorAll<HTMLInputElement>(`[data-choose="${all.dataset.selectAll}"]`).forEach((c) => { c.checked = all.checked; });
+  }));
+  document.querySelectorAll<HTMLInputElement>('[data-needs]').forEach((c) => c.addEventListener('change', () => {
+    if (!c.checked) return;
+    const choose = document.querySelector<HTMLInputElement>(`[name="choose"][value="${c.dataset.needs}"]`);
+    if (choose) choose.checked = true;
+  }));
+  document.querySelector<HTMLFormElement>('[data-confirm-undo]')?.addEventListener('submit', (e) => {
+    const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
+    // Two clicks instead of a browser dialog: the first arms the button.
+    if (btn.dataset.armed !== '1') { e.preventDefault(); btn.dataset.armed = '1'; btn.textContent = 'برای بازگرداندن دوباره بزنید'; }
+  });
+
+  // Photos: match each file to an item by its sku ("<sku>.jpg", "<sku>-2.jpg"), upload one per request.
+  const box = document.querySelector<HTMLElement>('[data-imp-photos]');
+  const input = document.querySelector<HTMLInputElement>('[data-imp-files]');
+  const status = document.querySelector<HTMLElement>('[data-imp-status]');
+  const skus: string[] = box ? JSON.parse(box.dataset.impPhotos!) : [];
+  const fa = (n: number) => n.toLocaleString('fa-IR');
+  const match = (name: string) => {
+    const base = name.toLowerCase().replace(/\.[a-z0-9]+$/, '').trim();
+    // Longest sku first, so "brand-x-30ml" is not taken for "brand-x-30ml-2".
+    for (const sku of [...skus].sort((a, b) => b.length - a.length)) {
+      if (base === sku) return { sku, order: 1 };
+      const m = base.startsWith(sku + '-') && base.slice(sku.length + 1).match(/^(\d{1,2})$/);
+      if (m) return { sku, order: Number(m[1]) };
+    }
+    return null;
+  };
+  input?.addEventListener('change', async () => {
+    const files = [...(input.files ?? [])].map((file) => ({ file, m: match(file.name) }));
+    const unmatched = files.filter((x) => !x.m).map((x) => x.file.name);
+    const queue = files.filter((x) => x.m).sort((a, b) => a.m!.sku.localeCompare(b.m!.sku) || a.m!.order - b.m!.order);
+    input.disabled = true;
+    const errors: string[] = [];
+    let done = 0;
+    for (const [i, x] of queue.entries()) {
+      status!.textContent = `در حال بارگذاری ${fa(i + 1)} از ${fa(queue.length)}…`;
+      const body = new FormData();
+      body.append('sku', x.m!.sku);
+      body.append('image', x.file);
+      try {
+        const res = await fetch(box!.dataset.impUrl!, { method: 'POST', body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { errors.push(`${x.file.name}: ${data.error ?? 'ناموفق'}`); continue; }
+        const img = document.createElement('img');
+        img.src = `${data.base}-480.webp`; img.alt = ''; img.width = 60; img.height = 75;
+        document.querySelector(`[data-photos-for="${CSS.escape(x.m!.sku)}"]`)?.append(img);
+        done++;
+      } catch {
+        errors.push(`${x.file.name}: اتصال برقرار نشد`);
+      }
+    }
+    input.disabled = false;
+    input.value = '';
+    status!.textContent = [
+      done ? `${fa(done)} عکس اضافه شد.` : '',
+      unmatched.length ? `نام این فایل‌ها با کد هیچ محصولی در این دسته جور نیست: ${unmatched.join('، ')}` : '',
+      errors.length ? `خطا: ${errors.join('؛ ')}` : '',
+    ].filter(Boolean).join(' ');
+  });
+</script>
