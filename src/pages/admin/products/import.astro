@@ -1,0 +1,179 @@
+---
+// Bulk import: 1) upload an Excel/CSV file → preview with checks; 2) import the valid rows as drafts;
+// 3) add photos, matched to rows by file name (12.jpg, 12-2.jpg …), uploaded one by one.
+import AdminLayout from '~/layouts/AdminLayout.astro';
+import { checkRows, COLUMNS, importRows, readSheet, type ImportRow } from '~/lib/product-import';
+import { IMAGE_ACCEPT } from '~/lib/media';
+import { fa } from '~/lib/format';
+
+const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_ROWS = 300;
+let error: string | null = null;
+let preview: ImportRow[] | null = null;
+let grid: string[][] | null = null;
+let created: { rowId: string; id: number; nameEn: string; slug: string }[] | null = null;
+
+if (Astro.request.method === 'POST') {
+  const f = await Astro.request.formData();
+  try {
+    if (f.get('action') === 'import') {
+      // The preview's grid comes back and is checked again: what gets imported is always validated on the server.
+      grid = JSON.parse(String(f.get('grid') ?? '[]'));
+      if (!Array.isArray(grid) || !grid.every((r) => Array.isArray(r) && r.every((c) => typeof c === 'string'))) throw new Error('داده‌ی نامعتبر.');
+      const { rows, problem } = await checkRows(grid);
+      if (problem) throw new Error(problem);
+      created = await importRows(rows);
+      if (!created.length) { preview = rows; throw new Error('هیچ ردیف آماده‌ای برای وارد کردن نبود.'); }
+    } else {
+      const file = f.get('file');
+      if (!(file instanceof File) || file.size === 0) throw new Error('فایلی انتخاب نشده است.');
+      if (file.size > MAX_BYTES) throw new Error('حجم فایل باید کمتر از ۵ مگابایت باشد.');
+      grid = readSheet(file.name, new Uint8Array(await file.arrayBuffer()));
+      if (grid.length - 1 > MAX_ROWS) throw new Error(`حداکثر ${fa(MAX_ROWS)} محصول در هر فایل.`);
+      const { rows, problem } = await checkRows(grid);
+      if (problem) throw new Error(problem);
+      if (!rows.length) throw new Error('فایل هیچ ردیف محصولی ندارد.');
+      preview = rows;
+    }
+  } catch (e) {
+    error = e instanceof Error ? e.message : 'خواندن فایل انجام نشد.';
+    if (!(e instanceof Error) || !/[؀-ۿ]/.test(e.message)) console.error('[admin] import failed', e);
+  }
+}
+const ready = preview?.filter((r) => r.data && !r.errors.length) ?? [];
+---
+<AdminLayout title="ورود گروهی محصولات" section="products" searchAction="/admin/products">
+  {error && <p class="flash err" role="alert">{error}</p>}
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <a href="/admin/products" class="rowbtn">→ بازگشت به محصولات</a>
+    <a href="/admin/products/import-template.csv" class="btn btn-line btn-sm">دانلود قالب (CSV)</a>
+  </div>
+
+  {created ? (
+    <section class="panel">
+      <div class="ph"><h2>{fa(created.length)} محصول به صورت پیش‌نویس ساخته شد</h2><span class="mute" style="font-size:13px">غیرفعال؛ بعد از بررسی، در فرم هر محصول «نمایش در فروشگاه» را روشن کنید</span></div>
+      <div class="pb" style="display:flex;flex-direction:column;gap:14px">
+        <div style="border:1px dashed #E3C7CE;padding:16px;display:flex;flex-direction:column;gap:10px" data-imp-photos={JSON.stringify(Object.fromEntries(created.map((c) => [c.rowId, c.id])))}>
+          <p style="margin:0;font-weight:700">عکس‌ها</p>
+          <p class="mute" style="margin:0;font-size:13px;line-height:1.9">همه‌ی عکس‌ها را با هم انتخاب کنید. نام هر فایل با شماره‌ی ردیف (row_id) شروع شود: <span class="en">12.jpg</span> عکس اصلی ردیف ۱۲، و <span class="en">12-2.jpg</span>، <span class="en">12-3.jpg</span> عکس‌های بعدی آن. JPG، PNG، WebP یا AVIF، هر کدام حداکثر ۱۰ مگابایت.</p>
+          <label class="btn btn-dark" style="cursor:pointer;align-self:flex-start">انتخاب عکس‌ها
+            <input type="file" multiple accept={IMAGE_ACCEPT} class="sr-only" data-imp-files />
+          </label>
+          <p aria-live="polite" class="mute" style="margin:0;font-size:13px" data-imp-status></p>
+        </div>
+        <div class="scroll-x">
+          <table class="tbl">
+            <thead><tr><th scope="col">ردیف</th><th scope="col">محصول</th><th scope="col">عکس</th><th scope="col"></th></tr></thead>
+            <tbody>
+              {created.map((c) => (
+                <tr>
+                  <td>{fa(Number(c.rowId))}</td>
+                  <td class="en">{c.nameEn}</td>
+                  <td data-imp-count={c.rowId} class="mute">—</td>
+                  <td style="white-space:nowrap"><a class="rowbtn" href={`/admin/products/${c.id}`} target="_blank">بررسی و ویرایش</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  ) : preview ? (
+    <section class="panel">
+      <div class="ph"><h2>پیش‌نمایش: {fa(ready.length)} از {fa(preview.length)} ردیف آماده</h2><span class="mute" style="font-size:13px">ردیف‌های خطادار وارد نمی‌شوند؛ آن‌ها را در فایل درست کنید و دوباره بارگذاری کنید</span></div>
+      <div class="scroll-x">
+        <table class="tbl">
+          <thead><tr><th scope="col">ردیف</th><th scope="col">محصول</th><th scope="col">دسته / ارز</th><th scope="col">حجم و قیمت</th><th scope="col">وضعیت</th></tr></thead>
+          <tbody>
+            {preview.map((r) => (
+              <tr>
+                <td>{r.rowId ? fa(Number(r.rowId) || 0) : '—'}<span class="mute" style="display:block;font-size:12px">خط {fa(r.line)}</span></td>
+                <td style="min-width:220px"><span class="en" style="font-weight:700;display:block">{r.nameEn || '—'}</span><span class="mute" style="font-size:13px">{r.nameFa}</span>
+                  {r.sourceUrl && /^https?:\/\//.test(r.sourceUrl) && <a href={r.sourceUrl} target="_blank" rel="noopener noreferrer" class="rowbtn" style="display:block;font-size:12px">منبع</a>}
+                </td>
+                <td>{r.data ? <>{r.data.categoryName}<span class="mute" style="display:block;font-size:13px">{r.data.currencyName}</span></> : '—'}</td>
+                <td style="white-space:nowrap">{r.data?.variants.map((v) => <span style="display:block;font-size:13px">{v.label}: {v.price.toLocaleString('fa-IR')}{v.stock ? ` · ${fa(v.stock)} عدد` : ''}</span>) ?? '—'}</td>
+                <td style="min-width:260px">
+                  {r.errors.length ? <span class="st s-canceled">خطا</span> : <span class="st s-delivered">آماده</span>}
+                  {r.errors.map((m) => <span style="display:block;font-size:13px;color:#A3261B;margin-top:4px">{m}</span>)}
+                  {r.warnings.map((m) => <span style="display:block;font-size:12px;color:#6E6163;margin-top:4px">⚠ {m}</span>)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <form method="post" class="pb" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input type="hidden" name="action" value="import" />
+        <input type="hidden" name="grid" value={JSON.stringify(grid)} />
+        <button class="btn btn-dark" disabled={!ready.length}>وارد کردن {fa(ready.length)} محصول (پیش‌نویس)</button>
+        <a class="btn btn-line" href="/admin/products/import">انتخاب فایل دیگر</a>
+      </form>
+    </section>
+  ) : (
+    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+      <form class="panel" method="post" enctype="multipart/form-data" style="flex:1 1 360px">
+        <div class="ph"><h2>بارگذاری فایل</h2></div>
+        <div class="pb" style="display:flex;flex-direction:column;gap:12px">
+          <p class="mute" style="margin:0;font-size:13px;line-height:1.9">فایل Excel (<span class="en">.xlsx</span>) یا CSV. در Google Sheets: File › Download › Microsoft Excel یا CSV. ردیف اول باید نام ستون‌های قالب باشد. اول پیش‌نمایش و خطاها را می‌بینید؛ چیزی ذخیره نمی‌شود تا «وارد کردن» را بزنید.</p>
+          <input class="input" type="file" name="file" required accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="padding:10px" />
+          <button class="btn btn-dark" style="align-self:flex-start">بررسی فایل</button>
+        </div>
+      </form>
+      <section class="panel" style="flex:2 1 520px;min-width:0">
+        <div class="ph"><h2>ستون‌های قالب</h2><span class="mute" style="font-size:13px">* لازم</span></div>
+        <div class="scroll-x">
+          <table class="tbl">
+            <thead><tr><th scope="col">ستون</th><th scope="col">معنی</th><th scope="col">راهنما</th></tr></thead>
+            <tbody>{COLUMNS.map((c) => <tr><td class="en" style="white-space:nowrap">{c.key}{c.required && ' *'}</td><td style="white-space:nowrap">{c.label}</td><td class="mute" style="font-size:13px">{c.help}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  )}
+</AdminLayout>
+
+<script>
+  // Photo step: match files to rows by the number at the start of the name, upload one per request (each under the
+  // proxies' size limit) to the product's photo endpoint. "12.jpg" / "12-1.jpg" first, then "-2", "-3"…
+  const box = document.querySelector<HTMLElement>('[data-imp-photos]');
+  const input = document.querySelector<HTMLInputElement>('[data-imp-files]');
+  const status = document.querySelector<HTMLElement>('[data-imp-status]');
+  const map: Record<string, number> = box ? JSON.parse(box.dataset.impPhotos!) : {};
+  const fa = (n: number) => n.toLocaleString('fa-IR');
+  input?.addEventListener('change', async () => {
+    const toEn = (t: string) => t.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+    const items = [...(input.files ?? [])].map((file) => {
+      const m = toEn(file.name).match(/^(\d+)(?:\s*[-_ ]\s*(\d+))?\.[a-z0-9]+$/i);
+      return { file, row: m?.[1] ?? '', order: m?.[2] ? Number(m[2]) : 1 };
+    });
+    const unmatched = items.filter((x) => !map[x.row]).map((x) => x.file.name);
+    const queue = items.filter((x) => map[x.row]).sort((a, b) => Number(a.row) - Number(b.row) || a.order - b.order);
+    input.disabled = true;
+    const errors: string[] = [];
+    const counts: Record<string, number> = {};
+    for (const [i, x] of queue.entries()) {
+      status!.textContent = `در حال بارگذاری ${fa(i + 1)} از ${fa(queue.length)}…`;
+      const body = new FormData();
+      body.append('image', x.file);
+      try {
+        const res = await fetch(`/admin/products/${map[x.row]}/images`, { method: 'POST', body });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) { errors.push(`${x.file.name}: ${data.error ?? 'ناموفق'}`); continue; }
+        counts[x.row] = (counts[x.row] ?? 0) + 1;
+        const cell = document.querySelector(`[data-imp-count="${x.row}"]`);
+        if (cell) { cell.textContent = `${fa(counts[x.row])} عکس`; cell.classList.remove('mute'); }
+      } catch {
+        errors.push(`${x.file.name}: اتصال برقرار نشد`);
+      }
+    }
+    input.disabled = false;
+    input.value = '';
+    const done = Object.values(counts).reduce((a, b) => a + b, 0);
+    status!.textContent = [
+      done ? `${fa(done)} عکس اضافه شد.` : '',
+      unmatched.length ? `بدون ردیف (نام فایل با شماره‌ی ردیف شروع نمی‌شود یا آن ردیف وارد نشده): ${unmatched.join('، ')}` : '',
+      errors.length ? `خطا: ${errors.join('؛ ')}` : '',
+    ].filter(Boolean).join(' ');
+  });
+</script>

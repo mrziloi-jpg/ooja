@@ -36,6 +36,7 @@ const list = rows.filter((p) => (!onlyLow || p.low_variants > 0) && (!q || `${p.
       <input id="pq" class="input" type="search" name="q" placeholder="نام محصول" value={q} style="flex:1 1 200px" />
       <label class="cbx"><input type="checkbox" name="low" value="1" checked={onlyLow} data-autosubmit />فقط موجودی کم</label>
       <button class="btn btn-line btn-sm">جستجو</button>
+      <a class="btn btn-line" href="/admin/products/import">ورود گروهی (Excel / CSV)</a>
       <a class="btn btn-dark" href="/admin/products/new">+ محصول جدید</a>
     </form>
     <div class="scroll-x">
