@@ -268,15 +268,15 @@ const tabs = [['all', 'همه', cards.length], ['todo', 'نیاز به اقدا�
                     <span class="rv-sl">{v.label}{c.it.kind === 'update' && <span class="rv-chip k-create" style="margin-inline-start:6px">حجم جدید</span>}</span>
                     {v.asked ? (
                       <>
-                        <span class="rv-in"><input class="input en" name={`pp_${c.it.id}_${v.n}_price`} inputmode="decimal" placeholder="قیمت" aria-label={`قیمت ${v.label}`} data-pp-amount data-pp-required /><span class="rv-toman" data-pp-toman></span></span>
-                        <span class="rv-in"><input class="input en" name={`pp_${c.it.id}_${v.n}_cmp`} inputmode="decimal" placeholder="اختیاری" aria-label={`قیمت قبل از تخفیف ${v.label}`} data-pp-amount /><span class="rv-toman" data-pp-toman></span></span>
-                        <span class="rv-in"><input class="input en" name={`pp_${c.it.id}_${v.n}_stock`} inputmode="numeric" value={v.stock ?? ''} placeholder="۰" aria-label={`موجودی ${v.label}`} /></span>
+                        <span class="rv-in" data-l="قیمت *"><input class="input en" name={`pp_${c.it.id}_${v.n}_price`} inputmode="decimal" placeholder="قیمت" aria-label={`قیمت ${v.label}`} data-pp-amount data-pp-required /><span class="rv-toman" data-pp-toman></span></span>
+                        <span class="rv-in" data-l="قبل از تخفیف"><input class="input en" name={`pp_${c.it.id}_${v.n}_cmp`} inputmode="decimal" placeholder="اختیاری" aria-label={`قیمت قبل از تخفیف ${v.label}`} data-pp-amount /><span class="rv-toman" data-pp-toman></span></span>
+                        <span class="rv-in" data-l="موجودی"><input class="input en" name={`pp_${c.it.id}_${v.n}_stock`} inputmode="numeric" value={v.stock ?? ''} placeholder="۰" aria-label={`موجودی ${v.label}`} /></span>
                       </>
                     ) : (
                       <>
-                        <span class="rv-val">{num(v.price)}</span>
-                        <span class="rv-val mute">{typeof v.compareAt === 'number' ? num(v.compareAt) : '—'}</span>
-                        <span class="rv-val">{num(v.stock ?? 0)}</span>
+                        <span class="rv-val" data-l="قیمت">{num(v.price)}</span>
+                        <span class="rv-val mute" data-l="قبل از تخفیف">{typeof v.compareAt === 'number' ? num(v.compareAt) : '—'}</span>
+                        <span class="rv-val" data-l="موجودی">{num(v.stock ?? 0)}</span>
                       </>
                     )}
                   </>
@@ -514,6 +514,8 @@ const tabs = [['all', 'همه', cards.length], ['todo', 'نیاز به اقدا�
     .rv-choice { grid-template-columns: 1fr; }
     .rv-bar { flex-wrap: wrap; }
     .rv-sh { display: none; }
+    /* Without the column heads, each box carries its own name. */
+    .rv-in::before, .rv-val::before { content: attr(data-l); display: block; margin-bottom: 4px; font-size: 12px; font-weight: 600; color: #6E6163; }
     .rv-sl { grid-column: 1 / -1; padding-top: 4px; }
     .rv-diff { grid-template-columns: auto minmax(0, 1fr); }
     .rv-arrow { display: none; }
