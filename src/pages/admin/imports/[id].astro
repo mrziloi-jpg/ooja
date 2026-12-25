@@ -1,10 +1,13 @@
 ---
-// Review of one import batch: what changes on the site, photos, AI checks, then publish (or discard / undo).
+// Review of one import batch: each product is a card with its photos, prices, content and what is still missing
+// before it can be published. Publish (or discard / undo) at the bottom.
 import AdminLayout from '~/layouts/AdminLayout.astro';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, inArray } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
-import { PRICE_GUARD, publishBatch, undoBatch, type Change, type ItemData } from '~/lib/catalog-sync';
-import { IMAGE_ACCEPT } from '~/lib/media';
+import { applyChoices, needsInput, PRICE_GUARD, publishBatch, SyncError, undoBatch, type Change, type ItemData } from '~/lib/catalog-sync';
+import { categoryTree } from '~/lib/catalog';
+import { listCurrencies, TOMAN } from '~/lib/currency';
+import { deleteProductImage, IMAGE_ACCEPT } from '~/lib/media';
 import { fa, jalaliDate } from '~/lib/format';
 
 const id = Number(Astro.params.id);
@@ -17,237 +20,728 @@ if (Astro.request.method === 'POST') {
   try {
     const action = String(f.get('action'));
     if (action === 'publish') {
-      const { done, held } = await publishBatch(id, ids('choose'), ids('facts'), ids('price'));
-      const msg = `${fa(done)} مورد منتشر شد.${held.length ? ` منتشر نشد: ${held.join('؛ ')}` : ''}`;
+      // What was chosen on this page is saved first, so it is kept even for items not published this time.
+      const bad = await applyChoices(id, f);
+      const { done, hidden, held } = await publishBatch(id, ids('choose'), ids('facts'), ids('price'), f.get('hideNew') === 'on');
+      const msg = [
+        `${fa(done)} مورد منتشر شد.`,
+        hidden ? `${fa(hidden)} محصول جدید پنهان ساخته شد (بدون عکس یا به انتخاب شما)؛ از «محصولات» روشنش کنید.` : '',
+        held.length ? `منتشر نشد: ${held.join('؛ ')}` : '',
+        bad.length ? `ذخیره نشد: ${bad.join('؛ ')}` : '',
+      ].filter(Boolean).join(' ');
       return Astro.redirect(`/admin/imports/${id}?${done ? 'ok' : 'err'}=${encodeURIComponent(msg)}`, 303);
     }
     if (action === 'discard') {
       await db.update(s.importBatches).set({ status: 'discarded' }).where(eq(s.importBatches.id, id));
-      return Astro.redirect(`/admin/imports?ok=${encodeURIComponent('دسته کنار گذاشته شد؛ چیزی در سایت عوض نشد.')}`, 303);
+      // Photos uploaded for items that were never published would stay on the disk forever.
+      const left = await db.select({ photos: s.importItems.photos, published: s.importItems.published }).from(s.importItems).where(eq(s.importItems.batchId, id));
+      for (const it of left) if (!it.published) for (const b of it.photos) await deleteProductImage(b);
+      return Astro.redirect(`/admin/imports?ok=${encodeURIComponent('شیت کنار گذاشته شد؛ چیزی در سایت عوض نشد.')}`, 303);
     }
     if (action === 'undo') {
-      const n = await undoBatch(id);
-      return Astro.redirect(`/admin/imports/${id}?ok=${encodeURIComponent(`${fa(n)} تغییر بازگردانده شد (محصولات جدید پنهان شدند).`)}`, 303);
+      const { undone, kept } = await undoBatch(id);
+      const msg = `${fa(undone)} مورد بازگردانده شد (محصولات جدید پنهان شدند).${kept.length ? ` دست نخورد چون بعد از انتشار عوض شده بود: ${kept.join('؛ ')}` : ''}`;
+      return Astro.redirect(`/admin/imports/${id}?ok=${encodeURIComponent(msg)}`, 303);
     }
   } catch (e) {
-    error = e instanceof Error ? e.message : 'انجام نشد.';
-    console.error('[imports] action failed', e);
+    error = e instanceof SyncError ? e.message : 'انجام نشد؛ دوباره امتحان کنید.';
+    if (!(e instanceof SyncError)) console.error('[imports] action failed', e);
   }
 }
 
 const [batch] = await db.select().from(s.importBatches).where(eq(s.importBatches.id, id));
 if (!batch) return new Response(null, { status: 404 });
-const items = await db.select().from(s.importItems).where(eq(s.importItems.batchId, id)).orderBy(asc(s.importItems.line));
+const [items, currencies, cats, skinTypes, concerns, ingredients] = await Promise.all([
+  db.select().from(s.importItems).where(eq(s.importItems.batchId, id)).orderBy(asc(s.importItems.line)),
+  listCurrencies(),
+  db.select().from(s.categories),
+  db.select({ slug: s.skinTypes.slug, name: s.skinTypes.name, archived: s.skinTypes.archived }).from(s.skinTypes),
+  db.select({ id: s.concerns.id, name: s.concerns.name, archived: s.concerns.archived }).from(s.concerns),
+  db.select({ id: s.ingredients.id, name: s.ingredients.nameFa, archived: s.ingredients.archived }).from(s.ingredients),
+]);
+// Products edited on the site after the sheet was read: publishing would overwrite the newer values.
+const linked = items.filter((x) => x.productId && x.baseUpdatedAt && !x.published && (x.kind === 'update' || x.kind === 'hide'));
+const nowUpdated = linked.length ? await db.select({ id: s.products.id, updatedAt: s.products.updatedAt }).from(s.products).where(inArray(s.products.id, linked.map((x) => x.productId!))) : [];
+const staleIds = new Set(linked.filter((x) => {
+  const p = nowUpdated.find((y) => y.id === x.productId);
+  return !p || p.updatedAt.getTime() > x.baseUpdatedAt!.getTime() + 1000;
+}).map((x) => x.id));
+const leaves = categoryTree(cats).flatMap(({ main, subs }) => (subs.length ? subs.map((c) => ({ id: c.id, name: `${main.name} › ${c.name}` })) : [{ id: main.id, name: main.name }]));
+const OPTIONS = {
+  skin: skinTypes.filter((x) => !x.archived).map((x) => ({ value: x.slug, label: x.name })),
+  concern: concerns.filter((x) => !x.archived).map((x) => ({ value: String(x.id), label: x.name })),
+  ingredient: ingredients.filter((x) => !x.archived).map((x) => ({ value: String(x.id), label: x.name })),
+};
+const KIND_NAME = { skin: 'نوع پوست', concern: 'نگرانی', ingredient: 'ترکیب' };
 const open = batch.status === 'open';
 const anyPublished = items.some((x) => x.published);
-const by = (k: string) => items.filter((x) => x.kind === k);
-const groups: [string, string, typeof items][] = [
-  ['error', 'خطا (وارد نمی‌شوند؛ در شیت درست کنید و دوباره بارگذاری کنید)', by('error')],
-  ['create', 'محصولات جدید', by('create')],
-  ['update', 'تغییرات', by('update')],
-  ['hide', 'برداشتن از سایت', by('hide')],
-];
 const STATUS_FA: Record<string, string> = { open: 'در انتظار بررسی', published: 'منتشر شد', undone: 'بازگردانده شد', discarded: 'کنار گذاشته شد' };
-const quiet = [...by('unchanged'), ...by('skip')];
+const KIND_FA: Record<string, string> = { create: 'جدید', update: 'تغییر', hide: 'برداشتن از سایت', error: 'خطا' };
+const STATE_FA: Record<string, string> = { done: 'منتشر شد', error: 'وارد نمی‌شود', ready: 'آماده', todo: 'نیاز به اقدام', closed: '' };
+const catName = new Map(cats.map((c) => [c.id, c.name]));
+const skinName = new Map(skinTypes.map((x) => [x.slug, x.name]));
+const concernName = new Map(concerns.map((x) => [x.id, x.name]));
+const ingredientName = new Map(ingredients.map((x) => [x.id, x.name]));
+const curOf = (code?: string | null) => currencies.find((c) => c.code === code);
 const pctText = (p?: number) => (p === undefined ? '' : `${p > 0 ? '+' : ''}${Math.round(p * 100).toLocaleString('fa-IR')}٪`);
-const skus = items.filter((x) => (x.kind === 'create' || x.kind === 'update') && !x.published).map((x) => x.sku);
+const num = (n: number | null | undefined) => (n == null ? '—' : n.toLocaleString('fa-IR'));
+const isUrl = (u: string | null) => !!u && /^https?:\/\//.test(u);
+// AI-safety warnings are shown apart from routine notes (generated sku, toman preview).
+const isAiWarning = (w: string) => /ممنوع|ساختگی|INCI|اطمینان|منبع/.test(w);
+
+// One view model per card.
+const cards = items.filter((x) => x.kind !== 'unchanged' && x.kind !== 'skip').map((it) => {
+  const d = it.data as ItemData | null;
+  const changes = (it.changes as Change[]) ?? [];
+  const stale = staleIds.has(it.id);
+  const can = open && !it.published && it.kind !== 'error' && !stale;
+  const askCur = can && !!d?.ask?.currency;
+  const asked = new Set(can ? d?.ask?.sizes ?? [] : []);
+  const cur = curOf(d?.currency ?? d?.ask?.fixedCurrency);
+  const all = (d?.variants ?? []).map((v, n) => ({ ...v, n, asked: asked.has(n) }));
+  // New products list their sizes; updates list only sizes still waiting for a price (the rest is in the changes).
+  const sizes = it.kind === 'create' ? all : it.kind === 'update' ? all.filter((v) => v.asked) : [];
+  const diff = it.kind === 'update' || it.kind === 'hide' ? changes.filter((ch) => !sizes.some((v) => `size:${v.label}` === ch.field)) : [];
+  const content = d && it.kind === 'create' ? [
+    ['دسته', d.categoryId ? catName.get(d.categoryId) : undefined],
+    ['جمله‌ی کوتاه', d.fields.tagline],
+    ['توضیح', d.fields.description],
+    ['انواع پوست', d.skinTypes?.map((x) => skinName.get(x) ?? x).join('، ')],
+    ['نگرانی‌ها', d.concernIds?.map((x) => concernName.get(x) ?? '').filter(Boolean).join('، ')],
+    ['ترکیبات کلیدی', d.ingredientIds?.map((x) => ingredientName.get(x) ?? '').filter(Boolean).join('، ')],
+    ['روش مصرف', d.details.steps?.join(' · ')],
+    ['مشخصات', d.details.specs?.map((x) => `${x.label}: ${x.value}`).join(' · ')],
+    ['INCI', d.fields.inci],
+  ].filter((x): x is [string, string] => !!x[1]) : [];
+  const ai = it.warnings.filter(isAiWarning), notes = it.warnings.filter((w) => !isAiWarning(w));
+  const needsPrice = can && !!d?.ask && (d.ask.currency || d.ask.sizes.length > 0);
+  const askCat = can && !!d?.ask?.category;
+  const unknown = can ? d?.ask?.unknown ?? [] : [];
+  const state = it.published ? 'done' : it.kind === 'error' || stale ? 'error' : !open ? 'closed' : needsInput(d) || it.needsFacts || it.needsPriceOk ? 'todo' : 'ready';
+  const aiOpen = ai.some((w) => /ممنوع|ساختگی/.test(w));
+  return { it, d, can, stale, askCur, askCat, unknown, cur, sizes, diff, content, ai, notes, needsPrice, state, aiOpen };
+});
+const quiet = items.filter((x) => x.kind === 'unchanged' || x.kind === 'skip');
+const count = (st: string) => cards.filter((c) => c.state === st).length;
+const publishable = cards.filter((c) => c.can).length;
+const tabs = [['all', 'همه', cards.length], ['todo', 'نیاز به اقدام', count('todo')], ['ready', 'آماده', count('ready')], ['done', 'منتشر شده', count('done')], ['error', 'خطا', count('error')]]
+  .filter(([k, , n]) => k !== 'error' || Number(n) > 0); // every state can be reached by editing, except errors
 ---
 <AdminLayout title={`بررسی شیت #${fa(id)}`} section="imports">
   {error && <p class="flash err" role="alert">{error}</p>}
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+
+  <div class="rv-top">
     <a href="/admin/imports" class="rowbtn">→ همه‌ی شیت‌ها</a>
-    <span class="mute" style="font-size:13px"><span class="en">{batch.fileName}</span> · {jalaliDate(batch.createdAt)}</span>
+    <span class="rv-file"><span class="en">{batch.fileName}</span> · {jalaliDate(batch.createdAt)} · <span class:list={['st', open ? 's-ready' : 's-delivered']}>{STATUS_FA[batch.status] ?? batch.status}</span></span>
+    <span class="rv-actions">
+      {open && <form method="post"><input type="hidden" name="action" value="discard" /><button class="btn btn-line btn-sm">کنار گذاشتن این شیت</button></form>}
+      {anyPublished && batch.status !== 'undone' && <form method="post" data-confirm-undo><input type="hidden" name="action" value="undo" /><button class="btn btn-danger btn-sm">بازگرداندن تغییرات منتشرشده</button></form>}
+    </span>
   </div>
 
-  <section class="panel">
-    <div class="ph"><h2>خلاصه</h2>
-      <span style="display:flex;gap:8px;flex-wrap:wrap">
-        {open && <form method="post"><input type="hidden" name="action" value="discard" /><button class="rowbtn">کنار گذاشتن این دسته</button></form>}
-        {anyPublished && batch.status !== 'undone' && <form method="post" data-confirm-undo><input type="hidden" name="action" value="undo" /><button class="rowbtn" style="color:#A3261B">بازگرداندن همه‌ی تغییرات منتشرشده</button></form>}
-      </span>
-    </div>
-    <div class="pb" style="display:flex;gap:18px;flex-wrap:wrap;font-size:14px">
-      {[['create', 'جدید'], ['update', 'تغییر'], ['hide', 'برداشتن'], ['unchanged', 'بدون تغییر'], ['skip', 'رد شده (draft)'], ['error', 'خطا']].map(([k, l]) => <span><b>{fa(by(k).length)}</b> {l}</span>)}
-      <span class="mute">وضعیت: {STATUS_FA[batch.status] ?? batch.status}</span>
-    </div>
-  </section>
+  <div class="rv-kpis">
+    <button type="button" class="rv-kpi rv-kpi-todo" data-filter="todo"><span>نیاز به اقدام</span><b data-count="todo">{fa(count('todo'))}</b></button>
+    <button type="button" class="rv-kpi rv-kpi-ready" data-filter="ready"><span>آماده‌ی انتشار</span><b data-count="ready">{fa(count('ready'))}</b></button>
+    <button type="button" class="rv-kpi" data-filter="done"><span>منتشر شده</span><b data-count="done">{fa(count('done'))}</b></button>
+    <button type="button" class="rv-kpi rv-kpi-err" data-filter="error"><span>خطا در شیت</span><b>{fa(count('error'))}</b></button>
+  </div>
 
-  {open && skus.length > 0 && (
-    <section class="panel">
-      <div class="ph"><h2>عکس‌ها</h2></div>
-      <div class="pb" style="display:flex;flex-direction:column;gap:10px" data-imp-photos={JSON.stringify(skus)} data-imp-url={`/admin/imports/${id}/photos`}>
-        <p class="mute" style="margin:0;font-size:13px;line-height:1.9">همه‌ی عکس‌ها را با هم انتخاب کنید. نام فایل = کد محصول: <span class="en">ordinary-niacinamide-30ml.jpg</span> عکس اصلی، <span class="en">ordinary-niacinamide-30ml-2.jpg</span>، <span class="en">-3</span>… عکس‌های بعدی. با انتشار به محصول اضافه می‌شوند (اگر محصول عکس داشته باشد، بعد از عکس‌های فعلی).</p>
-        <label class="btn btn-line" style="cursor:pointer;align-self:flex-start">انتخاب عکس‌ها<input type="file" multiple accept={IMAGE_ACCEPT} class="sr-only" data-imp-files /></label>
-        <p aria-live="polite" class="mute" style="margin:0;font-size:13px" data-imp-status></p>
-      </div>
-    </section>
+  {open && publishable > 0 && (
+    <div class="rv-drop" data-drop-all data-imp-url={`/admin/imports/${id}/photos`}>
+      <span class="rv-drop-ico" aria-hidden="true">＋</span>
+      <span style="flex:1;min-width:200px">
+        <b>عکس همه‌ی محصولات را یکجا اینجا بکشید</b>
+        <span class="mute rv-small">نام فایل = کد محصول: <span class="en">sku.jpg</span> عکس اصلی، <span class="en">sku-2.jpg</span> و بعدی‌ها. یا عکس را روی کارت هر محصول بکشید.</span>
+      </span>
+      <label class="btn btn-line btn-sm" style="cursor:pointer">انتخاب عکس‌ها<input type="file" multiple accept={IMAGE_ACCEPT} class="sr-only" data-files-all /></label>
+      <p aria-live="polite" class="rv-small rv-drop-status" data-drop-status></p>
+    </div>
   )}
 
-  <form method="post" style="display:flex;flex-direction:column;gap:16px">
+  {cards.length > 0 && (
+    <div class="rv-tabs" role="tablist" aria-label="فیلتر محصولات">
+      {tabs.map(([k, l, n]) => (
+        <button type="button" role="tab" class="rv-tab" aria-selected={k === 'all' ? 'true' : 'false'} data-tab={k}>{l} <span data-tab-count={k}>{fa(Number(n))}</span></button>
+      ))}
+    </div>
+  )}
+
+  <form method="post" data-publish-form class="rv-list">
     <input type="hidden" name="action" value="publish" />
-    {groups.filter(([, , list]) => list.length).map(([kind, title, list]) => (
-      <section class="panel">
-        <div class="ph"><h2>{title} <span class="mute" style="font-weight:400">({fa(list.length)})</span></h2>
-          {open && kind !== 'error' && <label class="cbx" style="font-size:13px"><input type="checkbox" data-select-all={kind} />انتخاب همه</label>}
+    {cards.map((c) => (
+      <article class:list={['rv-card', `is-${c.state}`]} data-card={c.it.id} data-state={c.state} data-sku={c.it.sku}>
+        <div class="rv-photo">
+          {c.can ? (
+            <label class="rv-ph-main" title="افزودن عکس">
+              {c.it.photos[0] ? <img src={`${c.it.photos[0]}-480.webp`} alt="" width="120" height="150" data-cover /> : <span class="rv-ph-empty" data-cover-empty><span aria-hidden="true">＋</span>عکس</span>}
+              <input type="file" multiple accept={IMAGE_ACCEPT} class="sr-only" data-files-one aria-label={`افزودن عکس ${c.it.nameEn || c.it.sku}`} />
+            </label>
+          ) : (
+            <span class="rv-ph-main">{c.it.photos[0] ? <img src={`${c.it.photos[0]}-480.webp`} alt="" width="120" height="150" /> : <span class="rv-ph-empty">بدون عکس</span>}</span>
+          )}
+          <div class="rv-thumbs" data-thumbs>
+            {c.it.photos.map((b) => (
+              <span class="rv-thumb" data-base={b}><img src={`${b}-480.webp`} alt="" width="36" height="45" />{c.can && <button type="button" class="rv-x" data-remove-photo aria-label="حذف عکس">×</button>}</span>
+            ))}
+          </div>
+          {c.can && <span class="rv-small mute" data-photo-status></span>}
         </div>
-        <div class="pb" style="display:flex;flex-direction:column;gap:12px">
-          {list.map((it) => {
-            const changes = it.changes as Change[];
-            const d = it.data as ItemData | null;
-            const can = open && !it.published && kind !== 'error';
-            return (
-              <article class:list={['imp', { 'imp-err': kind === 'error', 'imp-done': it.published }]} data-kind={kind}>
-                <header class="imp-h">
-                  {can && <input type="checkbox" name="choose" value={it.id} checked={!it.needsFacts && !it.needsPriceOk} data-choose={kind} aria-label={`انتخاب ${it.sku}`} />}
-                  <span style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1">
-                    <span class="en" style="font-weight:700">{it.nameEn || d?.nameEn || it.sku}</span>
-                    <span class="mute" style="font-size:13px">{it.nameFa} · <span class="en">{it.sku}</span> · خط {fa(it.line)}</span>
-                  </span>
-                  {it.published && <span class="st s-delivered">منتشر شد</span>}
-                  {it.productId && <a class="rowbtn" href={`/admin/products/${it.productId}`} target="_blank">محصول</a>}
-                  {it.sourceUrl && /^https?:\/\//.test(it.sourceUrl) && <a class="rowbtn" href={it.sourceUrl} target="_blank" rel="noopener noreferrer">منبع</a>}
-                </header>
 
-                {it.errors.map((m) => <p class="imp-e">{m}</p>)}
+        <div class="rv-body">
+          <header class="rv-head">
+            {c.can && <input type="checkbox" class="rv-choose" name="choose" value={c.it.id} checked={c.state === 'ready'} data-choose aria-label={`انتشار ${c.it.nameEn || c.it.sku}`} />}
+            <span class="rv-title">
+              <span class="en rv-name">{c.it.nameEn || c.d?.nameEn || c.it.sku}</span>
+              <span class="mute rv-small">{c.it.nameFa ? `${c.it.nameFa} · ` : ''}<span class="en">{c.it.sku}</span> · ردیف {fa(c.it.line)}</span>
+            </span>
+            <span class="rv-chips">
+              <span class:list={['rv-chip', `k-${c.it.kind}`]}>{KIND_FA[c.it.kind] ?? c.it.kind}</span>
+              <span class="rv-chip rv-state" data-state-chip>{STATE_FA[c.state]}</span>
+            </span>
+          </header>
 
-                {changes.length > 0 && (
-                  <table class="imp-diff">
-                    <tbody>
-                      {changes.map((c) => (
-                        <tr class:list={{ 'imp-fact': c.fact, 'imp-big': c.pct !== undefined && Math.abs(c.pct) > PRICE_GUARD }}>
-                          <th scope="row">{c.label}{c.fact && <span class="imp-tag">اطلاعات</span>}</th>
-                          <td class="imp-from">{c.from}</td>
-                          <td aria-hidden="true">←</td>
-                          <td class="imp-to">{c.to}{c.pct !== undefined && <span class="imp-pct"> {pctText(c.pct)}</span>}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                )}
+          {c.state === 'error' && (
+            <div class="rv-errors">
+              <ul>{c.stale ? <li>این محصول بعد از بارگذاری شیت در سایت ویرایش شده است؛ انتشار، تغییرات تازه‌تر را پاک می‌کرد.</li> : c.it.errors.map((m) => <li>{m}</li>)}</ul>
+              <p class="rv-small">{c.stale ? 'شیت را دوباره بارگذاری کنید تا با وضعیت فعلی سایت مقایسه شود.' : 'در گوگل‌شیت درست کنید و فایل را دوباره بارگذاری کنید.'}</p>
+            </div>
+          )}
 
-                {it.photos.length > 0 && <div class="imp-ph">{it.photos.map((b) => <img src={`${b}-480.webp`} alt="" width="60" height="75" loading="lazy" />)}</div>}
-                <div class="imp-ph" data-photos-for={it.sku}></div>
+          {c.can && (
+            <ul class="rv-steps" aria-label="مراحل پیش از انتشار">
+              {c.askCat && <li data-step="category">دسته</li>}
+              {c.needsPrice && <li data-step="price">قیمت</li>}
+              <li data-step="photo" data-optional>{c.it.kind === 'create' ? 'عکس' : 'عکس جدید'} <span class="mute">{c.it.kind === 'create' ? '(بدون عکس، پنهان ساخته می‌شود)' : '(اختیاری)'}</span></li>
+              {c.it.needsFacts && <li data-step="facts">تأیید اطلاعات</li>}
+              {c.it.needsPriceOk && <li data-step="priceok">تأیید تغییر قیمت</li>}
+            </ul>
+          )}
 
-                {(it.confidence || it.aiNotes) && <p class="imp-ai">هوش مصنوعی: {it.confidence && <b>اطمینان {it.confidence}</b>}{it.aiNotes && ` · ${it.aiNotes}`}</p>}
-                {it.warnings.length > 0 && <ul class="imp-w">{it.warnings.map((m) => <li>{m}</li>)}</ul>}
+          {(c.askCat || c.unknown.length > 0) && (
+            <div class="rv-choices">
+              {c.askCat && (
+                <label class="rv-choice">
+                  <span class="rv-cl">دسته</span>
+                  <select class="input" name={`pp_${c.it.id}_cat`} data-pp-cat>
+                    <option value="">انتخاب کنید…</option>
+                    {leaves.map((l) => <option value={l.id}>{l.name}</option>)}
+                  </select>
+                </label>
+              )}
+              {c.unknown.length > 0 && <p class="rv-small mute" style="margin:0">این نام‌ها در سایت نیستند. مورد درست را انتخاب کنید یا بسازید؛ اگر «نادیده بگیر» بماند، اضافه نمی‌شود.</p>}
+              {c.unknown.map((u, n) => (
+                <div class="rv-choice" data-unknown>
+                  <span class="rv-cl">{KIND_NAME[u.kind]}: <b>«{u.name}»</b></span>
+                  <select class="input" name={`pp_${c.it.id}_u${n}`} aria-label={`${KIND_NAME[u.kind]} ${u.name}`} data-u-pick>
+                    <option value="">نادیده بگیر</option>
+                    <option value="new">+ ساخت «{u.name}»</option>
+                    <optgroup label="همان یکی از موارد سایت">
+                      {OPTIONS[u.kind].map((o) => <option value={o.value}>{o.label}</option>)}
+                    </optgroup>
+                  </select>
+                  <input class="input en" name={`pp_${c.it.id}_u${n}_en`} placeholder={u.kind === 'ingredient' ? 'نام لاتین، مثلاً Ascorbic Acid' : 'نامک لاتین، مثلاً dark-spots'} aria-label={`نام لاتین ${u.name}`} data-u-en hidden />
+                </div>
+              ))}
+            </div>
+          )}
 
-                {can && (it.needsFacts || it.needsPriceOk) && (
-                  <div class="imp-checks">
-                    {it.needsFacts && <label class="cbx"><input type="checkbox" name="facts" value={it.id} data-needs={it.id} />اطلاعات مشخص‌شده با «اطلاعات» (ترکیبات، حجم، ادعاها) را با بسته یا سایت برند چک کردم</label>}
-                    {it.needsPriceOk && <label class="cbx"><input type="checkbox" name="price" value={it.id} data-needs={it.id} />تغییر بزرگ قیمت (بیش از {fa(PRICE_GUARD * 100)}٪) یا تغییر ارز را تأیید می‌کنم</label>}
-                  </div>
-                )}
-              </article>
-            );
-          })}
+          {c.sizes.length > 0 && (
+            <div class="rv-prices" data-pp={c.it.id} data-rate={c.cur && c.cur.code !== TOMAN ? c.cur.rate ?? '' : ''}>
+              {c.askCur ? (
+                <fieldset class="rv-seg">
+                  <legend>ارز قیمت</legend>
+                  {currencies.map((cu) => (
+                    <label class:list={{ off: cu.code !== TOMAN && !cu.rate }}>
+                      <input type="radio" name={`pp_${c.it.id}_cur`} value={cu.code} data-rate={cu.code !== TOMAN ? cu.rate ?? '' : ''} disabled={cu.code !== TOMAN && !cu.rate} data-pp-cur />
+                      <span>{cu.name}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ) : (
+                <p class="rv-small mute" style="margin:0">ارز: <b style="color:#161415">{c.cur?.name ?? '—'}</b></p>
+              )}
+              {c.sizes.some((v) => v.asked) && <p class="rv-small mute" style="margin:0">قیمت تومانی نهایی با نرخ لحظه‌ی انتشار حساب می‌شود.</p>}
+              <div class="rv-sizes">
+                <span class="rv-sh">حجم</span><span class="rv-sh">قیمت</span><span class="rv-sh">قبل از تخفیف</span><span class="rv-sh">موجودی</span>
+                {c.sizes.map((v) => (
+                  <>
+                    <span class="rv-sl">{v.label}{c.it.kind === 'update' && <span class="rv-chip k-create" style="margin-inline-start:6px">حجم جدید</span>}</span>
+                    {v.asked ? (
+                      <>
+                        <span class="rv-in"><input class="input en" name={`pp_${c.it.id}_${v.n}_price`} inputmode="decimal" placeholder="قیمت" aria-label={`قیمت ${v.label}`} data-pp-amount data-pp-required /><span class="rv-toman" data-pp-toman></span></span>
+                        <span class="rv-in"><input class="input en" name={`pp_${c.it.id}_${v.n}_cmp`} inputmode="decimal" placeholder="اختیاری" aria-label={`قیمت قبل از تخفیف ${v.label}`} data-pp-amount /><span class="rv-toman" data-pp-toman></span></span>
+                        <span class="rv-in"><input class="input en" name={`pp_${c.it.id}_${v.n}_stock`} inputmode="numeric" value={v.stock ?? ''} placeholder="۰" aria-label={`موجودی ${v.label}`} /></span>
+                      </>
+                    ) : (
+                      <>
+                        <span class="rv-val">{num(v.price)}</span>
+                        <span class="rv-val mute">{typeof v.compareAt === 'number' ? num(v.compareAt) : '—'}</span>
+                        <span class="rv-val">{num(v.stock ?? 0)}</span>
+                      </>
+                    )}
+                  </>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {c.diff.length > 0 && (
+            <div class="rv-diff">
+              {c.diff.map((ch) => (
+                <div class:list={['rv-drow', { 'is-big': ch.pct !== undefined && Math.abs(ch.pct) > PRICE_GUARD }]}>
+                  <span class="rv-dl">{ch.label}{ch.fact && <span class="rv-tag">اطلاعات</span>}</span>
+                  <span class="rv-from">{ch.from}</span>
+                  <span class="rv-arrow" aria-hidden="true">←</span>
+                  <span class="rv-to">{ch.to}{ch.pct !== undefined && <span class="rv-pct"> {pctText(ch.pct)}</span>}</span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {c.content.length > 0 && (
+            <details class="rv-more">
+              <summary>محتوای صفحه‌ی محصول <span class="mute">({fa(c.content.length)} بخش)</span></summary>
+              <dl class="rv-content">
+                {c.content.map(([k, v]) => <><dt>{k}</dt><dd class:list={{ en: k === 'INCI' }}>{v}</dd></>)}
+              </dl>
+            </details>
+          )}
+
+          {(c.ai.length > 0 || c.it.confidence || c.it.aiNotes) && (
+            <details class="rv-more rv-ai" open={c.aiOpen}>
+              <summary>بررسی هوش مصنوعی {c.ai.length > 0 && <span class="rv-count">{fa(c.ai.length)} هشدار</span>}{c.it.confidence && <span class="mute"> · اطمینان {c.it.confidence}</span>}</summary>
+              <ul>
+                {c.ai.map((m) => <li>{m}</li>)}
+                {c.it.aiNotes && <li class="mute">یادداشت: {c.it.aiNotes}</li>}
+              </ul>
+            </details>
+          )}
+          {c.notes.length > 0 && <ul class="rv-notes">{c.notes.map((m) => <li>{m}</li>)}</ul>}
+
+          {c.can && (c.it.needsFacts || c.it.needsPriceOk) && (
+            <div class="rv-confirm">
+              {c.it.needsFacts && <label class="cbx"><input type="checkbox" name="facts" value={c.it.id} data-ok="facts" /><span>اطلاعات (ترکیبات، حجم، ادعاها) را با بسته یا سایت برند چک کردم{isUrl(c.it.sourceUrl) && <> — <a href={c.it.sourceUrl} target="_blank" rel="noopener noreferrer" class="rowbtn" style="font-size:13px">باز کردن منبع</a></>}</span></label>}
+              {c.it.needsPriceOk && <label class="cbx"><input type="checkbox" name="price" value={c.it.id} data-ok="priceok" />تغییر بزرگ قیمت (بیش از {fa(PRICE_GUARD * 100)}٪) یا تغییر ارز را تأیید می‌کنم</label>}
+            </div>
+          )}
+
+          {(c.it.productId || (!c.can && isUrl(c.it.sourceUrl))) && (
+            <p class="rv-small" style="margin:0;display:flex;gap:14px">
+              {c.it.productId && <a class="rowbtn" href={`/admin/products/${c.it.productId}`} target="_blank">ویرایش محصول</a>}
+              {!c.can && isUrl(c.it.sourceUrl) && <a class="rowbtn" href={c.it.sourceUrl} target="_blank" rel="noopener noreferrer">منبع</a>}
+            </p>
+          )}
         </div>
-      </section>
+      </article>
     ))}
 
+    <p class="rv-empty mute" data-empty hidden>موردی در این فیلتر نیست.</p>
+
     {quiet.length > 0 && (
-      <details class="panel">
-        <summary class="ph" style="cursor:pointer"><h2>بدون تغییر یا رد شده <span class="mute" style="font-weight:400">({fa(quiet.length)})</span></h2></summary>
-        <div class="pb" style="display:flex;flex-direction:column;gap:6px;font-size:13px">
-          {quiet.map((it) => <span><span class="en">{it.sku}</span> · {it.nameFa || it.nameEn} <span class="mute">{it.kind === 'skip' ? `— ${it.warnings[0] ?? 'draft'}` : '— بدون تغییر'}</span></span>)}
-        </div>
+      <details class="panel rv-quiet">
+        <summary>بدون تغییر یا رد شده <span class="mute">({fa(quiet.length)})</span></summary>
+        <ul>{quiet.map((it) => <li><span class="en">{it.sku}</span> · {it.nameFa || it.nameEn} <span class="mute">— {it.kind === 'skip' ? it.warnings[0] ?? 'draft' : 'بدون تغییر'}</span></li>)}</ul>
       </details>
     )}
 
-    {open && (by('create').length + by('update').length + by('hide').length) > 0 && (
-      <div class="panel pb" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;position:sticky;bottom:0;z-index:5">
-        <button class="btn btn-dark">انتشار موارد انتخاب‌شده</button>
-        <span class="mute" style="font-size:13px">موارد دارای «اطلاعات» یا تغییر بزرگ قیمت فقط با زدن تیک تأییدشان منتشر می‌شوند. بعد از انتشار، همه را می‌توانید یکجا بازگردانید.</span>
+    {open && publishable > 0 && (
+      <div class="rv-bar">
+        <span class="rv-bar-text" aria-live="polite"><b data-bar-chosen>—</b><span class="rv-small rv-bar-note" data-bar-note></span></span>
+        {cards.some((c) => c.can && c.it.kind === 'create') && <label class="rv-hide"><input type="checkbox" name="hideNew" />محصولات جدید پنهان ساخته شوند</label>}
+        <button class="btn btn-dark" data-publish>انتشار</button>
       </div>
     )}
   </form>
 </AdminLayout>
 
 <style>
-  .imp { border: 1px solid #F6DCE2; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #FFFFFF; }
-  .imp-err { border-color: #A3261B; }
-  .imp-done { opacity: .7; }
-  .imp-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .imp-h input[type=checkbox] { width: 20px; height: 20px; flex: 0 0 auto; }
-  .imp-e { margin: 0; font-size: 13px; color: #A3261B; }
-  .imp-diff { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .imp-diff th, .imp-diff td { padding: 6px 8px; border-top: 1px solid #F8E1E6; text-align: start; vertical-align: top; }
-  .imp-diff th { font-weight: 600; white-space: nowrap; width: 1%; }
-  .imp-from { color: #756A6C; text-decoration: line-through; max-width: 340px; }
-  .imp-to { font-weight: 600; max-width: 340px; }
-  .imp-pct { color: #6E6163; font-weight: 400; }
-  .imp-big .imp-pct { color: #A3261B; font-weight: 700; }
-  .imp-fact th { color: #161415; }
-  .imp-tag { margin-inline-start: 6px; font-size: 11px; font-weight: 600; padding: 1px 6px; background: #FDE8ED; }
-  .imp-ph { display: flex; gap: 6px; flex-wrap: wrap; }
-  .imp-ph:empty { display: none; }
-  .imp-ph img { width: 60px; height: 75px; object-fit: cover; border: 1px solid #F6DCE2; }
-  .imp-ai { margin: 0; font-size: 13px; color: #4F4648; }
-  .imp-w { margin: 0; padding-inline-start: 18px; font-size: 12px; color: #6E6163; display: flex; flex-direction: column; gap: 2px; }
-  .imp-checks { display: flex; flex-direction: column; gap: 6px; padding: 10px; background: #FDE8ED; }
+  .rv-top { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
+  .rv-file { font-size: 13px; color: #6E6163; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rv-actions { margin-inline-start: auto; display: flex; gap: 8px; }
+  .rv-small { font-size: 12px; line-height: 1.8; }
+
+  .rv-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .rv-kpi { background: #FFFFFF; border: 1px solid #F6DCE2; border-top: 3px solid #E3C7CE; padding: 14px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: start; font-size: 13px; font-weight: 600; color: #6E6163; }
+  .rv-kpi b { font-size: 28px; color: #161415; line-height: 1.2; }
+  .rv-kpi:hover { border-color: #161415; }
+  .rv-kpi-todo { border-top-color: #C98A1B; }
+  .rv-kpi-ready { border-top-color: #2F6B3F; }
+  .rv-kpi-err { border-top-color: #A3261B; }
+  .rv-kpi-err b { color: #A3261B; }
+
+  .rv-drop { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 18px; background: #FFFFFF; border: 1.5px dashed #E3C7CE; transition: border-color .15s, background .15s; }
+  .rv-drop.is-over { border-color: #161415; background: #FFF7F9; }
+  .rv-drop b { display: block; font-size: 14px; }
+  .rv-drop-ico { width: 40px; height: 40px; display: grid; place-items: center; background: #FDE8ED; font-size: 20px; flex: 0 0 auto; }
+  .rv-drop-status { flex-basis: 100%; margin: 0; }
+  .rv-drop-status:empty { display: none; }
+
+  .rv-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .rv-tab { min-height: 36px; padding: 0 14px; border: 1px solid #E3C7CE; background: #FFFFFF; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .rv-tab span { color: #6E6163; font-weight: 400; margin-inline-start: 4px; }
+  .rv-tab[aria-selected=true] { background: #161415; border-color: #161415; color: #FFFFFF; }
+  .rv-tab[aria-selected=true] span { color: #FCC7D5; }
+
+  .rv-list { display: flex; flex-direction: column; gap: 12px; }
+  .rv-card { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; padding: 18px; background: #FFFFFF; border: 1px solid #F6DCE2; border-inline-start: 4px solid #E3C7CE; }
+  .rv-card.is-ready { border-inline-start-color: #2F6B3F; }
+  .rv-card.is-todo { border-inline-start-color: #C98A1B; }
+  .rv-card.is-error { border-inline-start-color: #A3261B; }
+  .rv-card.is-done { border-inline-start-color: #6E6163; opacity: .75; }
+  .rv-card.is-over { outline: 2px dashed #161415; outline-offset: -6px; }
+  .rv-card[hidden] { display: none; }
+
+  .rv-photo { display: flex; flex-direction: column; gap: 6px; }
+  .rv-ph-main { display: block; width: 120px; aspect-ratio: 4 / 5; background: #FAF3F5; border: 1px solid #F6DCE2; overflow: hidden; position: relative; }
+  label.rv-ph-main { cursor: pointer; }
+  label.rv-ph-main:hover { border-color: #161415; }
+  label.rv-ph-main:focus-within { outline: 2px solid #161415; outline-offset: 2px; }
+  .rv-ph-main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rv-ph-empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 600; color: #6E6163; }
+  .rv-ph-empty span { font-size: 22px; line-height: 1; }
+  .rv-thumbs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rv-thumbs:empty { display: none; }
+  .rv-thumb { position: relative; display: block; width: 36px; height: 45px; }
+  .rv-thumb img { width: 100%; height: 100%; object-fit: cover; border: 1px solid #F6DCE2; display: block; }
+  .rv-x { position: absolute; top: -6px; inset-inline-end: -6px; width: 18px; height: 18px; border-radius: 50%; border: 0; background: #161415; color: #FFFFFF; font-size: 12px; line-height: 18px; padding: 0; }
+
+  .rv-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .rv-head { display: flex; align-items: flex-start; gap: 12px; }
+  .rv-choose { width: 20px; height: 20px; margin: 3px 0 0; accent-color: #161415; flex: 0 0 auto; }
+  .rv-title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .rv-name { font-weight: 700; font-size: 15px; }
+  .rv-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .rv-chip { font-size: 12px; font-weight: 700; padding: 2px 9px; border: 1px solid #E3C7CE; white-space: nowrap; }
+  .rv-chip.k-create { background: #FDE8ED; border-color: #FDE8ED; }
+  .rv-chip.k-hide, .rv-chip.k-error { color: #A3261B; border-color: #A3261B; }
+  .rv-state:empty { display: none; }
+  .is-ready .rv-state { background: #E6F1E9; border-color: #E6F1E9; color: #2F6B3F; }
+  .is-todo .rv-state { background: #FBF0DC; border-color: #FBF0DC; color: #8A5A00; }
+  .is-error .rv-state { background: #A3261B; border-color: #A3261B; color: #FFFFFF; }
+
+  .rv-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px 18px; flex-wrap: wrap; font-size: 13px; font-weight: 600; }
+  .rv-steps li { display: inline-flex; align-items: center; gap: 6px; color: #6E6163; }
+  .rv-steps li::before { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #C9B5BA; box-sizing: border-box; display: grid; place-items: center; font-size: 11px; }
+  .rv-steps li.is-done { color: #2F6B3F; }
+  .rv-steps li.is-done::before { content: '✓'; border-color: #2F6B3F; background: #2F6B3F; color: #FFFFFF; }
+  .rv-steps li.is-missing { color: #8A5A00; }
+  .rv-steps li.is-missing::before { border-color: #C98A1B; }
+
+  .rv-errors { background: #FBEAE8; padding: 10px 14px; color: #A3261B; font-size: 13px; }
+  .rv-errors ul { margin: 0; padding-inline-start: 18px; }
+  .rv-errors p { margin: 6px 0 0; color: #6E1A12; }
+
+  .rv-choices { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #FFF8EC; border: 1px solid #F3DFB5; font-size: 13px; }
+  .rv-choice { display: grid; grid-template-columns: minmax(140px, max-content) minmax(0, 260px) minmax(0, 220px); gap: 8px; align-items: center; justify-content: start; }
+  .rv-cl { font-weight: 600; }
+  .rv-choice .input { min-height: 38px; }
+  .rv-choice .input.is-missing { border-color: #C98A1B; }
+  .rv-hide { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #FCC7D5; cursor: pointer; white-space: nowrap; }
+  .rv-hide input { width: 16px; height: 16px; accent-color: #FFFFFF; margin: 0; }
+  .rv-prices { display: flex; flex-direction: column; gap: 12px; padding: 14px; background: #FAFAF8; border: 1px solid #F1E6E9; }
+  .rv-seg { border: 0; padding: 0; margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rv-seg legend { float: right; font-size: 13px; font-weight: 600; margin-inline-end: 8px; padding: 0; line-height: 34px; }
+  .rv-seg label { cursor: pointer; position: relative; }
+  .rv-seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .rv-seg span { display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border: 1px solid #E3C7CE; background: #FFFFFF; font-size: 13px; font-weight: 600; }
+  .rv-seg input:checked + span { background: #161415; border-color: #161415; color: #FFFFFF; }
+  .rv-seg input:focus-visible + span { outline: 2px solid #161415; outline-offset: 2px; }
+  .rv-seg .off span { opacity: .45; cursor: not-allowed; }
+  .rv-seg.is-missing span { border-color: #C98A1B; }
+  .rv-sizes { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 200px) minmax(0, 200px) 90px; justify-content: start; gap: 8px 10px; align-items: start; font-size: 13px; }
+  .rv-sh { font-size: 12px; color: #6E6163; font-weight: 600; }
+  .rv-sl { font-weight: 600; padding-top: 9px; }
+  .rv-val { padding-top: 9px; font-weight: 600; }
+  .rv-in { display: flex; flex-direction: column; gap: 2px; }
+  .rv-in .input { min-height: 38px; text-align: left; }
+  .rv-in .input.is-missing { border-color: #C98A1B; }
+  .rv-toman { font-size: 11px; color: #6E6163; }
+  .rv-toman:empty { display: none; }
+
+  .rv-diff { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); font-size: 13px; border-top: 1px solid #F8E1E6; }
+  .rv-drow { display: contents; }
+  .rv-drow > span { padding: 7px 8px; border-bottom: 1px solid #F8E1E6; }
+  .rv-dl { font-weight: 600; white-space: nowrap; }
+  .rv-from { color: #756A6C; text-decoration: line-through; overflow-wrap: anywhere; }
+  .rv-arrow { color: #C9B5BA; }
+  .rv-to { font-weight: 600; overflow-wrap: anywhere; }
+  .rv-pct { color: #6E6163; font-weight: 400; }
+  .is-big > span { background: #FBEAE8; }
+  .is-big .rv-pct { color: #A3261B; font-weight: 700; }
+  .rv-tag { margin-inline-start: 6px; font-size: 11px; font-weight: 600; padding: 1px 6px; background: #FDE8ED; }
+
+  .rv-more { border: 1px solid #F1E6E9; font-size: 13px; }
+  .rv-more summary { cursor: pointer; padding: 9px 12px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 6px; }
+  .rv-more summary::-webkit-details-marker { display: none; }
+  .rv-more summary::before { content: '‹'; display: inline-block; transition: transform .15s; font-size: 16px; line-height: 1; }
+  .rv-more[open] summary::before { transform: rotate(-90deg); }
+  .rv-content { margin: 0; padding: 4px 14px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; }
+  .rv-content dt { color: #6E6163; font-weight: 600; white-space: nowrap; }
+  .rv-content dd { margin: 0; line-height: 1.9; overflow-wrap: anywhere; }
+  .rv-ai { border-color: #F3DFB5; background: #FFFBF2; }
+  .rv-ai ul { margin: 0; padding: 0 30px 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .rv-count { font-size: 11px; font-weight: 700; padding: 1px 7px; background: #C98A1B; color: #FFFFFF; }
+  .rv-notes { margin: 0; padding-inline-start: 18px; font-size: 12px; color: #6E6163; }
+
+  .rv-confirm { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; background: #FDE8ED; }
+  .rv-confirm .cbx { font-size: 13px; font-weight: 600; align-items: flex-start; }
+  .rv-confirm .cbx input { margin-top: 4px; flex: 0 0 auto; }
+
+  .rv-empty { text-align: center; padding: 30px; margin: 0; background: #FFFFFF; border: 1px solid #F6DCE2; }
+  .rv-quiet summary { cursor: pointer; padding: 14px 20px; font-weight: 700; font-size: 14px; }
+  .rv-quiet ul { margin: 0; padding: 0 38px 16px 20px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+
+  .rv-bar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: #161415; color: #FFFFFF; box-shadow: 0 -12px 24px -18px rgba(22,20,21,.5); }
+  .rv-bar-text { flex: 1; display: flex; flex-direction: column; }
+  .rv-bar-note { color: #FCC7D5; }
+  .rv-bar .btn-dark { background: #FFFFFF; color: #161415; border-color: #FFFFFF; min-width: 160px; }
+  .rv-bar .btn-dark:hover { background: #FDE8ED; }
+
+  @media (max-width: 860px) {
+    .rv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .rv-kpi { padding: 12px 14px; }
+    .rv-actions { margin-inline-start: 0; }
+    .rv-card { grid-template-columns: 76px minmax(0, 1fr); gap: 10px 12px; padding: 14px; align-items: start; }
+    .rv-ph-main { width: 76px; }
+    .rv-head { flex-wrap: wrap; }
+    .rv-chips { width: 100%; justify-content: flex-start; }
+    /* The photo sits beside the title and steps; everything below uses the card's full width. */
+    .rv-body { display: contents; }
+    .rv-photo { grid-row: span 2; }
+    .rv-head, .rv-steps { grid-column: 2; }
+    .rv-body > :not(.rv-head):not(.rv-steps) { grid-column: 1 / -1; }
+    .rv-sizes { grid-template-columns: 1fr 1fr 80px; }
+    .rv-choice { grid-template-columns: 1fr; }
+    .rv-bar { flex-wrap: wrap; }
+    .rv-sh { display: none; }
+    .rv-sl { grid-column: 1 / -1; padding-top: 4px; }
+    .rv-diff { grid-template-columns: auto minmax(0, 1fr); }
+    .rv-arrow { display: none; }
+    .rv-from, .rv-to { grid-column: 2; }
+    .rv-dl { grid-row: span 2; }
+    .rv-bar { padding: 12px 14px; }
+    .rv-bar .btn-dark { min-width: 0; }
+  }
 </style>
 
 <script>
-  // "Select all" per group; ticking a confirmation also selects its item.
-  document.querySelectorAll<HTMLInputElement>('[data-select-all]').forEach((all) => all.addEventListener('change', () => {
-    document.querySelectorAll<HTMLInputElement>(`[data-choose="${all.dataset.selectAll}"]`).forEach((c) => { c.checked = all.checked; });
+  const fa = (n: number) => n.toLocaleString('fa-IR');
+  const toEn = (v: string) => v.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[,٬\s]/g, '').replace('٫', '.');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+
+  // ---- Each card's state: what is still missing before it can be published.
+  const refresh = (card: HTMLElement) => {
+    const choose = card.querySelector<HTMLInputElement>('[data-choose]');
+    if (!choose) return; // published, error or closed batch
+    const step = (k: string, done: boolean) => {
+      const li = card.querySelector(`[data-step="${k}"]`);
+      li?.classList.toggle('is-done', done);
+      li?.classList.toggle('is-missing', !done && !li.hasAttribute('data-optional'));
+    };
+    const seg = card.querySelector('.rv-seg');
+    const curOk = !seg || !!seg.querySelector('input:checked');
+    seg?.classList.toggle('is-missing', !curOk);
+    let pricesOk = true;
+    card.querySelectorAll<HTMLInputElement>('[data-pp-required]').forEach((inp) => {
+      const ok = Number(toEn(inp.value)) > 0;
+      inp.classList.toggle('is-missing', !ok);
+      if (!ok) pricesOk = false;
+    });
+    const facts = card.querySelector<HTMLInputElement>('[data-ok="facts"]');
+    const priceOk = card.querySelector<HTMLInputElement>('[data-ok="priceok"]');
+    const cat = card.querySelector<HTMLSelectElement>('[data-pp-cat]');
+    const catOk = !cat || !!cat.value;
+    cat?.classList.toggle('is-missing', !catOk);
+    step('category', catOk);
+    // "+ ساخت" needs the Latin name for the new entry's address.
+    card.querySelectorAll<HTMLElement>('[data-unknown]').forEach((row) => {
+      row.querySelector<HTMLInputElement>('[data-u-en]')!.hidden = row.querySelector<HTMLSelectElement>('[data-u-pick]')!.value !== 'new';
+    });
+    step('price', curOk && pricesOk);
+    step('photo', !!card.querySelector('[data-thumbs] img'));
+    step('facts', !facts || facts.checked);
+    step('priceok', !priceOk || priceOk.checked);
+    const ready = catOk && curOk && pricesOk && (!facts || facts.checked) && (!priceOk || priceOk.checked);
+    const was = card.dataset.state;
+    card.dataset.state = ready ? 'ready' : 'todo';
+    card.classList.toggle('is-ready', ready);
+    card.classList.toggle('is-todo', !ready);
+    card.querySelector('[data-state-chip]')!.textContent = ready ? 'آماده' : 'نیاز به اقدام';
+    // Becoming ready selects the card for publishing (it can still be unticked).
+    if (ready && was !== 'ready') choose.checked = true;
+  };
+
+  // ---- Counters, filter tabs and the publish bar.
+  const publishBtn = document.querySelector<HTMLButtonElement>('[data-publish]');
+  const summary = () => {
+    const by = (st: string) => cards.filter((c) => c.dataset.state === st).length;
+    for (const st of ['todo', 'ready', 'done']) {
+      document.querySelectorAll(`[data-count="${st}"], [data-tab-count="${st}"]`).forEach((el) => { el.textContent = fa(by(st)); });
+    }
+    const chosen = cards.filter((c) => c.querySelector<HTMLInputElement>('[data-choose]')?.checked);
+    const blocked = chosen.filter((c) => c.dataset.state !== 'ready').length;
+    const ok = chosen.length - blocked;
+    const head = document.querySelector('[data-bar-chosen]'), note = document.querySelector('[data-bar-note]');
+    if (head) head.textContent = ok ? `${fa(ok)} محصول آماده‌ی انتشار` : chosen.length ? 'محصول انتخاب‌شده هنوز کامل نیست' : 'محصولی برای انتشار انتخاب نشده';
+    if (note) note.textContent = blocked ? `${fa(blocked)} مورد انتخاب‌شده کامل نیست و منتشر نمی‌شود؛ قیمت‌هایی که وارد کرده‌اید ذخیره می‌شود.` : 'بعد از انتشار، همه را می‌توانید یکجا بازگردانید.';
+    if (publishBtn) { publishBtn.textContent = ok ? `انتشار ${fa(ok)} محصول` : 'ذخیره‌ی قیمت‌ها'; }
+  };
+
+  let filter = 'all';
+  const applyFilter = () => {
+    let shown = 0;
+    cards.forEach((c) => { const on = filter === 'all' || c.dataset.state === filter; c.hidden = !on; if (on) shown++; });
+    const empty = document.querySelector<HTMLElement>('[data-empty]');
+    if (empty) empty.hidden = shown > 0;
+    document.querySelectorAll<HTMLElement>('[data-tab]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === filter)));
+  };
+  document.querySelectorAll<HTMLElement>('[data-tab]').forEach((t) => t.addEventListener('click', () => { filter = t.dataset.tab!; applyFilter(); }));
+  document.querySelectorAll<HTMLElement>('[data-filter]').forEach((k) => k.addEventListener('click', () => {
+    filter = filter === k.dataset.filter ? 'all' : k.dataset.filter!;
+    applyFilter();
   }));
-  document.querySelectorAll<HTMLInputElement>('[data-needs]').forEach((c) => c.addEventListener('change', () => {
-    if (!c.checked) return;
-    const choose = document.querySelector<HTMLInputElement>(`[name="choose"][value="${c.dataset.needs}"]`);
-    if (choose) choose.checked = true;
-  }));
-  document.querySelector<HTMLFormElement>('[data-confirm-undo]')?.addEventListener('submit', (e) => {
-    const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
-    // Two clicks instead of a browser dialog: the first arms the button.
-    if (btn.dataset.armed !== '1') { e.preventDefault(); btn.dataset.armed = '1'; btn.textContent = 'برای بازگرداندن دوباره بزنید'; }
+
+  // ---- Prices: live toman value for foreign currencies (lib/currency.ts rule: round up to 10,000).
+  const tomans = (box: HTMLElement) => {
+    const picked = box.querySelector<HTMLInputElement>('[data-pp-cur]:checked');
+    const rate = Number(picked ? picked.dataset.rate : box.dataset.rate) || 0;
+    box.querySelectorAll<HTMLInputElement>('[data-pp-amount]').forEach((inp) => {
+      const n = Number(toEn(inp.value));
+      inp.parentElement!.querySelector('[data-pp-toman]')!.textContent = rate && n > 0 ? `≈ ${fa(Math.ceil(Math.round(n * rate * 100) / 100 / 10000) * 10000)} تومان` : '';
+    });
+  };
+  document.querySelectorAll<HTMLElement>('[data-pp]').forEach(tomans);
+
+  // A card that changes state stays visible until the filter changes, so it doesn't vanish while being edited.
+  const form = document.querySelector<HTMLFormElement>('[data-publish-form]');
+  const onEdit = (e: Event) => {
+    const t = e.target as HTMLElement;
+    const box = t.closest<HTMLElement>('[data-pp]');
+    if (box) tomans(box);
+    const card = t.closest<HTMLElement>('[data-card]');
+    if (card) refresh(card);
+    summary();
+  };
+  form?.addEventListener('input', onEdit);
+  form?.addEventListener('change', onEdit);
+  // Enter in a box would publish; only the button does.
+  form?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault(); });
+
+  // ---- Photos: one request per file; on a card (click or drop) or all at once, matched by file name.
+  const url = document.querySelector<HTMLElement>('[data-imp-url]')?.dataset.impUrl ?? `${location.pathname}/photos`;
+  const isImage = (f: File) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|avif)$/i.test(f.name);
+  const setCover = (card: HTMLElement) => {
+    const main = card.querySelector<HTMLElement>('label.rv-ph-main');
+    if (!main) return;
+    const first = card.querySelector<HTMLElement>('[data-thumbs] [data-base]')?.dataset.base;
+    main.querySelector('[data-cover], [data-cover-empty]')?.remove();
+    if (first) {
+      const img = Object.assign(document.createElement('img'), { src: `${first}-480.webp`, alt: '', width: 120, height: 150 });
+      img.setAttribute('data-cover', '');
+      main.prepend(img);
+    } else {
+      const span = Object.assign(document.createElement('span'), { className: 'rv-ph-empty', innerHTML: '<span aria-hidden="true">＋</span>عکس' });
+      span.setAttribute('data-cover-empty', '');
+      main.prepend(span);
+    }
+    refresh(card);
+  };
+  const addThumb = (card: HTMLElement, base: string) => {
+    const span = document.createElement('span');
+    span.className = 'rv-thumb';
+    span.dataset.base = base;
+    span.innerHTML = '<img alt="" width="36" height="45"><button type="button" class="rv-x" data-remove-photo aria-label="حذف عکس">×</button>';
+    span.querySelector('img')!.src = `${base}-480.webp`;
+    card.querySelector('[data-thumbs]')!.append(span);
+    setCover(card);
+  };
+  const upload = async (card: HTMLElement, file: File) => {
+    const body = new FormData();
+    body.append('sku', card.dataset.sku!);
+    body.append('image', file);
+    const res = await fetch(url, { method: 'POST', body });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error ?? 'ناموفق');
+    addThumb(card, data.base);
+  };
+  const uploadToCard = async (card: HTMLElement, files: File[]) => {
+    const status = card.querySelector<HTMLElement>('[data-photo-status]');
+    const errors: string[] = [];
+    for (const [i, file] of files.entries()) {
+      if (status) status.textContent = `بارگذاری ${fa(i + 1)} از ${fa(files.length)}…`;
+      try { await upload(card, file); } catch (e) { errors.push(`${file.name}: ${(e as Error).message}`); }
+    }
+    if (status) status.textContent = errors.join('؛ ');
+    summary();
+  };
+  cards.forEach((card) => {
+    const input = card.querySelector<HTMLInputElement>('[data-files-one]');
+    if (!input) return;
+    input.addEventListener('change', async () => { const files = [...(input.files ?? [])]; input.value = ''; await uploadToCard(card, files); });
+    card.addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); card.classList.add('is-over'); } });
+    card.addEventListener('dragleave', (e) => { if (!card.contains(e.relatedTarget as Node)) card.classList.remove('is-over'); });
+    card.addEventListener('drop', async (e) => {
+      if (!e.dataTransfer?.files.length) return;
+      e.preventDefault();
+      card.classList.remove('is-over');
+      await uploadToCard(card, [...e.dataTransfer.files].filter(isImage));
+    });
+  });
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-remove-photo]');
+    if (!btn) return;
+    e.preventDefault();
+    const thumb = btn.closest<HTMLElement>('[data-base]')!, card = btn.closest<HTMLElement>('[data-card]')!;
+    btn.disabled = true;
+    const res = await fetch(url, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ itemId: Number(card.dataset.card), base: thumb.dataset.base }) }).catch(() => null);
+    if (res?.ok) { thumb.remove(); setCover(card); summary(); return; }
+    btn.disabled = false;
+    const st = card.querySelector('[data-photo-status]');
+    if (st) st.textContent = 'حذف عکس انجام نشد.';
   });
 
-  // Photos: match each file to an item by its sku ("<sku>.jpg", "<sku>-2.jpg"), upload one per request.
-  const box = document.querySelector<HTMLElement>('[data-imp-photos]');
-  const input = document.querySelector<HTMLInputElement>('[data-imp-files]');
-  const status = document.querySelector<HTMLElement>('[data-imp-status]');
-  const skus: string[] = box ? JSON.parse(box.dataset.impPhotos!) : [];
-  const fa = (n: number) => n.toLocaleString('fa-IR');
+  // All at once: "<sku>.jpg" is the cover, "<sku>-2.jpg"… the next ones.
+  const drop = document.querySelector<HTMLElement>('[data-drop-all]');
+  const dropStatus = document.querySelector<HTMLElement>('[data-drop-status]');
+  const bySku = new Map(cards.filter((c) => c.querySelector('[data-files-one]')).map((c) => [c.dataset.sku!, c]));
   const match = (name: string) => {
     const base = name.toLowerCase().replace(/\.[a-z0-9]+$/, '').trim();
-    // Longest sku first, so "brand-x-30ml" is not taken for "brand-x-30ml-2".
-    for (const sku of [...skus].sort((a, b) => b.length - a.length)) {
+    for (const sku of [...bySku.keys()].sort((a, b) => b.length - a.length)) { // longest first: "x-30ml" is not "x-30ml-2"
       if (base === sku) return { sku, order: 1 };
       const m = base.startsWith(sku + '-') && base.slice(sku.length + 1).match(/^(\d{1,2})$/);
       if (m) return { sku, order: Number(m[1]) };
     }
     return null;
   };
-  input?.addEventListener('change', async () => {
-    const files = [...(input.files ?? [])].map((file) => ({ file, m: match(file.name) }));
+  const uploadAll = async (list: File[]) => {
+    const files = list.filter(isImage).map((file) => ({ file, m: match(file.name) }));
     const unmatched = files.filter((x) => !x.m).map((x) => x.file.name);
     const queue = files.filter((x) => x.m).sort((a, b) => a.m!.sku.localeCompare(b.m!.sku) || a.m!.order - b.m!.order);
-    input.disabled = true;
     const errors: string[] = [];
     let done = 0;
     for (const [i, x] of queue.entries()) {
-      status!.textContent = `در حال بارگذاری ${fa(i + 1)} از ${fa(queue.length)}…`;
-      const body = new FormData();
-      body.append('sku', x.m!.sku);
-      body.append('image', x.file);
-      try {
-        const res = await fetch(box!.dataset.impUrl!, { method: 'POST', body });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) { errors.push(`${x.file.name}: ${data.error ?? 'ناموفق'}`); continue; }
-        const img = document.createElement('img');
-        img.src = `${data.base}-480.webp`; img.alt = ''; img.width = 60; img.height = 75;
-        document.querySelector(`[data-photos-for="${CSS.escape(x.m!.sku)}"]`)?.append(img);
-        done++;
-      } catch {
-        errors.push(`${x.file.name}: اتصال برقرار نشد`);
-      }
+      dropStatus!.textContent = `در حال بارگذاری ${fa(i + 1)} از ${fa(queue.length)}…`;
+      try { await upload(bySku.get(x.m!.sku)!, x.file); done++; } catch (e) { errors.push(`${x.file.name}: ${(e as Error).message}`); }
     }
-    input.disabled = false;
-    input.value = '';
-    status!.textContent = [
+    dropStatus!.textContent = [
       done ? `${fa(done)} عکس اضافه شد.` : '',
-      unmatched.length ? `نام این فایل‌ها با کد هیچ محصولی در این دسته جور نیست: ${unmatched.join('، ')}` : '',
+      unmatched.length ? `نام این فایل‌ها با کد هیچ محصولی جور نیست (روی کارت همان محصول بکشید): ${unmatched.join('، ')}` : '',
       errors.length ? `خطا: ${errors.join('؛ ')}` : '',
     ].filter(Boolean).join(' ');
+    summary();
+  };
+  const allInput = document.querySelector<HTMLInputElement>('[data-files-all]');
+  allInput?.addEventListener('change', async () => { const files = [...(allInput.files ?? [])]; allInput.value = ''; await uploadAll(files); });
+  drop?.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+  drop?.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+  drop?.addEventListener('drop', async (e) => { e.preventDefault(); drop.classList.remove('is-over'); await uploadAll([...(e.dataTransfer?.files ?? [])]); });
+
+  // Undo: two clicks instead of a browser dialog.
+  document.querySelector<HTMLFormElement>('[data-confirm-undo]')?.addEventListener('submit', (e) => {
+    const btn = (e.currentTarget as HTMLFormElement).querySelector('button')!;
+    if (btn.dataset.armed !== '1') { e.preventDefault(); btn.dataset.armed = '1'; btn.textContent = 'برای بازگرداندن دوباره بزنید'; }
   });
+
+  cards.forEach(refresh);
+  summary();
 </script>

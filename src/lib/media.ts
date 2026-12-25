@@ -18,6 +18,8 @@ async function readImage(file: File) {
   if (file.size > MAX_BYTES) throw new Error('حجم تصویر باید کمتر از ۱۰ مگابایت باشد.');
   const input = Buffer.from(await file.arrayBuffer());
   const meta = await sharp(input).metadata().catch(() => null);
+  // iPhone HEIC photos are HEIF with HEVC compression, which this server's image library can't decode.
+  if (meta?.format === 'heif' && meta.compression === 'hevc') throw new Error('عکس HEIC آیفون پشتیبانی نمی‌شود؛ در تنظیمات دوربین «Most Compatible» را بزنید یا عکس را JPG ذخیره کنید.');
   if (!meta?.width || !meta.format || !FORMATS.has(meta.format)) throw new Error('فقط تصاویر JPG، PNG، WebP یا AVIF مجاز است.');
   return input;
 }

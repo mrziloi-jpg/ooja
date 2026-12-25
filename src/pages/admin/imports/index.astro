@@ -40,8 +40,12 @@ const STATUS: Record<string, [string, string]> = { open: ['در انتظار ب�
   {error && <p class="flash err" role="alert">{error}</p>}
   <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
     <form class="panel" method="post" enctype="multipart/form-data" style="flex:1 1 360px">
-      <div class="ph"><h2>بارگذاری شیت</h2><a href="/admin/products/import-template.csv" class="rowbtn">دانلود قالب (CSV)</a></div>
+      <div class="ph"><h2>بارگذاری شیت</h2><a href="/admin/products/import-template.csv" class="rowbtn">قالب خالی (CSV)</a></div>
       <div class="pb" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:#FDE8ED">
+          <span style="flex:1;min-width:200px;font-size:13px;line-height:1.9"><b>اول شیت را از سایت بگیرید.</b> همه‌ی محصولات با کد محصول، قیمت و موجودی فعلی؛ در Google Sheets باز کنید (File › Import) و فقط ردیف‌های جدید اضافه کنید. این‌طوری محصول تکراری ساخته نمی‌شود.</span>
+          <a href="/admin/imports/export.csv" class="btn btn-dark btn-sm" download>دانلود شیت از سایت</a>
+        </div>
         <p class="mute" style="margin:0;font-size:13px;line-height:1.9">
           از Google Sheets: File › Download › Microsoft Excel (<span class="en">.xlsx</span>) یا CSV. فقط ردیف‌هایی که <b>status</b> آن‌ها <span class="en">ready</span> است بررسی می‌شوند (<span class="en">hidden</span> محصول را از سایت برمی‌دارد).
           خانه‌ی خالی یعنی «همان مقدار فعلی سایت بماند»؛ برای حذف تخفیف در <span class="en">compare_at</span> عدد ۰ بنویسید.

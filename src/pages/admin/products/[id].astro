@@ -145,6 +145,8 @@ const pi = id ? (await db.select().from(s.productIngredients).where(eq(s.product
 const d: ProductDetails = p?.details ?? {};
 // After a failed save, re-show what the admin typed instead of the stored values.
 const v = (name: string, stored: unknown) => (submitted?.has(name) ? String(submitted.get(name)) : String(stored ?? ''));
+// Same for ticks and choices: after a failed save, what was ticked in the form, otherwise what is stored.
+const ticked = (name: string, value: string | number, stored: boolean | undefined) => (submitted ? submitted.getAll(name).map(String).includes(String(value)) : !!stored);
 const faqRows = [...(d.faqs ?? []), ...Array(Math.max(2, 5 - (d.faqs?.length ?? 0))).fill({ q: '', a: '' })].slice(0, 10);
 const currencyCode = submitted ? str(submitted.get('currency')) || TOMAN : p?.currency ?? TOMAN;
 const curNow = currencies.find((c) => c.code === currencyCode) ?? currencies.find((c) => c.code === TOMAN)!;
@@ -161,7 +163,7 @@ const variantRows = [
     {p && <a href={`/p/${p.slug}`} target="_blank" class="rowbtn">مشاهده در فروشگاه</a>}
   </div>
 
-  <form method="post" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+  <form data-product-form method="post" enctype="multipart/form-data" style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
     <div style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px">
       <section class="panel">
         <div class="ph"><h2>اطلاعات اصلی</h2></div>
@@ -171,15 +173,15 @@ const variantRows = [
           <label class="field">دسته
             <select class="input" name="categoryId" required>
               {categoryTree(categories).map(({ main, subs }) => subs.length
-                ? <optgroup label={main.name}>{subs.map((c) => <option value={c.id} selected={p?.categoryId === c.id}>{c.name}</option>)}</optgroup>
-                : <option value={main.id} selected={p?.categoryId === main.id}>{main.name}</option>)}
+                ? <optgroup label={main.name}>{subs.map((c) => <option value={c.id} selected={ticked('categoryId', c.id, p?.categoryId === c.id)}>{c.name}</option>)}</optgroup>
+                : <option value={main.id} selected={ticked('categoryId', main.id, p?.categoryId === main.id)}>{main.name}</option>)}
             </select>
           </label>
           <div class="field">نشان‌ها و ردیف صفحه‌ی اول <span class="hint">چند گزینه را می‌توانید انتخاب کنید؛ «پرفروش» و «ترند» محصول را اول ردیف‌های پرفروش‌ها و ترندها می‌آورد</span>
             <details class="msel">
               <summary class="input">{(() => { const sel = submitted ? submitted.getAll('badges').map(String) : p?.badges ?? []; return sel.length ? Object.keys(BADGES).filter((b) => sel.includes(b)).map((b) => BADGES[b][0]).join('، ') : 'بدون نشان'; })()}</summary>
               <div class="msel-list">
-                {Object.entries(BADGES).map(([k, [label]]) => <label class="cbx"><input type="checkbox" name="badges" value={k} checked={submitted ? submitted.getAll('badges').includes(k) : p?.badges.includes(k)} data-msel />{label}</label>)}
+                {Object.entries(BADGES).map(([k, [label]]) => <label class="cbx"><input type="checkbox" name="badges" value={k} checked={ticked('badges', k, p?.badges.includes(k))} data-msel />{label}</label>)}
               </div>
             </details>
           </div>
@@ -212,7 +214,7 @@ const variantRows = [
                   <td><input class="input en" name={`v_${i}_compareAt`} inputmode="numeric" value={v(`v_${i}_compareAt`, row.shownCompare ?? '')} style="text-align:left" aria-label="قیمت قبل از تخفیف" data-amount /><span class="hint" data-toman style="display:block;margin-top:4px"></span></td>
                   <td><input class="input en" name={`v_${i}_stock`} inputmode="numeric" value={v(`v_${i}_stock`, row.isNew ? '' : row.stock)} style="text-align:left;width:90px" aria-label="موجودی" /></td>
                   <td><input class="input en" name={`v_${i}_sku`} value={v(`v_${i}_sku`, row.sku ?? '')} style="text-align:left;width:120px" aria-label="SKU" /></td>
-                  <td>{!row.isNew && <input type="checkbox" name={`v_${i}_remove`} aria-label="حذف این حجم" style="width:16px;height:16px;accent-color:#A3261B" />}</td>
+                  <td>{!row.isNew && <input type="checkbox" name={`v_${i}_remove`} checked={ticked(`v_${i}_remove`, 'on', false)} aria-label="حذف این حجم" style="width:16px;height:16px;accent-color:#A3261B" />}</td>
                 </tr>
               ))}
             </tbody>
@@ -225,13 +227,13 @@ const variantRows = [
         <div class="ph"><h2>مناسب برای</h2></div>
         <div class="pb" style="display:flex;flex-direction:column;gap:14px">
           <fieldset style="border:0;padding:0;margin:0"><legend class="qa-legend">نوع پوست (فیلتر فروشگاه) <button type="button" class="qa-btn" data-qa-open="skin" aria-label="افزودن نوع پوست جدید">+ جدید</button></legend>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="skin" data-qa-name="skinTypes">{shown(skinTypes, (t) => !!p?.skinTypes.includes(t.slug)).map((t) => <label class="cbx"><input type="checkbox" name="skinTypes" value={t.slug} checked={p?.skinTypes.includes(t.slug)} />{t.name}{t.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="skin" data-qa-name="skinTypes">{shown(skinTypes, (t) => !!p?.skinTypes.includes(t.slug)).map((t) => <label class="cbx"><input type="checkbox" name="skinTypes" value={t.slug} checked={ticked('skinTypes', t.slug, p?.skinTypes.includes(t.slug))} />{t.name}{t.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
           <fieldset style="border:0;padding:0;margin:0"><legend class="qa-legend">نگرانی‌های پوست (صفحه‌های نگرانی) <button type="button" class="qa-btn" data-qa-open="concern" aria-label="افزودن نگرانی پوستی جدید">+ جدید</button></legend>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="concern" data-qa-name="concerns">{shown(concerns, (c) => pc.includes(c.id)).map((c) => <label class="cbx"><input type="checkbox" name="concerns" value={c.id} checked={pc.includes(c.id)} />{c.name}{c.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="concern" data-qa-name="concerns">{shown(concerns, (c) => pc.includes(c.id)).map((c) => <label class="cbx"><input type="checkbox" name="concerns" value={c.id} checked={ticked('concerns', c.id, pc.includes(c.id))} />{c.name}{c.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
           <fieldset style="border:0;padding:0;margin:0"><legend class="qa-legend">ترکیبات کلیدی (واژه‌نامه) <button type="button" class="qa-btn" data-qa-open="ingredient" aria-label="افزودن ترکیب کلیدی جدید">+ جدید</button></legend>
-            <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="ingredient" data-qa-name="ingredients">{shown(ingredients, (g) => pi.includes(g.id)).map((g) => <label class="cbx"><input type="checkbox" name="ingredients" value={g.id} checked={pi.includes(g.id)} />{g.nameFa}{g.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="ingredient" data-qa-name="ingredients">{shown(ingredients, (g) => pi.includes(g.id)).map((g) => <label class="cbx"><input type="checkbox" name="ingredients" value={g.id} checked={ticked('ingredients', g.id, pi.includes(g.id))} />{g.nameFa}{g.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
           <label class="field">برچسب‌های نوع پوست در صفحه‌ی محصول <span class="hint">با ویرگول جدا کنید</span><input class="input" name="skinTags" value={v('skinTags', (d.skinTags ?? []).join('، '))} placeholder="پوست چرب، مختلط، مستعد آکنه" /></label>
         </div>
@@ -270,7 +272,7 @@ const variantRows = [
       <section class="panel">
         <div class="ph"><h2>انتشار</h2></div>
         <div class="pb" style="display:flex;flex-direction:column;gap:12px">
-          <label class="cbx" style="justify-content:space-between;width:100%">نمایش در فروشگاه<input type="checkbox" class="switch" name="active" checked={p ? p.active : true} /></label>
+          <label class="cbx" style="justify-content:space-between;width:100%">نمایش در فروشگاه<input type="checkbox" class="switch" name="active" checked={ticked('active', 'on', p ? p.active : true)} /></label>
           <label class="field">ترتیب نمایش <span class="hint">عدد کمتر = بالاتر</span><input class="input en" name="sort" inputmode="numeric" value={v('sort', p?.sort ?? 0)} style="text-align:left" /></label>
           <label class="field">کد IRC (سازمان غذا و دارو)<input class="input en" name="ircCode" value={v('ircCode', p?.ircCode ?? '')} style="text-align:left" /></label>
           <button class="btn btn-dark" style="width:100%">ذخیره</button>
@@ -317,7 +319,7 @@ const variantRows = [
         <div class="ph"><h2>طرح جایگزین (بدون عکس)</h2></div>
         <div class="pb grid2">
           <label class="field">شکل بطری
-            <select class="input" name="shape">{[['dropper', 'قطره‌چکان'], ['tube', 'تیوب'], ['jar', 'کاسه'], ['stick', 'استیک']].map(([v, l]) => <option value={v} selected={(p?.shape ?? 'dropper') === v}>{l}</option>)}</select>
+            <select class="input" name="shape">{[['dropper', 'قطره‌چکان'], ['tube', 'تیوب'], ['jar', 'کاسه'], ['stick', 'استیک']].map(([v, l]) => <option value={v} selected={ticked('shape', v, (p?.shape ?? 'dropper') === v)}>{l}</option>)}</select>
           </label>
           <label class="field">رنگ شیشه<input class="input" type="color" name="glass" value={v('glass', p?.glass ?? '#FFFFFF')} style="padding:2px" /></label>
         </div>
@@ -356,6 +358,12 @@ const variantRows = [
 </AdminLayout>
 
 <script>
+  // Enter in a one-line field would submit the whole form (and reload the page at the top); only «ذخیره» saves.
+  document.querySelector<HTMLFormElement>('[data-product-form]')?.addEventListener('keydown', (e) => {
+    const el = e.target as HTMLElement;
+    if (e.key === 'Enter' && el instanceof HTMLInputElement && el.type !== 'submit') e.preventDefault();
+  });
+
   // Live toman preview for foreign-currency prices (same rule as lib/currency.ts: round up to the next 10,000).
   const sel = document.querySelector<HTMLSelectElement>('[data-currency]');
   const fa = (n: number) => n.toLocaleString('fa-IR');

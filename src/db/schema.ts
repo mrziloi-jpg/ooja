@@ -430,6 +430,7 @@ export const importItems = pgTable('import_items', {
   warnings: text('warnings').array().notNull().default([]),
   needsFacts: boolean('needs_facts').notNull().default(false), // ingredients / sizes / claims new or changed
   needsPriceOk: boolean('needs_price_ok').notNull().default(false), // a price moved more than the guard allows
+  baseUpdatedAt: timestamp('base_updated_at', { withTimezone: true }), // the product's updated_at when the sheet was read: newer = stale
   photos: text('photos').array().notNull().default([]), // uploaded in the batch, added on publish
   sourceUrl: text('source_url'),
   confidence: text('confidence'),

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { and, eq, inArray, sql as dsql } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
-import { MAX_PHOTOS, saveProductPhoto } from '~/lib/media';
+import { deleteProductImage, MAX_PHOTOS, saveProductPhoto } from '~/lib/media';
 
 // One photo per request for an item of an open import batch, found by its sku (the file name's start). Saved under
 // /media/i/<item id>/ and added to the product when the item is published.
@@ -27,4 +27,17 @@ export const POST: APIRoute = async ({ params, request }) => {
   }
   await db.update(s.importItems).set({ photos: dsql`array_append(${s.importItems.photos}, ${base})` }).where(eq(s.importItems.id, item.id));
   return Response.json({ base, itemId: item.id });
+};
+
+// Removes one photo (by its base path) from an unpublished item, before it reaches the product.
+export const DELETE: APIRoute = async ({ params, request }) => {
+  const batchId = Number(params.id);
+  const body = await request.json().catch(() => null);
+  const itemId = Number(body?.itemId), base = String(body?.base ?? '');
+  if (!Number.isInteger(batchId) || !Number.isInteger(itemId) || !base) return Response.json({ error: 'درخواست نامعتبر است.' }, { status: 400 });
+  const [item] = await db.select().from(s.importItems).where(and(eq(s.importItems.id, itemId), eq(s.importItems.batchId, batchId)));
+  if (!item || item.published || !item.photos.includes(base)) return Response.json({ error: 'این عکس پیدا نشد.' }, { status: 404 });
+  await db.update(s.importItems).set({ photos: item.photos.filter((x) => x !== base) }).where(eq(s.importItems.id, item.id));
+  await deleteProductImage(base);
+  return Response.json({ ok: true });
 };
