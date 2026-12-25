@@ -3,7 +3,7 @@
 import AdminLayout from '~/layouts/AdminLayout.astro';
 import { desc, eq, sql as dsql } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
-import { createBatch } from '~/lib/catalog-sync';
+import { createBatch, expireOldBatches, OPEN_DAYS } from '~/lib/catalog-sync';
 import { readSheet } from '~/lib/product-import';
 import { fa, jalaliDate } from '~/lib/format';
 
@@ -28,6 +28,7 @@ if (Astro.request.method === 'POST') {
   }
 }
 
+await expireOldBatches();
 const batches = await db.select({
   b: s.importBatches,
   by: s.users.firstName,
@@ -49,7 +50,7 @@ const STATUS: Record<string, [string, string]> = { open: ['در انتظار ب�
         <p class="mute" style="margin:0;font-size:13px;line-height:1.9">
           از Google Sheets: File › Download › Microsoft Excel (<span class="en">.xlsx</span>) یا CSV. فقط ردیف‌هایی که <b>status</b> آن‌ها <span class="en">ready</span> است بررسی می‌شوند (<span class="en">hidden</span> محصول را از سایت برمی‌دارد).
           خانه‌ی خالی یعنی «همان مقدار فعلی سایت بماند»؛ برای حذف تخفیف در <span class="en">compare_at</span> عدد ۰ بنویسید.
-          بعد از بارگذاری، تغییرات را می‌بینید، عکس‌ها را اضافه می‌کنید و تا «انتشار» را نزنید چیزی در سایت عوض نمی‌شود.
+          بعد از بارگذاری، تغییرات را می‌بینید، عکس‌ها را اضافه می‌کنید و تا «انتشار» را نزنید چیزی در سایت عوض نمی‌شود. شیتی که {fa(OPEN_DAYS)} روز باز بماند خودکار بسته می‌شود.
         </p>
         <input class="input" type="file" name="file" required accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="padding:10px" />
         <button class="btn btn-dark" style="align-self:flex-start">بررسی شیت</button>

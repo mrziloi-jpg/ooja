@@ -5,13 +5,14 @@
 //
 // Rules: a blank cell keeps the site's value (so gaps never erase data); "0" in compare_at removes a discount.
 // Rows match products by sku; products without one are matched once by their Latin name (slug) and get the sku.
-import { and, eq, inArray, or } from 'drizzle-orm';
+import { and, eq, inArray, lt, or } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import type { ProductDetails } from '~/db/schema';
 import { categoryTree, invalidateCatalog } from './catalog';
 import { listCurrencies, TOMAN, toToman } from './currency';
 import { isUniqueViolation } from './admin';
 import { BADGES } from './format';
+import { deleteProductImage } from './media';
 import { COLUMNS, KEYS } from './product-import';
 
 /** A price change bigger than this (either way) needs an explicit OK: it is more likely a typo than a real change. */
@@ -209,7 +210,7 @@ export async function createBatch(fileName: string, grid: string[][], userId: nu
     }
 
     const variants: Variant[] = [];
-    for (const n of [1, 2]) {
+    for (const n of [1, 2, 3]) {
       const label = v(`size_${n}`), price = number(v(`price_${n}`)), compareRaw = v(`compare_at_${n}`), compareAt = number(compareRaw), stock = number(v(`stock_${n}`));
       if (!label && price === null && stock === null) continue;
       if (!label) { err(`حجم ${n}: عنوان حجم لازم است.`); continue; }
@@ -604,6 +605,27 @@ export async function publishBatch(batchId: number, choose: Set<number>, factsOk
   else if (done) await db.update(s.importBatches).set({ publishedAt: new Date() }).where(eq(s.importBatches.id, batchId));
   invalidateCatalog();
   return { done, hidden, held };
+}
+
+/** Open sheets older than this are closed: they are out of date by then, and their unused photos take disk space. */
+export const OPEN_DAYS = 30;
+
+/**
+ * Closes sheets left open for OPEN_DAYS: unpublished photos are deleted; a sheet with published items becomes
+ * "published" (so it can still be undone), one without becomes "discarded". Returns how many were closed.
+ */
+export async function expireOldBatches() {
+  const old = await db.select({ id: s.importBatches.id }).from(s.importBatches)
+    .where(and(eq(s.importBatches.status, 'open'), lt(s.importBatches.createdAt, new Date(Date.now() - OPEN_DAYS * 86_400_000))));
+  for (const b of old) {
+    const items = await db.select({ id: s.importItems.id, photos: s.importItems.photos, published: s.importItems.published }).from(s.importItems).where(eq(s.importItems.batchId, b.id));
+    for (const it of items.filter((x) => !x.published && x.photos.length)) {
+      for (const base of it.photos) await deleteProductImage(base);
+      await db.update(s.importItems).set({ photos: [] }).where(eq(s.importItems.id, it.id));
+    }
+    await db.update(s.importBatches).set({ status: items.some((x) => x.published) ? 'published' : 'discarded' }).where(eq(s.importBatches.id, b.id));
+  }
+  return old.length;
 }
 
 /** True when the product was edited (product form, list switch, another sheet) after this sheet was read. */

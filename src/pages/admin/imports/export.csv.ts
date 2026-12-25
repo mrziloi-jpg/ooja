@@ -47,7 +47,7 @@ export const GET: APIRoute = async () => {
       name_en: p.nameEn, name_fa: p.nameFa,
       category: catName.get(p.categoryId) ?? '',
       currency: curName[p.currency] ?? p.currency,
-      ...size(1), ...size(2),
+      ...size(1), ...size(2), ...size(3),
       tagline: p.tagline ?? '', kicker: d.kicker ?? '', description: p.description ?? '',
       what_for: (d.whatFor ?? []).join(' | '), how_to_use: (d.steps ?? []).join(' | '),
       tips: d.tips ?? '', good_with: d.compatGood ?? '', avoid_with: d.compatAvoid ?? '',
@@ -62,8 +62,8 @@ export const GET: APIRoute = async () => {
       irc_code: p.ircCode ?? '', shape: p.shape,
       sku: p.sku ?? p.slug,
       status: p.active ? 'ready' : 'hidden',
-      // Sizes after the second are not in the sheet; a note keeps them from looking forgotten.
-      ai_notes: vs.length > 2 ? `این محصول ${vs.length} حجم دارد؛ حجم‌های بعد از دوم فقط در سایت ویرایش می‌شوند.` : '',
+      // Sizes after the third are not in the sheet; a note keeps them from looking forgotten.
+      ai_notes: vs.length > 3 ? `این محصول ${vs.length} حجم دارد؛ حجم‌های بعد از سوم فقط در سایت ویرایش می‌شوند.` : '',
     };
     return COLUMNS.map((c) => cell[c.key] ?? '');
   });
