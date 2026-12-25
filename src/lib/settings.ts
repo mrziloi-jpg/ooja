@@ -3,6 +3,7 @@ import { db, schema as s } from '~/db';
 import { FEATURES, STORE } from './config';
 import type { About } from './about';
 import type { Banner, BannerSlot } from './banners';
+import type { SheetState } from './google-sheet';
 
 // Admin-editable store settings. Defaults come from STORE in config.ts; saved values override them.
 export type Settings = {
@@ -27,6 +28,8 @@ export type Settings = {
   guide: string; // shopping & shipping guide
   about: Partial<About>; // About page texts (Admin › About); missing or empty fields use lib/about.ts
   banners: Partial<Record<BannerSlot, Partial<Banner>>>; // home banners (Admin › Banners); defaults in lib/banners.ts
+  catalogSheet: string; // Google Sheet link for catalog imports (Admin › ورود از شیت); empty = file upload only
+  catalogSheetState: SheetState; // last check / last review of that sheet (lib/google-sheet.ts)
 };
 
 const DEFAULTS: Settings = {
@@ -49,6 +52,8 @@ const DEFAULTS: Settings = {
   guide: '',
   about: {},
   banners: {},
+  catalogSheet: '',
+  catalogSheetState: {},
 };
 
 const TTL_MS = 60_000;

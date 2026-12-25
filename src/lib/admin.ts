@@ -27,14 +27,17 @@ export const isUniqueViolation = (e: unknown) => {
 };
 
 export async function navCounts() {
-  const { lowStock } = await getSettings();
-  const [[o], [r], [p], [m]] = await Promise.all([
+  const { lowStock, catalogSheet, catalogSheetState: sheet } = await getSettings();
+  const [[o], [r], [p], [m], [i]] = await Promise.all([
     db.select({ n: count() }).from(s.orders).where(eq(s.orders.status, 'pending')),
     db.select({ n: count() }).from(s.reviews).where(and(eq(s.reviews.approved, false), eq(s.reviews.rejected, false))),
     db.select({ n: count() }).from(s.variants).where(lt(s.variants.stock, lowStock)),
     db.select({ n: count() }).from(s.supportMessages).where(eq(s.supportMessages.status, 'open')),
+    db.select({ n: count() }).from(s.importBatches).where(eq(s.importBatches.status, 'open')),
   ]);
-  return { orders: o.n, reviews: r.n, products: p.n, messages: m.n };
+  // Sheets waiting for review, plus one when the saved Google Sheet changed since its last review.
+  const sheetChanged = !!(catalogSheet && sheet?.latestHash && sheet.latestHash !== sheet.pulledHash);
+  return { orders: o.n, reviews: r.n, products: p.n, messages: m.n, imports: i.n + (sheetChanged ? 1 : 0) };
 }
 
 const SMS: Partial<Record<OrderStatus, (code: string, track: string | null) => string>> = {

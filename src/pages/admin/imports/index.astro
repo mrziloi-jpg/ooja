@@ -5,6 +5,8 @@ import { desc, eq, sql as dsql } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import { createBatch, expireOldBatches, OPEN_DAYS } from '~/lib/catalog-sync';
 import { readSheet } from '~/lib/product-import';
+import { fetchSheet, pullSheet, sheetCsvUrl, sheetStatus } from '~/lib/google-sheet';
+import { saveSettings } from '~/lib/settings';
 import { fa, jalaliDate } from '~/lib/format';
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -13,8 +15,25 @@ let error: string | null = null;
 
 if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
+  const action = String(f.get('action') ?? 'upload');
   const file = f.get('file');
   try {
+    if (action === 'sheet_save') {
+      const link = String(f.get('link') ?? '').trim();
+      if (!sheetCsvUrl(link)) throw new Error('این لینک گوگل شیت نیست. وقتی شیت باز است، لینک را از نوار آدرس مرورگر کپی کنید.');
+      const { hash } = await fetchSheet(link); // refuses a sheet the site cannot read, with what to do about it
+      await saveSettings({ catalogSheet: link, catalogSheetState: { latestHash: hash, checkedAt: new Date().toISOString() } });
+      return Astro.redirect('/admin/imports?ok=' + encodeURIComponent('لینک گوگل شیت ذخیره شد. حالا «بررسی تغییرات» را بزنید.'), 303);
+    }
+    if (action === 'sheet_remove') {
+      await saveSettings({ catalogSheet: '', catalogSheetState: {} });
+      return Astro.redirect('/admin/imports?ok=' + encodeURIComponent('لینک گوگل شیت برداشته شد.'), 303);
+    }
+    if (action === 'sheet_pull') {
+      const r = await pullSheet(Astro.locals.user?.id ?? null);
+      if (r.nothing) return Astro.redirect('/admin/imports?ok=' + encodeURIComponent('شیت خوانده شد؛ چیزی با سایت فرق ندارد.'), 303);
+      return Astro.redirect(`/admin/imports/${r.batchId}`, 303);
+    }
     if (!(file instanceof File) || file.size === 0) throw new Error('فایلی انتخاب نشده است.');
     if (file.size > MAX_BYTES) throw new Error('حجم فایل باید کمتر از ۵ مگابایت باشد.');
     const grid = readSheet(file.name, new Uint8Array(await file.arrayBuffer()));
@@ -28,6 +47,9 @@ if (Astro.request.method === 'POST') {
   }
 }
 
+const sheet = await sheetStatus();
+const when = (iso?: string) => (iso ? jalaliDate(iso, { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
+
 await expireOldBatches();
 const batches = await db.select({
   b: s.importBatches,
@@ -39,9 +61,61 @@ const STATUS: Record<string, [string, string]> = { open: ['در انتظار ب�
 ---
 <AdminLayout title="ورود از شیت محصولات" section="imports">
   {error && <p class="flash err" role="alert">{error}</p>}
+
+  <section class="panel">
+    <div class="ph"><h2>گوگل شیت محصولات</h2>{sheet.link && <a href={sheet.link} target="_blank" rel="noopener" class="rowbtn">باز کردن شیت ↗</a>}</div>
+    {sheet.link ? (
+      <div class="pb gs-body">
+        {sheet.state.error ? (
+          <p class="gs-note gs-err" role="alert"><b>آخرین بررسی خودکار ناموفق بود.</b> {sheet.state.error}</p>
+        ) : sheet.changed ? (
+          <p class="gs-note gs-new"><b>شیت از آخرین بررسی تغییر کرده است.</b> «بررسی تغییرات» را بزنید تا ببینید چه چیزی در سایت عوض می‌شود.</p>
+        ) : (
+          <p class="gs-note">شیت با آخرین بررسی یکی است. هر ۳۰ دقیقه خودکار نگاه می‌کنیم و اگر تغییر کند اینجا و در منو خبر می‌دهیم.</p>
+        )}
+        <div class="gs-row">
+          <form method="post" class="gs-pull">
+            <input type="hidden" name="action" value="sheet_pull" />
+            <button class="btn btn-dark">بررسی تغییرات از گوگل شیت</button>
+          </form>
+          <span class="mute gs-meta">آخرین نگاه خودکار: {when(sheet.state.checkedAt)} · آخرین بررسی شما: {when(sheet.state.pulledAt)}</span>
+        </div>
+        <p class="mute gs-help">چیزی خودکار منتشر نمی‌شود؛ «بررسی تغییرات» فقط صفحه‌ی بررسی را باز می‌کند و تا «انتشار» را نزنید سایت عوض نمی‌شود. اگر شیت چند برگه (tab) دارد، همان برگه‌ای خوانده می‌شود که لینکش را ذخیره کرده‌اید.</p>
+        <details class="gs-edit">
+          <summary>تغییر یا برداشتن لینک</summary>
+          <form method="post" class="gs-form">
+            <input type="hidden" name="action" value="sheet_save" />
+            <label class="sr-only" for="gs-link">لینک گوگل شیت</label>
+            <input id="gs-link" class="input en" name="link" type="url" required value={sheet.link} style="text-align:left" />
+            <button class="btn btn-line">ذخیره</button>
+          </form>
+          <form method="post">
+            <input type="hidden" name="action" value="sheet_remove" />
+            <button class="rowbtn" style="color:#A3261B">برداشتن لینک (فقط فایل)</button>
+          </form>
+        </details>
+      </div>
+    ) : (
+      <div class="pb gs-body">
+        <p style="margin:0;font-size:14px;line-height:1.9">لینک گوگل شیت را یک بار اینجا بگذارید؛ دیگر لازم نیست شیت را دانلود و بارگذاری کنید. پنل خودش شیت را می‌خواند و وقتی تغییر کند خبر می‌دهد.</p>
+        <ol class="gs-steps">
+          <li>اگر هنوز شیت ندارید، «دانلود شیت از سایت» (پایین) را بگیرید و در Google Sheets باز کنید (File › Import).</li>
+          <li>در گوگل شیت: <b>Share</b> › General access › <b class="en">Anyone with the link</b> › <b class="en">Viewer</b>. (فقط خواندن؛ بدون لینک کسی آن را پیدا نمی‌کند.)</li>
+          <li>وقتی برگه‌ی محصولات باز است، لینک را از نوار آدرس مرورگر کپی کنید و اینجا بگذارید.</li>
+        </ol>
+        <form method="post" class="gs-form">
+          <input type="hidden" name="action" value="sheet_save" />
+          <label class="sr-only" for="gs-link">لینک گوگل شیت</label>
+          <input id="gs-link" class="input en" name="link" type="url" required placeholder="https://docs.google.com/spreadsheets/d/…" style="text-align:left" />
+          <button class="btn btn-dark">ذخیره‌ی لینک</button>
+        </form>
+      </div>
+    )}
+  </section>
+
   <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
     <form class="panel" method="post" enctype="multipart/form-data" style="flex:1 1 360px">
-      <div class="ph"><h2>بارگذاری شیت</h2><a href="/admin/products/import-template.csv" class="rowbtn">قالب خالی (CSV)</a></div>
+      <div class="ph"><h2>{sheet.link ? 'یا فایل Excel / CSV' : 'بارگذاری فایل Excel / CSV'}</h2><a href="/admin/products/import-template.csv" class="rowbtn">قالب خالی (CSV)</a></div>
       <div class="pb" style="display:flex;flex-direction:column;gap:12px">
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;background:#FDE8ED">
           <span style="flex:1;min-width:200px;font-size:13px;line-height:1.9"><b>اول شیت را از سایت بگیرید.</b> همه‌ی محصولات با کد محصول، قیمت و موجودی فعلی؛ در Google Sheets باز کنید (File › Import) و فقط ردیف‌های جدید اضافه کنید. این‌طوری محصول تکراری ساخته نمی‌شود.</span>
@@ -53,7 +127,7 @@ const STATUS: Record<string, [string, string]> = { open: ['در انتظار ب�
           بعد از بارگذاری، تغییرات را می‌بینید، عکس‌ها را اضافه می‌کنید و تا «انتشار» را نزنید چیزی در سایت عوض نمی‌شود. شیتی که {fa(OPEN_DAYS)} روز باز بماند خودکار بسته می‌شود.
         </p>
         <input class="input" type="file" name="file" required accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="padding:10px" />
-        <button class="btn btn-dark" style="align-self:flex-start">بررسی شیت</button>
+        <button class="btn btn-dark" style="align-self:flex-start">بررسی فایل</button>
       </div>
     </form>
 
@@ -87,3 +161,21 @@ const STATUS: Record<string, [string, string]> = { open: ['در انتظار ب�
     </section>
   </div>
 </AdminLayout>
+
+<style>
+  .gs-body { display: flex; flex-direction: column; gap: 12px; }
+  .gs-note { margin: 0; padding: 12px 14px; font-size: 14px; line-height: 1.9; background: #FAFAF8; border-inline-start: 3px solid #E3C7CE; }
+  .gs-new { background: #FFF6E5; border-color: #C98A1B; }
+  .gs-err { background: #FBECEA; border-color: #A3261B; color: #A3261B; }
+  .gs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+  .gs-meta { font-size: 13px; }
+  .gs-help { margin: 0; font-size: 13px; line-height: 1.9; }
+  .gs-steps { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.9; }
+  .gs-form { display: flex; flex-wrap: wrap; gap: 10px; }
+  .gs-form .input { flex: 1 1 320px; }
+  .gs-edit summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+  .gs-edit[open] { display: flex; flex-direction: column; gap: 10px; }
+  @media (max-width: 860px) {
+    .gs-pull, .gs-pull .btn, .gs-form .btn { width: 100%; }
+  }
+</style>
