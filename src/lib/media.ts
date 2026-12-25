@@ -27,7 +27,7 @@ async function readImage(file: File) {
 export const mediaRoot = () => path.resolve(config.mediaDir);
 
 /**
- * Converts an uploaded product photo once, at upload time, into AVIF + WebP at 480, 960 and 1600 px wide (4:5 crop).
+ * Converts an uploaded product photo once, at upload time, into AVIF + WebP at 480, 960 and 1600 px wide (4:5, padded with white).
  * Returns the public base path, e.g. "/media/p/12/a1b2c3"; files are "<base>-480.avif", "<base>-960.webp", etc.
  */
 export async function saveProductImage(productId: number, file: File): Promise<string> {
@@ -43,7 +43,8 @@ export async function saveProductPhoto(folder: string, file: File): Promise<stri
   await mkdir(dir, { recursive: true });
   const name = randomBytes(6).toString('hex');
   for (const w of SIZES) {
-    const base = sharp(input).rotate().resize({ width: w, height: Math.round(w * 1.25), fit: 'cover', position: 'attention' });
+    // Padded to 4:5 on white, never cropped: a tall tube or a wide jar keeps its cap and base.
+    const base = sharp(input).rotate().resize({ width: w, height: Math.round(w * 1.25), fit: 'contain', background: '#FFFFFF' }).flatten({ background: '#FFFFFF' });
     await base.clone().avif({ quality: 55, effort: 4 }).toFile(path.join(dir, `${name}-${w}.avif`));
     await base.clone().webp({ quality: 78 }).toFile(path.join(dir, `${name}-${w}.webp`));
   }

@@ -62,7 +62,7 @@ textarea.input{padding:12px 14px;line-height:1.8}
 
 /* Product art (CSS bottles used until real photos are uploaded) */
 .stage{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#FFFFFF}
-.stage img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage img.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .glow{position:absolute;left:50%;top:47%;width:260px;height:260px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,1) 0%,rgba(255,255,255,.7) 40%,rgba(255,255,255,0) 70%);transition:transform .6s ease}
 .pcard:hover .glow{transform:translate(-50%,-50%) scale(1.12)}
 .floor{position:absolute;left:50%;bottom:40px;width:130px;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.2) 0%,rgba(0,0,0,0) 70%)}
