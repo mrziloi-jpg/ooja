@@ -31,7 +31,7 @@ const list = rows.filter((p) => (!onlyLow || p.low_variants > 0) && (!q || `${p.
 ---
 <AdminLayout title="محصولات و موجودی" section="products" searchAction="/admin/products">
   <section class="panel">
-    <form method="get" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid #F8E1E6">
+    <form method="get" class="p-tools" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid #F8E1E6">
       <label class="sr-only" for="pq">جستجو در محصولات</label>
       <input id="pq" class="input" type="search" name="q" placeholder="نام محصول" value={q} style="flex:1 1 200px" />
       <label class="cbx"><input type="checkbox" name="low" value="1" checked={onlyLow} data-autosubmit />فقط موجودی کم</label>

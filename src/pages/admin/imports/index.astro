@@ -61,7 +61,7 @@ const STATUS: Record<string, [string, string]> = { open: ['در انتظار ب�
       <div class="ph"><h2>دسته‌های قبلی</h2></div>
       {batches.length === 0 ? <p class="pb mute" style="margin:0">هنوز شیتی بارگذاری نشده است.</p> : (
         <div class="scroll-x">
-          <table class="tbl">
+          <table class="tbl t-batches">
             <thead><tr><th scope="col">#</th><th scope="col">فایل</th><th scope="col">خلاصه</th><th scope="col">وضعیت</th><th scope="col">تاریخ</th></tr></thead>
             <tbody>
               {batches.map(({ b, by, n, published }) => {

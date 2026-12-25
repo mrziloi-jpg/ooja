@@ -79,7 +79,7 @@ const funcs = submitted ? submitted.getAll('functions').map(String) : g?.functio
         </div>
       </section>
     </div>
-    <div style="flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:16px;position:sticky;top:84px">
+    <div class="side-col" style="flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:16px;position:sticky;top:84px">
       <section class="panel">
         <div class="ph"><h2>انتشار</h2></div>
         <div class="pb" style="display:flex;flex-direction:column;gap:12px">
@@ -92,5 +92,6 @@ const funcs = submitted ? submitted.getAll('functions').map(String) : g?.functio
         </div>
       </section>
     </div>
+    <div class="m-save"><button class="btn">ذخیره</button></div>
   </form>
 </AdminLayout>

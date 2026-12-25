@@ -519,8 +519,12 @@ const tabs = [['all', 'همه', cards.length], ['todo', 'نیاز به اقدا�
     .rv-arrow { display: none; }
     .rv-from, .rv-to { grid-column: 2; }
     .rv-dl { grid-row: span 2; }
-    .rv-bar { padding: 12px 14px; }
-    .rv-bar .btn-dark { min-width: 0; }
+    /* Phones: one slim strip (status + button), the hide-new option on a small second line; the note is in the page already. */
+    .rv-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); margin-inline: -12px; }
+    .rv-bar-text b { font-size: 14px; line-height: 1.6; }
+    .rv-bar-note { display: none; }
+    .rv-hide { grid-column: 1 / -1; grid-row: 2; font-size: 12px; white-space: normal; }
+    .rv-bar .btn-dark { min-width: 0; padding: 10px 16px; white-space: nowrap; }
   }
 </style>
 

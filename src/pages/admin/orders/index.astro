@@ -135,7 +135,7 @@ const utm = od?.utm as Record<string, string> | null;
     </section>
 
     {od && (
-      <aside class="panel" aria-label="جزئیات سفارش" style="flex:1 1 340px;max-width:440px;position:sticky;top:84px">
+      <aside class="panel side-col od-panel" aria-label="جزئیات سفارش" style="flex:1 1 340px;max-width:440px;position:sticky;top:84px">
         <div class="ph"><h2 class="en">{od.code}</h2><a href={link({ open: null })} aria-label="بستن جزئیات" style="width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center">✕</a></div>
         <div style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;font-size:14px">
           <div style="display:flex;flex-direction:column;gap:4px">
