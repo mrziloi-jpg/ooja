@@ -66,7 +66,6 @@ const PAY: [keyof typeof st.payments, string][] = [['gateway', 'پرداخت ا�
       <div class="ph"><h2>فروشگاه</h2></div>
       <div class="pb" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
         <label class="field">هشدار موجودی کمتر از<input class="input en" name="lowStock" inputmode="numeric" value={st.lowStock} style="text-align:left" /></label>
-        <label class="field">تلفن پشتیبانی<input class="input en" name="supportPhone" value={st.supportPhone} placeholder="021-XXXXXXXX" style="text-align:left" /></label>
         <label class="field" style="grid-column:1 / -1">پیام‌های نوار اطلاع‌رسانی <span class="hint" style="font-weight:400;color:#6E6163">هر پیام در یک خط؛ به‌نوبت نمایش داده می‌شوند</span>
           <textarea class="input" name="promos" rows="4">{st.promos.join('\n')}</textarea>
         </label>
@@ -76,8 +75,9 @@ const PAY: [keyof typeof st.payments, string][] = [['gateway', 'پرداخت ا�
       </div>
     </section>
     <section class="panel">
-      <div class="ph"><h2>تماس و اطلاعات شرکت</h2><span class="mute" style="font-size:13px">در پشتیبانی، درباره‌ی ما و فوتر نمایش داده می‌شود؛ خالی = نمایش داده نمی‌شود</span></div>
+      <div class="ph"><h2>تماس و اطلاعات شرکت</h2><span class="mute" style="font-size:13px">در صفحه‌ی <a href="/help#contact" target="_blank" style="text-decoration:underline">پشتیبانی (تماس با ما)</a>، درباره‌ی ما و فوتر نمایش داده می‌شود؛ خالی = نمایش داده نمی‌شود</span></div>
       <div class="pb" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <label class="field">تلفن پشتیبانی<input class="input en" name="supportPhone" value={st.supportPhone} placeholder="021-XXXXXXXX" style="text-align:left" /></label>
         <label class="field">ایمیل پشتیبانی<input class="input en" type="email" name="supportEmail" value={st.supportEmail} style="text-align:left" placeholder="support@example.ir" /></label>
         <label class="field">تلگرام / واتس‌اپ پشتیبانی<input class="input en" name="supportTelegram" value={st.supportTelegram} style="text-align:left" placeholder="@tinted_support" /></label>
         <label class="field">ساعات پاسخ‌گویی<input class="input" name="supportHours" value={st.supportHours} /></label>

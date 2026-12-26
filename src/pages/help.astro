@@ -85,7 +85,10 @@ const jsonLd = [
   },
 ];
 // Public, unchanging GETs are cached; tracking results and confirmations are personal.
-const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
+// Cached for everyone only when nobody is logged in: a logged-in visitor's name and phone fill the forms below, and a
+// cached copy of that would show one customer's details to every visitor.
+const cacheable = Astro.request.method === 'GET' && !Astro.url.search && !u;
+if (u) Astro.response.headers.set('cache-control', 'private, no-store');
 ---
 <Layout title="مرکز پشتیبانی — پیگیری سفارش، ارسال و مرجوعی" description={`پاسخ سؤالات متداول درباره‌ی ارسال، مرجوعی، پرداخت و حساب کاربری تینتد. پیگیری سفارش بدون ورود و تماس با پشتیبانی.`} active="help" jsonLd={jsonLd} cache={cacheable ? 300 : undefined} noindex={!cacheable}>
   <section style="background:#FDE8ED">
@@ -189,6 +192,15 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
       <div style="flex:1 1 320px;display:flex;flex-direction:column;gap:12px">
         <h2 class="h2">پاسخ را پیدا نکردید؟</h2>
         <p style="margin:0;font-size:15px;line-height:2;color:#4F4648">پیام بفرستید؛ پاسخ را به شماره‌ی موبایل شما پیامک می‌کنیم. برای سؤال‌های مربوط به روتین، <a href="/consultation" style="text-decoration:underline">مشاوره‌ی رایگان</a> سریع‌تر است.</p>
+        {/* The store's contact details: Admin › Settings › «تماس و اطلاعات شرکت». */}
+        {(store.supportPhone || st.supportTelegram || st.supportEmail) && (
+          <ul class="contact-list">
+            {store.supportPhone && <li><span>تلفن</span><a class="en" href={`tel:${toEn(store.supportPhone).replace(/[^\d+]/g, '')}`}>{store.supportPhone}</a></li>}
+            {st.supportTelegram && <li><span>تلگرام و واتس‌اپ</span><span class="en">{st.supportTelegram}</span></li>}
+            {st.supportEmail && <li><span>ایمیل</span><a class="en" href={`mailto:${st.supportEmail}`}>{st.supportEmail}</a></li>}
+            {st.supportHours && <li><span>ساعات پاسخ‌گویی</span><span>{st.supportHours}</span></li>}
+          </ul>
+        )}
       </div>
       <div style="flex:2 1 520px;min-width:0">
         {sent ? (
@@ -201,6 +213,7 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
             <input type="hidden" name="action" value="contact" />
             <label class="field">نام<input class="input" name="name" required minlength="2" value={val('name', [u?.firstName, u?.lastName].filter(Boolean).join(' '))} autocomplete="name" /></label>
             <label class="field">شماره‌ی موبایل<input class="input en" type="tel" name="phone" required inputmode="numeric" value={val('phone', u?.phone ?? '')} style="text-align:left" autocomplete="tel" /></label>
+            {u && <p class="mute" style="margin:-6px 0 0;grid-column:1 / -1;font-size:13px">نام و شماره از حساب کاربری شما پر شده؛ اگر برای کس دیگری می‌فرستید عوضشان کنید.</p>}
             <label class="field" style="grid-column:1 / -1">موضوع
               <select class="input" name="topic">{TOPICS.map((t) => <option selected={val('topic') === t}>{t}</option>)}</select>
             </label>
@@ -222,6 +235,10 @@ const cacheable = Astro.request.method === 'GET' && !Astro.url.search;
 </Layout>
 
 <style>
+  .contact-list { list-style: none; margin: 8px 0 0; padding: 16px 0 0; border-top: 1px solid #F0C9D3; display: flex; flex-direction: column; gap: 10px; font-size: 15px; }
+  .contact-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+  .contact-list li > span:first-child { color: #6E6163; }
+  .contact-list a { font-weight: 600; }
   .htile { border: 1px solid #F6DCE2; background: #FFFFFF; padding: 20px; min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; text-align: right; color: #161415; text-decoration: none; }
   .htile:hover { border-color: #161415; text-decoration: none; }
   .htile[aria-pressed=true] { background: #161415; color: #FFFFFF; border-color: #161415; }
