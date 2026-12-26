@@ -3,7 +3,7 @@ import AdminLayout from '~/layouts/AdminLayout.astro';
 import { eq, sql as dsql } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import { isUniqueViolation, num, str } from '~/lib/admin';
-import { categoryTree, invalidateCatalog } from '~/lib/catalog';
+import { categoryTree, invalidateCatalog, TRAITS } from '~/lib/catalog';
 import { fa } from '~/lib/format';
 
 // Two levels only: main categories (menu items, e.g. "مراقبت پوست") and their subcategories (e.g. "سرم‌ها").
@@ -47,6 +47,9 @@ if (Astro.request.method === 'POST') {
     }
     const values = { name, slug, parentId, sort, role };
     if (action === 'update' && id) {
+      // Main categories only: which attributes their products use (the checkboxes exist only on main rows).
+      const traits = TRAITS.map(([k]) => k).filter((k) => f.getAll('traits').includes(k));
+      if (!parentId && f.get('traitsForm')) Object.assign(values, { traits });
       const before = all.find((x) => x.id === id);
       await db.update(s.categories).set(values).where(eq(s.categories.id, id));
       invalidateCatalog();
@@ -90,6 +93,13 @@ const mains = tree.map((n) => n.main);
                   </label>
                   <label class="field" style="max-width:90px">ترتیب<input class="input en" name="sort" inputmode="numeric" value={c.sort} style="text-align:left" /></label>
                   <label class="field">مرحله در روتین <span class="hint">اختیاری</span><input class="input" name="role" value={c.role ?? ''} /></label>
+                  {!isSub && (
+                    <fieldset class="cat-traits">
+                      <input type="hidden" name="traitsForm" value="1" />
+                      <legend>ویژگی‌های محصولات این دسته <span class="hint">بدون تیک، در فرم محصول، فیلترهای فروشگاه و صفحه‌ی محصول نمی‌آید (مثلاً آرایشی بدون نگرانی پوست)</span></legend>
+                      {TRAITS.map(([k, label]) => <label class="cbx"><input type="checkbox" name="traits" value={k} checked={c.traits.includes(k)} />{label}</label>)}
+                    </fieldset>
+                  )}
                   <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
                     <button class="btn btn-dark" name="action" value="update" style="min-height:44px">ذخیره</button>
                     <a class="rowbtn" href={`/shop/${c.slug}`} target="_blank">مشاهده</a>
@@ -127,4 +137,7 @@ const mains = tree.map((n) => n.main);
 
 <style>
   .cat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; padding: 12px; border: 1px solid #F6DCE2; }
+  .cat-traits { grid-column: 1 / -1; border: 0; margin: 0; padding: 8px 0 0; border-top: 1px dashed #E3C7CE; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .cat-traits legend { float: right; width: 100%; padding: 0 0 4px; font-size: 13px; font-weight: 600; }
+  .cat-traits .hint { font-weight: 400; color: #6E6163; }
 </style>

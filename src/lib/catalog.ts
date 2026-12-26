@@ -14,7 +14,19 @@ export type Product = {
   variants: Variant[]; concerns: string[]; ingredients: string[]; minPrice: number; inStock: boolean; updatedAt: Date; createdAt: Date;
   /** Biggest discount (whole percent) among in-stock sizes with a "price before discount"; 0 when not on sale. */
   salePct: number;
+  /** Attributes its main category uses (Admin › Categories); lists for the others are left empty. */
+  traits: Trait[];
 };
+
+/** Product attributes a main category can use; makeup or hair care switch skin ones off. */
+export const TRAITS = [['skin', 'نوع پوست'], ['concern', 'نگرانی پوست'], ['ingredient', 'ترکیب کلیدی']] as const;
+export type Trait = (typeof TRAITS)[number][0];
+/** A category's attributes: its own when it is a main category, else its main category's. */
+export function traitsOf(all: Pick<Category, 'id' | 'parentId' | 'traits'>[], categoryId: number): Trait[] {
+  const c = all.find((x) => x.id === categoryId);
+  const main = c?.parentId != null ? all.find((x) => x.id === c.parentId) : c;
+  return (main?.traits ?? TRAITS.map((x) => x[0])) as Trait[];
+}
 
 /** Whole-percent discount of one size, or 0 when it has no valid "price before discount". */
 export const variantSalePct = (v: Pick<Variant, 'price' | 'compareAt'>) =>
@@ -75,13 +87,17 @@ async function load(): Promise<Catalog> {
   const products: Product[] = rows.map(({ p, c }) => {
     const vs = vBy.get(p.id) ?? [];
     const main = mainOf.get(c.id) ?? c;
+    const traits = main.traits as Trait[];
+    const details: ProductDetails = p.details ?? {};
     return {
       id: p.id, slug: p.slug, nameEn: p.nameEn, nameFa: p.nameFa, tagline: p.tagline, blurb: p.blurb, description: p.description,
       inci: p.inci, category: c.slug, categoryName: c.name, role: c.role,
       mainCategory: main.slug, mainCategoryName: main.name, shape: p.shape, glass: p.glass, image: p.image, gallery: p.gallery,
-      badges: Object.keys(BADGES).filter((b) => p.badges.includes(b)), rating: p.rating, reviewsCount: p.reviewsCount, ircCode: p.ircCode, skinTypes: p.skinTypes.filter((t) => activeSkins.has(t)),
-      salesScore: p.salesScore, details: p.details ?? {}, sort: p.sort, variants: vs,
-      concerns: cBy.get(p.id) ?? [], ingredients: iBy.get(p.id) ?? [],
+      badges: Object.keys(BADGES).filter((b) => p.badges.includes(b)), rating: p.rating, reviewsCount: p.reviewsCount, ircCode: p.ircCode,
+      // Attributes the category does not use are dropped here (kept in the database, so switching one back restores it).
+      skinTypes: traits.includes('skin') ? p.skinTypes.filter((t) => activeSkins.has(t)) : [],
+      salesScore: p.salesScore, details: traits.includes('skin') ? details : { ...details, skinTags: [] }, sort: p.sort, variants: vs,
+      concerns: traits.includes('concern') ? cBy.get(p.id) ?? [] : [], ingredients: traits.includes('ingredient') ? iBy.get(p.id) ?? [] : [], traits,
       minPrice: vs.length ? Math.min(...vs.map((v) => v.price)) : 0, inStock: vs.some((v) => v.stock > 0), updatedAt: p.updatedAt, createdAt: p.createdAt,
       salePct: Math.max(0, ...vs.filter((v) => v.stock > 0).map(variantSalePct)),
     };

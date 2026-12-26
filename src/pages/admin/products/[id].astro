@@ -4,7 +4,7 @@ import AdminLayout from '~/layouts/AdminLayout.astro';
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import type { ProductDetails } from '~/db/schema';
-import { categoryTree, invalidateCatalog } from '~/lib/catalog';
+import { categoryTree, invalidateCatalog, traitsOf } from '~/lib/catalog';
 import { BADGES, fa } from '~/lib/format';
 import { isUniqueViolation, num, str } from '~/lib/admin';
 import { deleteProductImage, MAX_PHOTOS, saveProductImage, IMAGE_ACCEPT } from '~/lib/media';
@@ -35,6 +35,9 @@ if (Astro.request.method === 'POST') {
     // A main category with subcategories only groups them; products go in one of the subcategories.
     const [sub] = await db.select({ id: s.categories.id }).from(s.categories).where(eq(s.categories.parentId, categoryId)).limit(1);
     if (sub) throw new Error('این دسته زیردسته دارد؛ یکی از زیردسته‌هایش را انتخاب کنید.');
+    // Attributes the category does not use (Admin › Categories) are hidden in the form and left as stored.
+    const traits = traitsOf(await db.select({ id: s.categories.id, parentId: s.categories.parentId, traits: s.categories.traits }).from(s.categories), categoryId);
+    const [prev] = id ? await db.select({ details: s.products.details }).from(s.products).where(eq(s.products.id, id)) : [];
     // Imported products are priced in their currency; the toman price follows the currency's current rate.
     const cur = await getCurrency(str(f.get('currency')) || TOMAN);
     if (!cur) throw new Error('ارز انتخاب‌شده پیدا نشد.');
@@ -68,7 +71,7 @@ if (Astro.request.method === 'POST') {
     const stats = lines(str(f.get('clinicalStats'))).map((l) => { const [pct, ...rest] = l.split('|'); return { pct: pct.trim(), label: rest.join('|').trim() }; }).filter((x) => x.pct && x.label);
     const details: ProductDetails = {
       kicker: str(f.get('kicker')) || undefined,
-      skinTags: str(f.get('skinTags')).split(/[,،]/).map((x) => x.trim()).filter(Boolean),
+      skinTags: traits.includes('skin') ? str(f.get('skinTags')).split(/[,،]/).map((x) => x.trim()).filter(Boolean) : prev?.details?.skinTags ?? [],
       specs, whatFor: paragraphs(str(f.get('whatFor'))), steps: lines(str(f.get('steps'))),
       tips: str(f.get('tips')) || undefined, compatGood: str(f.get('compatGood')) || undefined, compatAvoid: str(f.get('compatAvoid')) || undefined,
       faqs, sizeNote: str(f.get('sizeNote')) || undefined,
@@ -79,7 +82,7 @@ if (Astro.request.method === 'POST') {
       tagline: str(f.get('tagline')) || null, blurb: str(f.get('blurb')) || null, description: str(f.get('description')) || null,
       inci: str(f.get('inci')) || null, ircCode: str(f.get('ircCode')) || null,
       badges: f.getAll('badges').map(String).filter((b) => b in BADGES), shape: str(f.get('shape')) || 'dropper', glass: str(f.get('glass')) || '#FFFFFF',
-      skinTypes: f.getAll('skinTypes').map(String).filter((x) => skinTypes.some((t) => t.slug === x)),
+      ...(traits.includes('skin') ? { skinTypes: f.getAll('skinTypes').map(String).filter((x) => skinTypes.some((t) => t.slug === x)) } : {}),
       sort: num(f.get('sort')) ?? 0, active: f.get('active') === 'on', details, updatedAt: new Date(), currency: cur.code,
     };
     const concernIds = f.getAll('concerns').map(Number).filter(Boolean);
@@ -100,10 +103,14 @@ if (Astro.request.method === 'POST') {
         if (r.id) await tx.update(s.variants).set(v).where(and(eq(s.variants.id, r.id), eq(s.variants.productId, pid!)));
         else await tx.insert(s.variants).values({ ...v, productId: pid! });
       }
-      await tx.delete(s.productConcerns).where(eq(s.productConcerns.productId, pid!));
-      if (concernIds.length) await tx.insert(s.productConcerns).values(concernIds.map((concernId) => ({ productId: pid!, concernId })));
-      await tx.delete(s.productIngredients).where(eq(s.productIngredients.productId, pid!));
-      if (ingredientIds.length) await tx.insert(s.productIngredients).values(ingredientIds.map((ingredientId) => ({ productId: pid!, ingredientId })));
+      if (traits.includes('concern')) {
+        await tx.delete(s.productConcerns).where(eq(s.productConcerns.productId, pid!));
+        if (concernIds.length) await tx.insert(s.productConcerns).values(concernIds.map((concernId) => ({ productId: pid!, concernId })));
+      }
+      if (traits.includes('ingredient')) {
+        await tx.delete(s.productIngredients).where(eq(s.productIngredients.productId, pid!));
+        if (ingredientIds.length) await tx.insert(s.productIngredients).values(ingredientIds.map((ingredientId) => ({ productId: pid!, ingredientId })));
+      }
       return pid!;
     });
 
@@ -147,6 +154,10 @@ const d: ProductDetails = p?.details ?? {};
 const v = (name: string, stored: unknown) => (submitted?.has(name) ? String(submitted.get(name)) : String(stored ?? ''));
 // Same for ticks and choices: after a failed save, what was ticked in the form, otherwise what is stored.
 const ticked = (name: string, value: string | number, stored: boolean | undefined) => (submitted ? submitted.getAll(name).map(String).includes(String(value)) : !!stored);
+// Which attribute fields show: the chosen category's (switched live in the script below when the category changes).
+const chosenCat = Number(submitted ? submitted.get('categoryId') : p?.categoryId) || categoryTree(categories).flatMap(({ main, subs }) => (subs.length ? subs : [main]))[0]?.id;
+const traitsNow = chosenCat ? traitsOf(categories, chosenCat) : ['skin', 'concern', 'ingredient'];
+const traitAttr = (c: { id: number }) => traitsOf(categories, c.id).join(' ');
 const faqRows = [...(d.faqs ?? []), ...Array(Math.max(2, 5 - (d.faqs?.length ?? 0))).fill({ q: '', a: '' })].slice(0, 10);
 const currencyCode = submitted ? str(submitted.get('currency')) || TOMAN : p?.currency ?? TOMAN;
 const curNow = currencies.find((c) => c.code === currencyCode) ?? currencies.find((c) => c.code === TOMAN)!;
@@ -173,8 +184,8 @@ const variantRows = [
           <label class="field">دسته
             <select class="input" name="categoryId" required>
               {categoryTree(categories).map(({ main, subs }) => subs.length
-                ? <optgroup label={main.name}>{subs.map((c) => <option value={c.id} selected={ticked('categoryId', c.id, p?.categoryId === c.id)}>{c.name}</option>)}</optgroup>
-                : <option value={main.id} selected={ticked('categoryId', main.id, p?.categoryId === main.id)}>{main.name}</option>)}
+                ? <optgroup label={main.name}>{subs.map((c) => <option value={c.id} data-traits={traitAttr(c)} selected={ticked('categoryId', c.id, p?.categoryId === c.id)}>{c.name}</option>)}</optgroup>
+                : <option value={main.id} data-traits={traitAttr(main)} selected={ticked('categoryId', main.id, p?.categoryId === main.id)}>{main.name}</option>)}
             </select>
           </label>
           <div class="field">نشان‌ها و ردیف صفحه‌ی اول <span class="hint">چند گزینه را می‌توانید انتخاب کنید؛ «پرفروش» و «ترند» محصول را اول ردیف‌های پرفروش‌ها و ترندها می‌آورد</span>
@@ -223,19 +234,19 @@ const variantRows = [
         <p class="mute pb" style="margin:0;font-size:13px">برای افزودن حجم، یکی از ردیف‌های خالی را پر کنید. «قیمت قبل از تخفیف» برای نمایش تخفیف در ترب و فروشگاه است. برای محصولات وارداتی، قیمت را به ارز انتخاب‌شده وارد کنید؛ قیمت سایت = قیمت ارزی × نرخ، گرد به بالا تا {ROUND_TO.toLocaleString('fa-IR')} تومان، و با هر تغییر نرخ خودکار به‌روز می‌شود.</p>
       </section>
 
-      <section class="panel">
+      <section class="panel" data-trait-section hidden={traitsNow.length === 0}>
         <div class="ph"><h2>مناسب برای</h2></div>
         <div class="pb" style="display:flex;flex-direction:column;gap:14px">
-          <fieldset style="border:0;padding:0;margin:0"><legend class="qa-legend">نوع پوست (فیلتر فروشگاه) <button type="button" class="qa-btn" data-qa-open="skin" aria-label="افزودن نوع پوست جدید">+ جدید</button></legend>
+          <fieldset style="border:0;padding:0;margin:0" data-trait="skin" hidden={!traitsNow.includes('skin')} disabled={!traitsNow.includes('skin')}><legend class="qa-legend">نوع پوست (فیلتر فروشگاه) <button type="button" class="qa-btn" data-qa-open="skin" aria-label="افزودن نوع پوست جدید">+ جدید</button></legend>
             <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="skin" data-qa-name="skinTypes">{shown(skinTypes, (t) => !!p?.skinTypes.includes(t.slug)).map((t) => <label class="cbx"><input type="checkbox" name="skinTypes" value={t.slug} checked={ticked('skinTypes', t.slug, p?.skinTypes.includes(t.slug))} />{t.name}{t.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
-          <fieldset style="border:0;padding:0;margin:0"><legend class="qa-legend">نگرانی‌های پوست (صفحه‌های نگرانی) <button type="button" class="qa-btn" data-qa-open="concern" aria-label="افزودن نگرانی پوستی جدید">+ جدید</button></legend>
+          <fieldset style="border:0;padding:0;margin:0" data-trait="concern" hidden={!traitsNow.includes('concern')} disabled={!traitsNow.includes('concern')}><legend class="qa-legend">نگرانی‌های پوست (صفحه‌های نگرانی) <button type="button" class="qa-btn" data-qa-open="concern" aria-label="افزودن نگرانی پوستی جدید">+ جدید</button></legend>
             <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="concern" data-qa-name="concerns">{shown(concerns, (c) => pc.includes(c.id)).map((c) => <label class="cbx"><input type="checkbox" name="concerns" value={c.id} checked={ticked('concerns', c.id, pc.includes(c.id))} />{c.name}{c.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
-          <fieldset style="border:0;padding:0;margin:0"><legend class="qa-legend">ترکیبات کلیدی (واژه‌نامه) <button type="button" class="qa-btn" data-qa-open="ingredient" aria-label="افزودن ترکیب کلیدی جدید">+ جدید</button></legend>
+          <fieldset style="border:0;padding:0;margin:0" data-trait="ingredient" hidden={!traitsNow.includes('ingredient')} disabled={!traitsNow.includes('ingredient')}><legend class="qa-legend">ترکیبات کلیدی (واژه‌نامه) <button type="button" class="qa-btn" data-qa-open="ingredient" aria-label="افزودن ترکیب کلیدی جدید">+ جدید</button></legend>
             <div style="display:flex;flex-wrap:wrap;gap:4px 16px" data-qa-list="ingredient" data-qa-name="ingredients">{shown(ingredients, (g) => pi.includes(g.id)).map((g) => <label class="cbx"><input type="checkbox" name="ingredients" value={g.id} checked={ticked('ingredients', g.id, pi.includes(g.id))} />{g.nameFa}{g.archived && <Fragment set:html={archivedMark} />}</label>)}</div>
           </fieldset>
-          <label class="field">برچسب‌های نوع پوست در صفحه‌ی محصول <span class="hint">با ویرگول جدا کنید</span><input class="input" name="skinTags" value={v('skinTags', (d.skinTags ?? []).join('، '))} placeholder="پوست چرب، مختلط، مستعد آکنه" /></label>
+          <label class="field" data-trait="skin" hidden={!traitsNow.includes('skin')}>برچسب‌های نوع پوست در صفحه‌ی محصول <span class="hint">با ویرگول جدا کنید</span><input class="input" name="skinTags" value={v('skinTags', (d.skinTags ?? []).join('، '))} placeholder="پوست چرب، مختلط، مستعد آکنه" /></label>
         </div>
       </section>
 
@@ -363,6 +374,20 @@ const variantRows = [
   document.querySelector<HTMLFormElement>('[data-product-form]')?.addEventListener('keydown', (e) => {
     const el = e.target as HTMLElement;
     if (e.key === 'Enter' && el instanceof HTMLInputElement && el.type !== 'submit') e.preventDefault();
+  });
+
+  // Skin type / concerns / key ingredients follow the chosen category (Admin › Categories): makeup or hair care
+  // can switch them off. A hidden fieldset is also disabled, so its ticks are not sent (the server keeps them).
+  const catSel = document.querySelector<HTMLSelectElement>('select[name="categoryId"]');
+  catSel?.addEventListener('change', () => {
+    const traits = (catSel.selectedOptions[0]?.dataset.traits ?? '').split(' ');
+    document.querySelectorAll<HTMLElement>('[data-trait]').forEach((el) => {
+      const on = traits.includes(el.dataset.trait!);
+      el.hidden = !on;
+      if (el instanceof HTMLFieldSetElement) el.disabled = !on;
+    });
+    const section = document.querySelector<HTMLElement>('[data-trait-section]');
+    if (section) section.hidden = !traits.some(Boolean);
   });
 
   // Live toman preview for foreign-currency prices (same rule as lib/currency.ts: round up to the next 10,000).

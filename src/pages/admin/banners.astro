@@ -3,7 +3,7 @@ import AdminLayout from '~/layouts/AdminLayout.astro';
 import { asc } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import { str } from '~/lib/admin';
-import { BANNER_DEFAULTS, BANNER_LABELS, bannerTexts, safeLink, type Banner, type BannerSlot } from '~/lib/banners';
+import { BANNER_DEFAULTS, BANNER_LABELS, bannerTexts, productSlugOf, safeLink, type Banner, type BannerSlot } from '~/lib/banners';
 import { deleteBannerImage, saveBannerImage, IMAGE_ACCEPT } from '~/lib/media';
 import { getSettings, saveSettings } from '~/lib/settings';
 
@@ -52,6 +52,8 @@ if (Astro.request.method === 'POST') {
 const banners = bannerTexts((await getSettings()).banners);
 const products = await db.select({ slug: s.products.slug, nameFa: s.products.nameFa, nameEn: s.products.nameEn, active: s.products.active }).from(s.products).orderBy(asc(s.products.sort), asc(s.products.id));
 const inactive = new Set(products.filter((p) => !p.active).map((p) => p.slug));
+// A "/p/<slug>" link to a product that is hidden or gone: the home page sends visitors elsewhere, so say so here.
+const deadLink = (link: string) => { const slug = productSlugOf(link); return !!slug && (inactive.has(slug) || !products.some((p) => p.slug === slug)); };
 ---
 <AdminLayout title="بنرهای صفحه‌ی اول" section="banners">
   {error && <p class="flash err" role="alert">{error}</p>}
@@ -78,6 +80,7 @@ const inactive = new Set(products.filter((p) => !p.active).map((p) => p.slug));
             <label class="field full">عنوان <span class="hint">{slot === 'routine' ? '' : 'هر خط، یک سطر'}</span><textarea class="input" name="title" rows="2" required>{b.title}</textarea></label>
             <label class="field">متن دکمه / لینک<input class="input" name="cta" value={b.cta} /></label>
             <label class="field">لینک<input class="input en" name="link" value={b.link} required style="text-align:left" placeholder="/shop" /></label>
+            {(deadLink(b.link) || deadLink(b.link2)) && <p class="flash err full" style="margin:0">این لینک به محصولی می‌رود که در سایت نمایش داده نمی‌شود (غیرفعال یا حذف‌شده). تا عوضش کنید، بنر به {b.products.some((x) => !inactive.has(x) && products.some((p) => p.slug === x)) ? 'محصول فعال همین بنر' : 'فروشگاه'} لینک می‌شود. مثلاً <span class="en">/shop/makeup</span> یا لینک محصول دیگری بگذارید.</p>}
             {slot === 'hero' && <>
               <label class="field">متن دکمه‌ی دوم <span class="hint">اختیاری</span><input class="input" name="cta2" value={b.cta2} /></label>
               <label class="field">لینک دکمه‌ی دوم<input class="input en" name="link2" value={b.link2} style="text-align:left" placeholder="/quiz" /></label>

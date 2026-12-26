@@ -34,13 +34,15 @@ const ingredients = p.ingredients.map((slug) => cat.ingredients.find((i) => i.sl
 const crumbs = p.mainCategory !== p.category
   ? [{ slug: p.mainCategory, name: p.mainCategoryName }, { slug: p.category, name: p.categoryName }]
   : [{ slug: p.category, name: p.categoryName }];
-const steps = ['cleansers', 'serums', 'moisturizers', 'spf'].filter((c) => c !== p.category);
+// Only for skincare-type products (their category uses skin concerns): a shampoo or a lipstick has no routine steps.
+const steps = p.traits.includes('concern') ? ['cleansers', 'serums', 'moisturizers', 'spf'].filter((c) => c !== p.category) : [];
 const bundle = steps.map((c) => cat.products
   .filter((x) => x.category === c && x.inStock)
   .sort((a, b) => b.concerns.filter((k) => p.concerns.includes(k)).length - a.concerns.filter((k) => p.concerns.includes(k)).length || b.salesScore - a.salesScore)[0])
   .filter(Boolean).slice(0, 3);
+// Same concerns; for products without any (makeup, hair care), the same category.
 const related = cat.products
-  .filter((x) => x.id !== p.id && x.concerns.some((k) => p.concerns.includes(k)))
+  .filter((x) => x.id !== p.id && (p.concerns.length ? x.concerns.some((k) => p.concerns.includes(k)) : x.category === p.category || x.mainCategory === p.mainCategory))
   .sort((a, b) => b.salesScore - a.salesScore).slice(0, 4);
 
 const site = config.siteUrl.replace(/\/$/, '');

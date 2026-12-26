@@ -1,7 +1,7 @@
 ---
 import Layout from '~/layouts/Layout.astro';
 import ProductCard from './ProductCard.astro';
-import { filterProducts, getCatalog, matches, parseShopQuery, PRICE_RANGES, type ShopQuery } from '~/lib/catalog';
+import { filterProducts, getCatalog, matches, parseShopQuery, PRICE_RANGES, traitsOf, type ShopQuery, type Trait } from '~/lib/catalog';
 import { fa } from '~/lib/format';
 import { config } from '~/lib/config';
 
@@ -27,15 +27,22 @@ const q: ShopQuery = {
   cat: [...new Set([...(preset.cat ?? []), ...fromUrl.cat])],
   concern: [...new Set([...(preset.concern ?? []), ...fromUrl.concern])],
 };
+// A category page shows only the attribute filters its category uses (makeup has no skin concerns); /shop shows all.
+// Filters for attributes it does not use are ignored, so an old link cannot hide every product without a chip.
+const pageCat = cat.categories.find((c) => c.slug === (preset.main || preset.cat?.[0]));
+const traits: Trait[] = pageCat ? traitsOf(cat.categories, pageCat.id) : ['skin', 'concern', 'ingredient'];
+if (!traits.includes('concern')) q.concern = [];
+if (!traits.includes('skin')) q.skin = [];
+if (!traits.includes('ingredient')) q.ing = [];
 const list = filterProducts(cat, q);
 
 const groups = [
   // On a main category's page, its subcategories; elsewhere every category a product can be in.
   { key: 'cat' as const, title: 'دسته‌بندی', opts: (q.main ? cat.tree.find((n) => n.main.slug === q.main)?.subs ?? [] : cat.leaves).map((c) => [c.slug, c.name]), has: (p: any, v: string) => p.category === v || p.mainCategory === v },
-  { key: 'concern' as const, title: 'نگرانی پوست', opts: cat.concerns.map((c) => [c.slug, c.name]), has: (p: any, v: string) => p.concerns.includes(v) },
-  { key: 'skin' as const, title: 'نوع پوست', opts: cat.skinTypes.map((x) => [x.slug, x.name]), has: (p: any, v: string) => p.skinTypes.includes(v) },
-  { key: 'ing' as const, title: 'ترکیب کلیدی', opts: cat.ingredients.map((i) => [i.slug, i.nameFa]), has: (p: any, v: string) => p.ingredients.includes(v) },
-];
+  ...(traits.includes('concern') ? [{ key: 'concern' as const, title: 'نگرانی پوست', opts: cat.concerns.map((c) => [c.slug, c.name]), has: (p: any, v: string) => p.concerns.includes(v) }] : []),
+  ...(traits.includes('skin') ? [{ key: 'skin' as const, title: 'نوع پوست', opts: cat.skinTypes.map((x) => [x.slug, x.name]), has: (p: any, v: string) => p.skinTypes.includes(v) }] : []),
+  ...(traits.includes('ingredient') ? [{ key: 'ing' as const, title: 'ترکیب کلیدی', opts: cat.ingredients.map((i) => [i.slug, i.nameFa]), has: (p: any, v: string) => p.ingredients.includes(v) }] : []),
+].filter((g) => g.opts.length > 0);
 const locked = (key: string, v: string) => ((preset as any)[key] ?? []).includes(v);
 
 const chips: { label: string; href: string }[] = [];

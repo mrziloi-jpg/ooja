@@ -8,7 +8,7 @@
 import { and, eq, inArray, lt, or } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import type { ProductDetails } from '~/db/schema';
-import { categoryTree, invalidateCatalog } from './catalog';
+import { categoryTree, invalidateCatalog, traitsOf } from './catalog';
 import { listCurrencies, TOMAN, toToman } from './currency';
 import { isUniqueViolation } from './admin';
 import { BADGES } from './format';
@@ -115,7 +115,7 @@ export async function createBatch(fileName: string, grid: string[][], userId: nu
     db.select().from(s.skinTypes).where(eq(s.skinTypes.archived, false)),
     db.select().from(s.concerns).where(eq(s.concerns.archived, false)),
     db.select().from(s.ingredients).where(eq(s.ingredients.archived, false)),
-    db.select({ id: s.products.id, sku: s.products.sku, slug: s.products.slug, nameEn: s.products.nameEn, updatedAt: s.products.updatedAt }).from(s.products),
+    db.select({ id: s.products.id, sku: s.products.sku, slug: s.products.slug, nameEn: s.products.nameEn, updatedAt: s.products.updatedAt, categoryId: s.products.categoryId }).from(s.products),
   ]);
   const leaves = categoryTree(cats).flatMap(({ main, subs }) => (subs.length ? subs : [main]));
   const catName = new Map(cats.map((c) => [c.id, c.name]));
@@ -125,6 +125,7 @@ export async function createBatch(fileName: string, grid: string[][], userId: nu
   const bySku = new Map(products.filter((p) => p.sku).map((p) => [p.sku!, p.id]));
   const bySlug = new Map(products.map((p) => [p.slug, { id: p.id, sku: p.sku }]));
   const updatedOf = new Map(products.map((p) => [p.id, p.updatedAt]));
+  const categoryOf = new Map(products.map((p) => [p.id, p.categoryId]));
   const productWords = products.map((p) => ({ ...p, words: words(p.nameEn) }));
   const find = <T,>(items: T[], name: string, keysOf: (x: T) => string[]) => items.find((x) => keysOf(x).some((k) => norm(k) === norm(name)));
   const ALIASES: Record<string, string> = { 'تومان': TOMAN, toman: TOMAN, irr: TOMAN, 'ریال': TOMAN, 'دلار': 'USD', dollar: 'USD', 'درهم': 'AED', dirham: 'AED' };
@@ -229,8 +230,11 @@ export async function createBatch(fileName: string, grid: string[][], userId: nu
     // Blank currency / prices are typed on the review page (a size the site doesn't have yet needs a price).
     ask.currency = isNew && !currency;
 
+    // Columns for attributes the category does not use (Admin › Categories: makeup has no skin concerns) are ignored.
+    const catFor = categoryId ?? (productId ? categoryOf.get(productId) : undefined);
+    const traits = catFor ? traitsOf(cats, catFor) : ['skin', 'concern', 'ingredient'];
     const pick = <T,>(col: string, items: T[], keysOf: (x: T) => string[], kind: Taxonomy) => {
-      if (!v(col)) return undefined; // blank = keep
+      if (!v(col) || !traits.includes(kind)) return undefined; // blank = keep
       const hits = list(v(col)).flatMap((name) => {
         const hit = find(items, name, keysOf);
         if (!hit) ask.unknown!.push({ kind, name });
@@ -284,6 +288,11 @@ export async function createBatch(fileName: string, grid: string[][], userId: nu
       const snap = (await snapshot(productId!))!;
       const p = snap.product, d = (p.details ?? {}) as ProductDetails;
       const add = (field: string, label: string, from: string, to: string, fact = false) => { if (norm(from) !== norm(to)) changes.push({ field, label, from: from || '—', to: to || '—', fact }); };
+      // Lists (skin types, concerns, ingredients, badges, tags): the same items in another order are not a change.
+      const addList = (field: string, label: string, from: string[], to: string[], fact = false) => {
+        const key = (xs: string[]) => [...new Set(xs.map(norm))].sort().join('|');
+        if (key(from) !== key(to)) changes.push({ field, label, from: joinFa(from), to: joinFa(to), fact });
+      };
       if (nameEn && nameEn !== p.nameEn) add('nameEn', 'نام لاتین', p.nameEn, nameEn);
       if (nameFa) add('nameFa', 'نام فارسی', p.nameFa, nameFa);
       if (categoryId) add('category', 'دسته', catName.get(p.categoryId) ?? '', catName.get(categoryId) ?? '');
@@ -301,7 +310,7 @@ export async function createBatch(fileName: string, grid: string[][], userId: nu
       }
       if (fields.shape) add('shape', 'شکل بطری', SHAPE_FA[p.shape] ?? p.shape, SHAPE_FA[fields.shape]);
       if (details.kicker) add('kicker', 'بالای عنوان', d.kicker ?? '', details.kicker);
-      if (details.skinTags) add('skinTags', 'برچسب‌های پوست', joinFa(d.skinTags ?? []), joinFa(details.skinTags));
+      if (details.skinTags) addList('skinTags', 'برچسب‌های پوست', d.skinTags ?? [], details.skinTags);
       if (details.specs) add('specs', 'مشخصات', (d.specs ?? []).map((x) => `${x.label}: ${x.value}`).join(' | '), details.specs.map((x) => `${x.label}: ${x.value}`).join(' | '), true);
       if (details.whatFor) add('whatFor', 'برای چه کسی', (d.whatFor ?? []).join(' | '), details.whatFor.join(' | '));
       if (details.steps) add('steps', 'روش مصرف', (d.steps ?? []).join(' | '), details.steps.join(' | '));
@@ -309,10 +318,10 @@ export async function createBatch(fileName: string, grid: string[][], userId: nu
       if (details.compatGood) add('compatGood', 'سازگار با', d.compatGood ?? '', details.compatGood);
       if (details.compatAvoid) add('compatAvoid', 'همراه نکنید با', d.compatAvoid ?? '', details.compatAvoid, true);
       if (details.faqs) add('faqs', 'سؤال‌ها', (d.faqs ?? []).map((x) => x.q).join(' | '), details.faqs.map((x) => x.q).join(' | '), true);
-      if (skins) add('skinTypes', 'انواع پوست', joinFa(p.skinTypes.map((x) => skinName.get(x) ?? x)), joinFa(skins.map((x) => skinName.get(x) ?? x)), true);
-      if (concernIds) add('concerns', 'نگرانی‌ها', joinFa(snap.concernIds.map((x) => concernName.get(x) ?? '')), joinFa(concernIds.map((x) => concernName.get(x) ?? '')), true);
-      if (ingredientIds) add('ingredients', 'ترکیبات کلیدی', joinFa(snap.ingredientIds.map((x) => ingredientName.get(x) ?? '')), joinFa(ingredientIds.map((x) => ingredientName.get(x) ?? '')), true);
-      if (badges) add('badges', 'نشان‌ها', joinFa(p.badges.map((b) => BADGES[b]?.[0] ?? b)), joinFa(badges.map((b) => BADGES[b][0])));
+      if (skins) addList('skinTypes', 'انواع پوست', p.skinTypes.map((x) => skinName.get(x) ?? x), skins.map((x) => skinName.get(x) ?? x), true);
+      if (concernIds) addList('concerns', 'نگرانی‌ها', snap.concernIds.map((x) => concernName.get(x) ?? ''), concernIds.map((x) => concernName.get(x) ?? ''), true);
+      if (ingredientIds) addList('ingredients', 'ترکیبات کلیدی', snap.ingredientIds.map((x) => ingredientName.get(x) ?? ''), ingredientIds.map((x) => ingredientName.get(x) ?? ''), true);
+      if (badges) addList('badges', 'نشان‌ها', p.badges.map((b) => BADGES[b]?.[0] ?? b), badges.map((b) => BADGES[b][0]));
       // Sizes: prices compare in the price currency (base price for foreign currencies).
       for (const x of variants) {
         const old = snap.variants.find((y) => norm(y.label) === norm(x.label));
@@ -556,7 +565,8 @@ export async function applyChoices(batchId: number, f: FormData) {
     if (current) {
       const row = (field: string, label: string, from: string, to: string) => {
         changes = changes.filter((c) => c.field !== field);
-        if (norm(from) !== norm(to)) { changes.push({ field, label, from: from || '—', to: to || '—', fact: true }); needsFacts = true; }
+        const key = (x: string) => x.split('، ').map(norm).sort().join('|'); // same items in another order: no change
+        if (key(from) !== key(to)) { changes.push({ field, label, from: from || '—', to: to || '—', fact: true }); needsFacts = true; }
       };
       if (d.skinTypes) row('skinTypes', 'انواع پوست', names.skin(current.product.skinTypes), names.skin(d.skinTypes));
       if (d.concernIds) row('concerns', 'نگرانی‌ها', names.concern(current.concernIds), names.concern(d.concernIds));

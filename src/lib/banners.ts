@@ -25,8 +25,8 @@ export const BANNER_DEFAULTS: Record<BannerSlot, Banner> = {
     theme: 'dark', image: null, products: ['retinal-0-1-emulsion'],
   },
   side2: {
-    kicker: 'تازه رسیده', title: 'جدید: بالم لب پپتیدی', cta: 'خرید', link: '/p/peptide-lip-treatment', cta2: '', link2: '',
-    theme: 'light', image: null, products: ['peptide-lip-treatment'],
+    kicker: 'تازه رسیده', title: 'جدیدترین محصولات', cta: 'خرید', link: '/shop?sort=new', cta2: '', link2: '',
+    theme: 'light', image: null, products: [], // none chosen: the newest products are drawn (liveBanner)
   },
   routine: {
     kicker: 'روتین‌ساز · ۶۰ ثانیه', title: 'روتین صبح و شب مخصوص پوست خودت را بساز.', cta: 'شروع تست پوست', link: '/quiz', cta2: '', link2: '',
@@ -60,3 +60,22 @@ export function bannerTexts(saved: Partial<Record<BannerSlot, Partial<Banner>>> 
 
 /** Only site-relative links, anchors and http(s) URLs are kept. */
 export const safeLink = (v: string) => (/^(\/(?!\/)|#|https?:\/\/)\S*$/.test(v) ? v.slice(0, 300) : '');
+
+/** The product slug of a "/p/<slug>" link, or null for any other link. */
+export const productSlugOf = (link: string) => {
+  const m = link.match(/^\/p\/([^/?#]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+};
+
+/**
+ * What the home page shows: a link to a hidden or deleted product would be a 404, so it goes to the banner's first
+ * product still on sale, else the shop; with no such product to draw (and no image), `fallback` products are drawn.
+ */
+export function liveBanner(b: Banner, isLive: (slug: string) => boolean, fallback: string[]): Banner {
+  const products = b.products.filter(isLive);
+  const fix = (link: string) => {
+    const slug = productSlugOf(link);
+    return slug && !isLive(slug) ? (products[0] ? `/p/${products[0]}` : '/shop') : link;
+  };
+  return { ...b, link: fix(b.link), link2: b.link2 && fix(b.link2), products: products.length || b.image ? products : fallback };
+}

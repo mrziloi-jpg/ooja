@@ -92,6 +92,9 @@ export const categories = pgTable('categories', {
   parentId: integer('parent_id').references((): AnyPgColumn => categories.id, { onDelete: 'restrict' }),
   role: text('role'), // step name in a routine, e.g. "پاکسازی"
   sort: integer('sort').notNull().default(0),
+  // Main categories only (subcategories follow their main one): which product attributes apply to its products,
+  // any of skin | concern | ingredient (TRAITS in lib/catalog.ts). Makeup or hair care can switch skin ones off.
+  traits: text('traits').array().notNull().default(['skin', 'concern', 'ingredient']),
 }, (t) => [index('categories_parent_idx').on(t.parentId)]);
 
 export const concerns = pgTable('concerns', {

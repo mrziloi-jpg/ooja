@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { asc } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import type { ProductDetails } from '~/db/schema';
+import { traitsOf } from '~/lib/catalog';
 import { listCurrencies, TOMAN } from '~/lib/currency';
 import { BADGES } from '~/lib/format';
 import { COLUMNS } from '~/lib/product-import';
@@ -13,7 +14,7 @@ export const GET: APIRoute = async () => {
   const [products, variants, cats, skinTypes, concerns, ingredients, pc, pi, currencies] = await Promise.all([
     db.select().from(s.products).orderBy(asc(s.products.id)),
     db.select().from(s.variants).orderBy(asc(s.variants.sort), asc(s.variants.id)),
-    db.select({ id: s.categories.id, name: s.categories.name }).from(s.categories),
+    db.select({ id: s.categories.id, name: s.categories.name, parentId: s.categories.parentId, traits: s.categories.traits }).from(s.categories),
     db.select({ slug: s.skinTypes.slug, name: s.skinTypes.name }).from(s.skinTypes),
     db.select({ id: s.concerns.id, name: s.concerns.name }).from(s.concerns),
     db.select({ id: s.ingredients.id, name: s.ingredients.nameFa }).from(s.ingredients),
@@ -43,6 +44,8 @@ export const GET: APIRoute = async () => {
       };
     };
     const faqs = d.faqs ?? [];
+    const traits = traitsOf(cats, p.categoryId); // attributes the category does not use stay blank
+    const has = (k: 'skin' | 'concern' | 'ingredient', text: string) => (traits.includes(k) ? text : '');
     const cell: Record<string, string> = {
       name_en: p.nameEn, name_fa: p.nameFa,
       category: catName.get(p.categoryId) ?? '',
@@ -51,10 +54,10 @@ export const GET: APIRoute = async () => {
       tagline: p.tagline ?? '', kicker: d.kicker ?? '', description: p.description ?? '',
       what_for: (d.whatFor ?? []).join(' | '), how_to_use: (d.steps ?? []).join(' | '),
       tips: d.tips ?? '', good_with: d.compatGood ?? '', avoid_with: d.compatAvoid ?? '',
-      skin_types: p.skinTypes.map((x) => skinName.get(x) ?? x).join('، '),
-      skin_tags: (d.skinTags ?? []).join('، '),
-      concerns: pc.filter((x) => x.productId === p.id).map((x) => concernName.get(x.concernId) ?? '').filter(Boolean).join('، '),
-      key_ingredients: pi.filter((x) => x.productId === p.id).map((x) => ingredientName.get(x.ingredientId) ?? '').filter(Boolean).join('، '),
+      skin_types: has('skin', p.skinTypes.map((x) => skinName.get(x) ?? x).join('، ')),
+      skin_tags: has('skin', (d.skinTags ?? []).join('، ')),
+      concerns: has('concern', pc.filter((x) => x.productId === p.id).map((x) => concernName.get(x.concernId) ?? '').filter(Boolean).join('، ')),
+      key_ingredients: has('ingredient', pi.filter((x) => x.productId === p.id).map((x) => ingredientName.get(x.ingredientId) ?? '').filter(Boolean).join('، ')),
       inci: p.inci ?? '',
       specs: (d.specs ?? []).map((x) => `${x.label}: ${x.value}`).join(' | '),
       faq_1_q: faqs[0]?.q ?? '', faq_1_a: faqs[0]?.a ?? '', faq_2_q: faqs[1]?.q ?? '', faq_2_a: faqs[1]?.a ?? '', faq_3_q: faqs[2]?.q ?? '', faq_3_a: faqs[2]?.a ?? '',

@@ -1,13 +1,14 @@
 ---
 import Layout from '~/layouts/Layout.astro';
 import ProductRail from '~/components/ProductRail.astro';
+import ProductCard from '~/components/ProductCard.astro';
 import BannerArt from '~/components/BannerArt.astro';
 import Stars from '~/components/Stars.astro';
 import { getCatalog } from '~/lib/catalog';
 import { fa } from '~/lib/format';
 import { config, FEATURES } from '~/lib/config';
 import { getSettings } from '~/lib/settings';
-import { bannerTexts } from '~/lib/banners';
+import { bannerTexts, liveBanner } from '~/lib/banners';
 import { lines } from '~/lib/about';
 import { db, schema as s } from '~/db';
 import { and, desc, eq, gte } from 'drizzle-orm';
@@ -19,6 +20,12 @@ const bestsellers = [...cat.products].sort((a, b) => Number(b.badges.includes('b
 const onSale = cat.products.filter((p) => p.salePct > 0).sort((a, b) => b.salePct - a.salePct).slice(0, 10);
 // Trends: products the store marks "ترند" first, then the newest arrivals.
 const trends = [...cat.products].sort((a, b) => Number(b.badges.includes('trend')) - Number(a.badges.includes('trend')) || b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id).slice(0, 10);
+// Makeup gets its own dark band (not another product row), so it reads apart from skincare: main category "makeup",
+// trends and best sellers first, then the newest.
+const makeupCat = cat.tree.find((n) => n.main.slug === 'makeup')?.main;
+const makeup = makeupCat ? cat.products.filter((p) => p.mainCategory === makeupCat.slug)
+  .sort((a, b) => Number(b.badges.includes('trend') || b.badges.includes('best')) - Number(a.badges.includes('trend') || a.badges.includes('best')) || b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id)
+  .slice(0, 8) : [];
 const reviews = await db.select({ r: s.reviews, slug: s.products.slug, nameEn: s.products.nameEn })
   .from(s.reviews).innerJoin(s.products, eq(s.products.id, s.reviews.productId))
   .where(and(eq(s.reviews.approved, true), gte(s.reviews.rating, 5))).orderBy(desc(s.reviews.createdAt)).limit(3);
@@ -38,8 +45,15 @@ const jsonLd = [
   },
 ];
 // Banners from Admin › Banners (defaults in lib/banners.ts).
+// A banner never leads to a hidden product (404) or draws nothing: see liveBanner.
 const st = await getSettings();
-const { hero, side1, side2, routine } = bannerTexts(st.banners);
+const saved = bannerTexts(st.banners);
+const live = (slug: string) => cat.bySlug.has(slug);
+const newest = [...cat.products].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id).map((p) => p.slug);
+const hero = liveBanner(saved.hero, live, newest.slice(0, 3));
+const side1 = liveBanner(saved.side1, live, newest.slice(0, 1));
+const side2 = liveBanner(saved.side2, live, newest.slice(1, 2).length ? newest.slice(1, 2) : newest.slice(0, 1));
+const routine = liveBanner(saved.routine, live, []);
 const slides = [hero, side1, side2];
 ---
 <Layout title="خرید لوازم آرایشی و بهداشتی از فروشگاه اینترنتی تینتد" description="مراقبت پوست با ترکیبات فعال اثبات‌شده و درصد دقیق روی برچسب: نیاسینامید، رتینال، سرامید، ویتامین C. بدون عطر، وگان، با ارسال به سراسر ایران." jsonLd={jsonLd} cache={60}>
@@ -112,8 +126,8 @@ const slides = [hero, side1, side2];
   </section>
 
   <!-- Product rows (shared component: tabs, carousel, "view all" tile) -->
-  <ProductRail id="shop" title="پرفروش‌ها" products={bestsellers} href="/shop" eager />
-  <ProductRail id="sale" title="تخفیف‌دار" kicker="پیشنهاد ویژه" products={onSale} href="/shop?sale=1&sort=sale" allLabel="همه‌ی تخفیف‌دارها" />
+  <ProductRail id="sale" title="تخفیف‌دار" kicker="پیشنهاد ویژه" products={onSale} href="/shop?sale=1&sort=sale" allLabel="همه‌ی تخفیف‌دارها" eager />
+  <ProductRail id="shop" title="پرفروش‌ها" products={bestsellers} href="/shop" eager={onSale.length === 0} />
 
   <!-- Routine: the builder now lives on /quiz (full test) and /shop (quick version) -->
   <section id="regimen" class="wrap" style="padding-bottom:96px;scroll-margin-top:90px">
@@ -127,6 +141,34 @@ const slides = [hero, side1, side2];
   </section>
 
   <ProductRail id="trends" title="ترندها" kicker="پرطرفدار این روزها" products={trends} href="/shop?sort=new" allLabel="جدیدترین‌ها" />
+
+  <!-- Makeup: a dark band with an intro and white product tiles, so it stands apart from the skincare rows -->
+  {makeupCat && makeup.length > 0 && (
+    <section class="mk" aria-labelledby="mk-h">
+      <div class="wrap mk-in">
+        <div class="mk-intro">
+          <p class="mk-kick">{makeupCat.name} · آرایش پوست‌دوست</p>
+          <h2 id="mk-h" class="mk-title">رنگ، درخشش،<br />ماندگاری.</h2>
+          <p class="mk-text">آرایشی که با پوست مهربان است: پوشش سبک، رنگ ماندگار و فرمولی که منافذ را نمی‌بندد.</p>
+          <div class="mk-actions">
+            <a class="btn btn-white" href={`/shop/${makeupCat.slug}`}>همه‌ی {makeupCat.name}</a>
+            {makeup.length > 2 && (
+              <span class="arrows mk-arrows">
+                <button type="button" class="arr" aria-label="محصول قبلی" aria-controls="car-mk" data-car-prev="car-mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+                <button type="button" class="arr" aria-label="محصول بعدی" aria-controls="car-mk" data-car-next="car-mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+              </span>
+            )}
+          </div>
+        </div>
+        <div class="mk-car">
+          <div id="car-mk" class="car" role="region" aria-label={makeupCat.name} data-car>
+            {makeup.map((p) => <div class="mk-tile"><ProductCard p={p} height={280} /></div>)}
+          </div>
+          <div class="cbar mk-bar" aria-hidden="true" data-cbar="car-mk"><span></span></div>
+        </div>
+      </div>
+    </section>
+  )}
 
   <!-- Membership + consultation -->
   <section class="wrap" style="padding-bottom:96px">
@@ -218,6 +260,28 @@ const slides = [hero, side1, side2];
   .rbanner:hover { text-decoration: none; color: #FFFFFF; }
   .rbanner:hover .btn-white { background: #FDE8ED; }
   @media (max-width: 760px) { .rbanner .btn-white { width: 100%; } }
+  .mk { background: #161415; color: #FFFFFF; margin-bottom: 96px; }
+  .mk-in { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; padding-top: 64px; padding-bottom: 56px; }
+  .mk-intro { flex: 1 1 280px; max-width: 360px; display: flex; flex-direction: column; gap: 16px; }
+  .mk-kick { margin: 0; font-size: 13px; font-weight: 600; color: #FCC7D5; }
+  .mk-title { margin: 0; font-size: clamp(32px, 3.6vw, 48px); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
+  .mk-text { margin: 0; font-size: 15px; line-height: 2; color: #E3C7CE; }
+  .mk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 8px; }
+  .mk-arrows .arr { color: #FFFFFF; border-color: #5E5557; background: transparent; }
+  .mk-arrows .arr:hover { border-color: #FFFFFF; }
+  .mk-car { flex: 999 1 520px; min-width: 0; }
+  .mk-car .car > .mk-tile { flex-basis: calc((100% - 32px) / 3); background: #FFFFFF; color: #161415; padding: 14px 14px 18px; display: flex; }
+  .mk-tile :global(.pcard) { flex: 1 1 auto; min-width: 0; }
+  .mk-bar { background: #5E5557; }
+  .mk-bar span { background: #FFFFFF; }
+  @media (max-width: 1100px) { .mk-car .car > .mk-tile { flex-basis: calc((100% - 16px) / 2); } }
+  @media (max-width: 760px) {
+    .mk { margin-bottom: 56px; }
+    .mk-in { padding-top: 40px; padding-bottom: 40px; gap: 24px; }
+    .mk-intro { max-width: none; }
+    .mk-car .car > .mk-tile { flex-basis: 72%; }
+    .mk-tile :global(.stage) { height: 220px !important; }
+  }
   .benefits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 24px; }
   @media (max-width: 760px) {
     .hero-sec { padding-top: 0 !important; padding-bottom: 28px !important; }

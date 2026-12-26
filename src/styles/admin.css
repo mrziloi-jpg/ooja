@@ -6,6 +6,7 @@ a:hover{text-decoration:underline;text-underline-offset:4px}
 button,input,select,textarea{font-family:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid #161415;outline-offset:2px}
+[hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .en{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
 .r{text-align:right}
