@@ -16,11 +16,14 @@ interface Props {
   href: string;
   allLabel?: string;
   eager?: boolean;
+  /** Tabs per category (default) or per main category («مراقبت پوست / آرایشی / مراقبت مو»). */
+  tabBy?: 'category' | 'main';
 }
-const { id, title, kicker, products, href, allLabel = 'همه‌ی محصولات', eager = false } = Astro.props;
+const { id, title, kicker, products, href, allLabel = 'همه‌ی محصولات', eager = false, tabBy = 'category' } = Astro.props;
 const cat = await getCatalog();
+const keyOf = (p: Product) => (tabBy === 'main' ? p.mainCategory : p.category);
 // Tabs only for categories that actually appear in this row.
-const tabs = cat.categories.filter((c) => products.some((p) => p.category === c.slug));
+const tabs = (tabBy === 'main' ? cat.tree.map((n) => n.main) : cat.categories).filter((c) => products.some((p) => keyOf(p) === c.slug));
 const [basePath, query = ''] = href.split('?');
 const car = `car-${id}`;
 const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></svg>';
@@ -50,7 +53,7 @@ const arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" strok
       </div>
     )}
     <div id={car} class="car" role="region" aria-label={title} data-car>
-      {products.map((p, i) => <div data-cat={p.category} style="display:flex"><ProductCard p={p} eager={eager && i < 2} /></div>)}
+      {products.map((p, i) => <div data-cat={keyOf(p)} style="display:flex"><ProductCard p={p} eager={eager && i < 2} /></div>)}
       <div data-cat="*" style="display:flex">
         <a class="viewall" href={href} data-rail-viewall>
           <span style="font-size:22px;font-weight:700;line-height:1.5">{allLabel}</span>

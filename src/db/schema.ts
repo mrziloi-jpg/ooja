@@ -439,5 +439,6 @@ export const importItems = pgTable('import_items', {
   confidence: text('confidence'),
   aiNotes: text('ai_notes'),
   published: boolean('published').notNull().default(false),
+  ignored: boolean('ignored').notNull().default(false), // «نادیده بگیر» on the review page: never published, not counted as waiting
   before: jsonb('before'), // product as it was, for undo (updates only)
 }, (t) => [index('import_items_batch_idx').on(t.batchId)]);

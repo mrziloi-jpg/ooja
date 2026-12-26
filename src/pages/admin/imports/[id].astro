@@ -2,7 +2,7 @@
 // Review of one import batch: each product is a card with its photos, prices, content and what is still missing
 // before it can be published. Publish (or discard / undo) at the bottom.
 import AdminLayout from '~/layouts/AdminLayout.astro';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { db, schema as s } from '~/db';
 import { applyChoices, needsInput, PRICE_GUARD, publishBatch, SyncError, undoBatch, type Change, type ItemData } from '~/lib/catalog-sync';
 import { categoryTree } from '~/lib/catalog';
@@ -18,6 +18,16 @@ if (Astro.request.method === 'POST') {
   const f = await Astro.request.formData();
   const ids = (k: string) => new Set(f.getAll(k).map(Number).filter(Number.isInteger));
   try {
+    // «نادیده بگیر» / «برگرداندن» on a card. The buttons are inside the publish form, so what was typed on the page
+    // is saved first (like publishing does) and nothing else is lost.
+    const flip = Number(f.get('ignore') ?? f.get('unignore'));
+    if (flip) {
+      const ignored = f.has('ignore');
+      await applyChoices(id, f);
+      await db.update(s.importItems).set({ ignored })
+        .where(and(eq(s.importItems.id, flip), eq(s.importItems.batchId, id), eq(s.importItems.published, false)));
+      return Astro.redirect(`/admin/imports/${id}?ok=${encodeURIComponent(ignored ? 'نادیده گرفته شد؛ این مورد منتشر نمی‌شود.' : 'برگردانده شد.')}#card-${flip}`, 303);
+    }
     const action = String(f.get('action'));
     if (action === 'publish') {
       // What was chosen on this page is saved first, so it is kept even for items not published this time.
@@ -77,7 +87,7 @@ const open = batch.status === 'open';
 const anyPublished = items.some((x) => x.published);
 const STATUS_FA: Record<string, string> = { open: 'در انتظار بررسی', published: 'منتشر شد', undone: 'بازگردانده شد', discarded: 'کنار گذاشته شد' };
 const KIND_FA: Record<string, string> = { create: 'جدید', update: 'تغییر', hide: 'برداشتن از سایت', error: 'خطا' };
-const STATE_FA: Record<string, string> = { done: 'منتشر شد', error: 'وارد نمی‌شود', ready: 'آماده', todo: 'نیاز به اقدام', closed: '' };
+const STATE_FA: Record<string, string> = { done: 'منتشر شد', error: 'وارد نمی‌شود', ready: 'آماده', todo: 'نیاز به اقدام', ignored: 'نادیده گرفته شد', closed: '' };
 const catName = new Map(cats.map((c) => [c.id, c.name]));
 const skinName = new Map(skinTypes.map((x) => [x.slug, x.name]));
 const concernName = new Map(concerns.map((x) => [x.id, x.name]));
@@ -94,7 +104,8 @@ const cards = items.filter((x) => x.kind !== 'unchanged' && x.kind !== 'skip').m
   const d = it.data as ItemData | null;
   const changes = (it.changes as Change[]) ?? [];
   const stale = staleIds.has(it.id);
-  const can = open && !it.published && it.kind !== 'error' && !stale;
+  const ignored = it.ignored && !it.published;
+  const can = open && !it.published && !ignored && it.kind !== 'error' && !stale;
   const askCur = can && !!d?.ask?.currency;
   const asked = new Set(can ? d?.ask?.sizes ?? [] : []);
   const cur = curOf(d?.currency ?? d?.ask?.fixedCurrency);
@@ -117,15 +128,15 @@ const cards = items.filter((x) => x.kind !== 'unchanged' && x.kind !== 'skip').m
   const needsPrice = can && !!d?.ask && (d.ask.currency || d.ask.sizes.length > 0);
   const askCat = can && !!d?.ask?.category;
   const unknown = can ? d?.ask?.unknown ?? [] : [];
-  const state = it.published ? 'done' : it.kind === 'error' || stale ? 'error' : !open ? 'closed' : needsInput(d) || it.needsFacts || it.needsPriceOk ? 'todo' : 'ready';
+  const state = it.published ? 'done' : ignored ? 'ignored' : it.kind === 'error' || stale ? 'error' : !open ? 'closed' : needsInput(d) || it.needsFacts || it.needsPriceOk ? 'todo' : 'ready';
   const aiOpen = ai.some((w) => /ممنوع|ساختگی/.test(w));
   return { it, d, can, stale, askCur, askCat, unknown, cur, sizes, diff, content, ai, notes, needsPrice, state, aiOpen };
 });
 const quiet = items.filter((x) => x.kind === 'unchanged' || x.kind === 'skip');
 const count = (st: string) => cards.filter((c) => c.state === st).length;
 const publishable = cards.filter((c) => c.can).length;
-const tabs = [['all', 'همه', cards.length], ['todo', 'نیاز به اقدام', count('todo')], ['ready', 'آماده', count('ready')], ['done', 'منتشر شده', count('done')], ['error', 'خطا', count('error')]]
-  .filter(([k, , n]) => k !== 'error' || Number(n) > 0); // every state can be reached by editing, except errors
+const tabs = [['all', 'همه', cards.length], ['todo', 'نیاز به اقدام', count('todo')], ['ready', 'آماده', count('ready')], ['done', 'منتشر شده', count('done')], ['ignored', 'نادیده گرفته', count('ignored')], ['error', 'خطا', count('error')]]
+  .filter(([k, , n]) => (k !== 'error' && k !== 'ignored') || Number(n) > 0); // every state can be reached by editing, except these
 ---
 <AdminLayout title={`بررسی شیت #${fa(id)}`} section="imports">
   {error && <p class="flash err" role="alert">{error}</p>}
@@ -169,7 +180,7 @@ const tabs = [['all', 'همه', cards.length], ['todo', 'نیاز به اقدا�
   <form method="post" data-publish-form class="rv-list">
     <input type="hidden" name="action" value="publish" />
     {cards.map((c) => (
-      <article class:list={['rv-card', `is-${c.state}`]} data-card={c.it.id} data-state={c.state} data-sku={c.it.sku}>
+      <article class:list={['rv-card', `is-${c.state}`]} id={`card-${c.it.id}`} data-card={c.it.id} data-state={c.state} data-sku={c.it.sku}>
         <div class="rv-photo">
           {c.can ? (
             <label class="rv-ph-main" title="افزودن عکس">
@@ -197,8 +208,16 @@ const tabs = [['all', 'همه', cards.length], ['todo', 'نیاز به اقدا�
             <span class="rv-chips">
               <span class:list={['rv-chip', `k-${c.it.kind}`]}>{KIND_FA[c.it.kind] ?? c.it.kind}</span>
               <span class="rv-chip rv-state" data-state-chip>{STATE_FA[c.state]}</span>
+              {c.can && <button class="rowbtn rv-ignore" name="ignore" value={c.it.id} formnovalidate title="این محصول منتشر نشود؛ بقیه منتشر می‌شوند">نادیده بگیر</button>}
             </span>
           </header>
+
+          {c.state === 'ignored' && (
+            <p class="rv-ignored">
+              این مورد نادیده گرفته شده و با بقیه منتشر نمی‌شود.
+              {open && <button class="rowbtn" name="unignore" value={c.it.id} formnovalidate>برگرداندن</button>}
+            </p>
+          )}
 
           {c.state === 'error' && (
             <div class="rv-errors">
@@ -388,6 +407,11 @@ const tabs = [['all', 'همه', cards.length], ['todo', 'نیاز به اقدا�
   .rv-card.is-todo { border-inline-start-color: #C98A1B; }
   .rv-card.is-error { border-inline-start-color: #A3261B; }
   .rv-card.is-done { border-inline-start-color: #6E6163; opacity: .75; }
+  .rv-card.is-ignored { border-inline-start-color: #ABA1A3; background: #FAFAF8; }
+  .is-ignored .rv-name, .is-ignored .rv-ph-main { opacity: .55; }
+  .rv-ignore { font-size: 13px; color: #6E6163; }
+  .is-ignored .rv-body > :not(.rv-head):not(.rv-ignored), .is-ignored .rv-thumbs { display: none; }
+  .rv-ignored { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 14px; color: #6E6163; }
   .rv-card.is-over { outline: 2px dashed #161415; outline-offset: -6px; }
   .rv-card[hidden] { display: none; }
 

@@ -20,7 +20,7 @@ const prevStart = sql`(date_trunc('day', now() AT TIME ZONE ${TZ}) - make_interv
 const counted = sql`status NOT IN ('awaiting_payment', 'canceled')`;
 
 const { lowStock } = await getSettings();
-const [[kpi], [prev], series, top, action, low, consults] = await Promise.all([
+const [[kpi], [prev], series, top, action, low, consults, [catalog]] = await Promise.all([
   sql<{ sales: number; orders: number; customers: number }[]>`
     SELECT coalesce(sum(total), 0)::bigint AS sales, count(*)::int AS orders,
       (SELECT count(*)::int FROM users WHERE created_at >= ${start}) AS customers
@@ -46,6 +46,11 @@ const [[kpi], [prev], series, top, action, low, consults] = await Promise.all([
   sql<{ starts_at: string; name: string; kind: string }[]>`
     SELECT starts_at, name, kind FROM consultations
     WHERE status = 'booked' AND (starts_at AT TIME ZONE ${TZ})::date = (now() AT TIME ZONE ${TZ})::date ORDER BY starts_at LIMIT 4`,
+  // Catalog size. "On sale" is the storefront's rule: a size in stock with a higher "price before discount".
+  sql<{ total: number; active: number; sale: number }[]>`
+    SELECT count(*)::int AS total, count(*) FILTER (WHERE p.active)::int AS active,
+      count(*) FILTER (WHERE p.active AND EXISTS (SELECT 1 FROM variants v WHERE v.product_id = p.id AND v.stock > 0 AND v.compare_at > v.price))::int AS sale
+    FROM products p`,
 ]);
 
 const delta = (a: number, b: number) => {
@@ -88,6 +93,19 @@ const topMax = Math.max(1, ...top.map((t) => t.units));
         <span style={`font-size:13px;font-weight:600;color:${k.d.color}`}>{k.d.text} <span style="color:#6E6163;font-weight:400">نسبت به دوره‌ی قبل</span></span>
       </div>
     ))}
+  </div>
+
+  <div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+    <a class="panel kpi-link" href="/admin/products">
+      <span style="font-size:13px;color:#6E6163;font-weight:600">محصولات در سایت</span>
+      <span style="font-size:24px;font-weight:700">{fa(catalog.active)}</span>
+      <span style="font-size:13px;color:#6E6163">از {fa(catalog.total)} محصول؛ {fa(catalog.total - catalog.active)} پنهان</span>
+    </a>
+    <a class="panel kpi-link" href="/admin/products?sale=1">
+      <span style="font-size:13px;color:#6E6163;font-weight:600">محصولات تخفیف‌دار</span>
+      <span style="font-size:24px;font-weight:700">{fa(catalog.sale)}</span>
+      <span style="font-size:13px;color:#6E6163">در سایت، با موجودی</span>
+    </a>
   </div>
 
   <div style="display:flex;flex-wrap:wrap;gap:16px">

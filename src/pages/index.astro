@@ -126,7 +126,7 @@ const slides = [hero, side1, side2];
   </section>
 
   <!-- Product rows (shared component: tabs, carousel, "view all" tile) -->
-  <ProductRail id="sale" title="تخفیف‌دار" kicker="پیشنهاد ویژه" products={onSale} href="/shop?sale=1&sort=sale" allLabel="همه‌ی تخفیف‌دارها" eager />
+  <ProductRail id="sale" title="تخفیف‌دار" kicker="پیشنهاد ویژه" products={onSale} href="/shop?sale=1&sort=sale" allLabel="همه‌ی تخفیف‌دارها" tabBy="main" eager />
   <ProductRail id="shop" title="پرفروش‌ها" products={bestsellers} href="/shop" eager={onSale.length === 0} />
 
   <!-- Routine: the builder now lives on /quiz (full test) and /shop (quick version) -->

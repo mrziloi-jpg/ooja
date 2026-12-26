@@ -22,6 +22,8 @@ button{cursor:pointer}
 .btn-sm{min-height:34px;padding:0 12px;font-size:14px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 .panel{background:#FFFFFF;border:1px solid #F6DCE2}
+.kpi-link{padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:#161415}
+.kpi-link:hover{border-color:#161415;text-decoration:none}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #F8E1E6}
 .ph h2{margin:0;font-size:16px;font-weight:700}
 .pb{padding:16px 20px}
@@ -101,7 +103,7 @@ textarea.input{padding:8px 12px;line-height:1.8;min-height:64px}
   .p-tools{padding:12px!important}
   .p-tools .input{order:0;flex:1 1 0!important}
   .p-tools .btn-sm{order:1}
-  .p-tools .cbx{order:2;flex-basis:100%}
+  .p-tools .cbx{order:2;flex:1 1 40%}
   .p-tools a.btn{order:3;flex:1 1 0;padding:0 8px;font-size:13px;white-space:normal;text-align:center;line-height:1.5}
 }
 .m-save{display:none;position:sticky;bottom:0;z-index:5;flex:0 0 calc(100% + 24px);padding:10px 12px calc(10px + env(safe-area-inset-bottom));margin:0 -12px;background:#161415;box-shadow:0 -12px 24px -18px rgba(22,20,21,.5)}

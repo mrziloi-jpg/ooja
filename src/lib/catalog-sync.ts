@@ -591,7 +591,7 @@ export async function publishBatch(batchId: number, choose: Set<number>, factsOk
   let done = 0, hidden = 0;
   const held: string[] = [];
   for (const item of items) {
-    if (item.published || !choose.has(item.id)) continue;
+    if (item.published || item.ignored || !choose.has(item.id)) continue;
     if (item.needsFacts && !factsOk.has(item.id)) { held.push(`${item.sku}: تأیید اطلاعات زده نشده`); continue; }
     if (item.needsPriceOk && !priceOk.has(item.id)) { held.push(`${item.sku}: تأیید تغییر بزرگ قیمت زده نشده`); continue; }
     const d = item.data as ItemData | null;
@@ -610,7 +610,7 @@ export async function publishBatch(batchId: number, choose: Set<number>, factsOk
     }
   }
   const left = await db.select({ id: s.importItems.id }).from(s.importItems)
-    .where(and(eq(s.importItems.batchId, batchId), eq(s.importItems.published, false), inArray(s.importItems.kind, ['create', 'update', 'hide'])));
+    .where(and(eq(s.importItems.batchId, batchId), eq(s.importItems.published, false), eq(s.importItems.ignored, false), inArray(s.importItems.kind, ['create', 'update', 'hide'])));
   if (done && !left.length) await db.update(s.importBatches).set({ status: 'published', publishedAt: new Date() }).where(eq(s.importBatches.id, batchId));
   else if (done) await db.update(s.importBatches).set({ publishedAt: new Date() }).where(eq(s.importBatches.id, batchId));
   invalidateCatalog();
