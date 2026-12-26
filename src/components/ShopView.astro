@@ -34,6 +34,7 @@ const traits: Trait[] = pageCat ? traitsOf(cat.categories, pageCat.id) : ['skin'
 if (!traits.includes('concern')) q.concern = [];
 if (!traits.includes('skin')) q.skin = [];
 if (!traits.includes('ingredient')) q.ing = [];
+const pageProducts = cat.products.filter((p) => (preset.main ? p.mainCategory === preset.main : (preset.cat ?? []).some((c) => p.category === c || p.mainCategory === c)));
 const list = filterProducts(cat, q);
 
 const groups = [
@@ -42,7 +43,10 @@ const groups = [
   ...(traits.includes('concern') ? [{ key: 'concern' as const, title: 'نگرانی پوست', opts: cat.concerns.map((c) => [c.slug, c.name]), has: (p: any, v: string) => p.concerns.includes(v) }] : []),
   ...(traits.includes('skin') ? [{ key: 'skin' as const, title: 'نوع پوست', opts: cat.skinTypes.map((x) => [x.slug, x.name]), has: (p: any, v: string) => p.skinTypes.includes(v) }] : []),
   ...(traits.includes('ingredient') ? [{ key: 'ing' as const, title: 'ترکیب کلیدی', opts: cat.ingredients.map((i) => [i.slug, i.nameFa]), has: (p: any, v: string) => p.ingredients.includes(v) }] : []),
-].filter((g) => g.opts.length > 0);
+]
+  // On a category page, only options some product there has (hair care lists caffeine, not every skin ingredient).
+  .map((g) => (pageCat && g.key !== 'cat' ? { ...g, opts: g.opts.filter(([v]) => pageProducts.some((p) => g.has(p, v))) } : g))
+  .filter((g) => g.opts.length > 0);
 const locked = (key: string, v: string) => ((preset as any)[key] ?? []).includes(v);
 
 const chips: { label: string; href: string }[] = [];

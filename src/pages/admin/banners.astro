@@ -87,8 +87,10 @@ const deadLink = (link: string) => { const slug = productSlugOf(link); return !!
             </>}
             {L.maxProducts > 0 && <>
               <fieldset class="full" style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px">
-                <legend style="font-size:13px;font-weight:600;margin-bottom:6px">محصولات تصویر (اگر تصویری آپلود نشده باشد؛ حداکثر {L.maxProducts.toLocaleString('fa-IR')})</legend>
-                {!b.image && b.products.some((x) => inactive.has(x)) && <p class="flash err" style="margin:0">محصول غیرفعال در سایت نشان داده نمی‌شود؛ محصول فعال دیگری انتخاب کنید یا تصویر بگذارید.</p>}
+                <legend style="font-size:13px;font-weight:600;margin-bottom:6px">{slot === 'makeup'
+                  ? <>محصولات این بخش (حداکثر {L.maxProducts.toLocaleString('fa-IR')}) <span class="hint">خالی = جدیدترین محصولات آرایشی، خودکار</span></>
+                  : <>محصولات تصویر (اگر تصویری آپلود نشده باشد؛ حداکثر {L.maxProducts.toLocaleString('fa-IR')})</>}</legend>
+                {(slot === 'makeup' || !b.image) && b.products.some((x) => inactive.has(x)) && <p class="flash err" style="margin:0">محصول غیرفعال در سایت نشان داده نمی‌شود؛ محصول فعال دیگری انتخاب کنید یا تصویر بگذارید.</p>}
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
                   {Array.from({ length: L.maxProducts }, (_, i) => (
                     <select class="input" name="products" aria-label={`محصول ${i + 1}`}>

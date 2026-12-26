@@ -13,7 +13,7 @@ export type Banner = {
   image: string | null; // uploaded image base path (/media/b/<name>), replaces the product art
   products: string[]; // product slugs whose bottles are drawn when there is no image (hero: up to 3, cards: 1–2)
 };
-export type BannerSlot = 'hero' | 'side1' | 'side2' | 'routine';
+export type BannerSlot = 'hero' | 'side1' | 'side2' | 'routine' | 'makeup';
 
 export const BANNER_DEFAULTS: Record<BannerSlot, Banner> = {
   hero: {
@@ -32,6 +32,10 @@ export const BANNER_DEFAULTS: Record<BannerSlot, Banner> = {
     kicker: 'روتین‌ساز · ۶۰ ثانیه', title: 'روتین صبح و شب مخصوص پوست خودت را بساز.', cta: 'شروع تست پوست', link: '/quiz', cta2: '', link2: '',
     theme: 'dark', image: null, products: [],
   },
+  makeup: {
+    kicker: 'آرایشی · آرایش پوست‌دوست', title: 'وقت درخشش', cta: 'همه‌ی آرایشی‌ها', link: '/shop/makeup', cta2: '', link2: '',
+    theme: 'light', image: null, products: [], // none chosen: the newest makeup products
+  },
 };
 
 export const BANNER_LABELS: Record<BannerSlot, { title: string; note: string; maxProducts: number }> = {
@@ -39,6 +43,7 @@ export const BANNER_LABELS: Record<BannerSlot, { title: string; note: string; ma
   side1: { title: 'کارت کناری بالا', note: 'کنار بنر اصلی؛ در موبایل اسلاید دوم', maxProducts: 2 },
   side2: { title: 'کارت کناری پایین', note: 'کنار بنر اصلی؛ در موبایل اسلاید سوم', maxProducts: 2 },
   routine: { title: 'نوار روتین‌ساز', note: 'نوار زیر پرفروش‌ها (بدون تصویر)', maxProducts: 0 },
+  makeup: { title: 'بخش آرایشی', note: 'بلوک آرایشی صفحه‌ی اول، بعد از ترندها: عکس، عنوان و محصولات', maxProducts: 6 },
 };
 
 /** Defaults with the saved fields applied (empty text fields fall back to the default). */

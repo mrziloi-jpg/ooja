@@ -20,10 +20,12 @@ const onlySale = Astro.url.searchParams.get('sale') === '1';
 const { lowStock } = await getSettings();
 
 // Admin sees inactive products too, so this reads the DB directly rather than the storefront catalog cache.
-const rows = await sql<{ id: number; slug: string; name_en: string; name_fa: string; cat: string; active: boolean; image: string | null; min_price: number; stock: number; low_variants: number; sold: number; on_sale: boolean }[]>`
+const rows = await sql<{ id: number; slug: string; name_en: string; name_fa: string; cat: string; active: boolean; image: string | null; min_price: number; stock: number; low_variants: number; low_sizes: { label: string; stock: number }[] | null; sold: number; on_sale: boolean }[]>`
   SELECT p.id, p.slug, p.name_en, p.name_fa, c.name AS cat, p.active, p.image,
     min(v.price)::bigint AS min_price, coalesce(sum(v.stock), 0)::int AS stock,
     count(*) FILTER (WHERE v.stock < ${lowStock})::int AS low_variants,
+    -- Low stock is per size, so the row says which sizes (the stock column is the total of all sizes).
+    json_agg(json_build_object('label', v.label, 'stock', v.stock) ORDER BY v.stock) FILTER (WHERE v.stock < ${lowStock}) AS low_sizes,
     coalesce(bool_or(v.stock > 0 AND v.compare_at > v.price), false) AS on_sale,
     coalesce((SELECT sum(oi.qty) FROM order_items oi JOIN orders o ON o.id = oi.order_id
       WHERE oi.product_id = p.id AND o.status NOT IN ('awaiting_payment', 'canceled') AND o.created_at > now() - interval '30 days'), 0)::int AS sold
@@ -38,7 +40,7 @@ const totals = { all: rows.length, active: rows.filter((p) => p.active).length, 
     <form method="get" class="p-tools" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 20px;border-bottom:1px solid #F8E1E6">
       <label class="sr-only" for="pq">جستجو در محصولات</label>
       <input id="pq" class="input" type="search" name="q" placeholder="نام محصول" value={q} style="flex:1 1 200px" />
-      <label class="cbx"><input type="checkbox" name="low" value="1" checked={onlyLow} data-autosubmit />فقط موجودی کم</label>
+      <label class="cbx"><input type="checkbox" name="low" value="1" checked={onlyLow} data-autosubmit />فقط موجودی کم <a href="/admin/settings" class="mute" style="font-size:12px" title="حد موجودی کم در تنظیمات">(حجمی با کمتر از {fa(lowStock)} عدد)</a></label>
       <label class="cbx"><input type="checkbox" name="sale" value="1" checked={onlySale} data-autosubmit />فقط تخفیف‌دار</label>
       <button class="btn btn-line btn-sm">جستجو</button>
       <a class="btn btn-line" href="/admin/imports">ورود از شیت (Excel / CSV)</a>
@@ -62,7 +64,10 @@ const totals = { all: rows.length, active: rows.filter((p) => p.active).length, 
               </td>
               <td>{p.cat}</td>
               <td style="white-space:nowrap">{p.min_price ? money(Number(p.min_price)) : '—'}</td>
-              <td><span style="font-weight:700">{fa(p.stock)}</span> {p.low_variants > 0 && <span class="st s-canceled">{p.stock === 0 ? 'ناموجود' : 'کم'}</span>}</td>
+              <td>
+                <span style="font-weight:700">{fa(p.stock)}</span> {p.low_variants > 0 && <span class="st s-canceled">{p.stock === 0 ? 'ناموجود' : 'کم'}</span>}
+                {p.stock > 0 && p.low_sizes && <span style="display:block;font-size:12px;color:#A3261B">{p.low_sizes.map((v) => `${v.label}: ${fa(v.stock)}`).join('، ')}</span>}
+              </td>
               <td>{fa(p.sold)}</td>
               <td>
                 <form method="post">

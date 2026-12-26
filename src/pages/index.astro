@@ -1,11 +1,11 @@
 ---
 import Layout from '~/layouts/Layout.astro';
 import ProductRail from '~/components/ProductRail.astro';
-import ProductCard from '~/components/ProductCard.astro';
+import ProductArt from '~/components/ProductArt.astro';
 import BannerArt from '~/components/BannerArt.astro';
 import Stars from '~/components/Stars.astro';
 import { getCatalog } from '~/lib/catalog';
-import { fa } from '~/lib/format';
+import { fa, money } from '~/lib/format';
 import { config, FEATURES } from '~/lib/config';
 import { getSettings } from '~/lib/settings';
 import { bannerTexts, liveBanner } from '~/lib/banners';
@@ -20,12 +20,6 @@ const bestsellers = [...cat.products].sort((a, b) => Number(b.badges.includes('b
 const onSale = cat.products.filter((p) => p.salePct > 0).sort((a, b) => b.salePct - a.salePct).slice(0, 10);
 // Trends: products the store marks "ترند" first, then the newest arrivals.
 const trends = [...cat.products].sort((a, b) => Number(b.badges.includes('trend')) - Number(a.badges.includes('trend')) || b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id).slice(0, 10);
-// Makeup gets its own dark band (not another product row), so it reads apart from skincare: main category "makeup",
-// trends and best sellers first, then the newest.
-const makeupCat = cat.tree.find((n) => n.main.slug === 'makeup')?.main;
-const makeup = makeupCat ? cat.products.filter((p) => p.mainCategory === makeupCat.slug)
-  .sort((a, b) => Number(b.badges.includes('trend') || b.badges.includes('best')) - Number(a.badges.includes('trend') || a.badges.includes('best')) || b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id)
-  .slice(0, 8) : [];
 const reviews = await db.select({ r: s.reviews, slug: s.products.slug, nameEn: s.products.nameEn })
   .from(s.reviews).innerJoin(s.products, eq(s.products.id, s.reviews.productId))
   .where(and(eq(s.reviews.approved, true), gte(s.reviews.rating, 5))).orderBy(desc(s.reviews.createdAt)).limit(3);
@@ -54,6 +48,14 @@ const hero = liveBanner(saved.hero, live, newest.slice(0, 3));
 const side1 = liveBanner(saved.side1, live, newest.slice(0, 1));
 const side2 = liveBanner(saved.side2, live, newest.slice(1, 2).length ? newest.slice(1, 2) : newest.slice(0, 1));
 const routine = liveBanner(saved.routine, live, []);
+// Makeup block (Admin › Banners › بخش آرایشی): the products chosen there, else the newest makeup products.
+const mk = liveBanner(saved.makeup, live, []);
+const makeupCat = cat.tree.find((n) => n.main.slug === 'makeup')?.main;
+const makeup = (mk.products.length
+  ? mk.products.map((slug) => cat.bySlug.get(slug)!)
+  : cat.products.filter((p) => p.mainCategory === makeupCat?.slug).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id)
+).slice(0, 6);
+const mkCover = mk.image ? null : makeup.find((p) => p.image); // no photo uploaded: the first product's photo
 const slides = [hero, side1, side2];
 ---
 <Layout title="خرید لوازم آرایشی و بهداشتی از فروشگاه اینترنتی تینتد" description="مراقبت پوست با ترکیبات فعال اثبات‌شده و درصد دقیق روی برچسب: نیاسینامید، رتینال، سرامید، ویتامین C. بدون عطر، وگان، با ارسال به سراسر ایران." jsonLd={jsonLd} cache={60}>
@@ -142,29 +144,47 @@ const slides = [hero, side1, side2];
 
   <ProductRail id="trends" title="ترندها" kicker="پرطرفدار این روزها" products={trends} href="/shop?sort=new" allLabel="جدیدترین‌ها" />
 
-  <!-- Makeup: a dark band with an intro and white product tiles, so it stands apart from the skincare rows -->
-  {makeupCat && makeup.length > 0 && (
-    <section class="mk" aria-labelledby="mk-h">
-      <div class="wrap mk-in">
-        <div class="mk-intro">
-          <p class="mk-kick">{makeupCat.name} · آرایش پوست‌دوست</p>
-          <h2 id="mk-h" class="mk-title">رنگ، درخشش،<br />ماندگاری.</h2>
-          <p class="mk-text">آرایشی که با پوست مهربان است: پوشش سبک، رنگ ماندگار و فرمولی که منافذ را نمی‌بندد.</p>
-          <div class="mk-actions">
-            <a class="btn btn-white" href={`/shop/${makeupCat.slug}`}>همه‌ی {makeupCat.name}</a>
-            {makeup.length > 2 && (
-              <span class="arrows mk-arrows">
-                <button type="button" class="arr" aria-label="محصول قبلی" aria-controls="car-mk" data-car-prev="car-mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
-                <button type="button" class="arr" aria-label="محصول بعدی" aria-controls="car-mk" data-car-next="car-mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
-              </span>
+  <!-- Makeup: a photo panel and a shelf of products in one soft block (Admin › Banners › بخش آرایشی) -->
+  {makeup.length > 0 && (
+    <section class="wrap mk" aria-labelledby="mk-h">
+      <div class:list={['mk-box', { 'mk-dark': mk.theme === 'dark' }]}>
+        <a class="mk-hero" href={mk.link}>
+          {mk.image ? (
+            <picture class="mk-photo">
+              <source type="image/avif" srcset={`${mk.image}-800.avif 800w, ${mk.image}-1600.avif 1600w`} sizes="(max-width: 860px) 100vw, 40vw" />
+              <img src={`${mk.image}-1600.webp`} srcset={`${mk.image}-800.webp 800w, ${mk.image}-1600.webp 1600w`} sizes="(max-width: 860px) 100vw, 40vw" alt="" loading="lazy" decoding="async" />
+            </picture>
+          ) : mkCover && (
+            <span class="mk-cover"><img src={`${mkCover.image}-960.webp`} alt="" loading="lazy" decoding="async" width="960" height="1200" /></span>
+          )}
+          <span class="mk-copy">
+            {mk.kicker && <span class="mk-kick">{mk.kicker}</span>}
+            <h2 id="mk-h" class="mk-title">{lines(mk.title).map((l, j) => <>{j > 0 && <br />}{l}</>)}</h2>
+            {mk.cta && <span class:list={['btn', mk.theme === 'dark' || mk.image ? 'btn-white' : 'btn-dark']}>{mk.cta} <Fragment set:html={arrow} /></span>}
+          </span>
+        </a>
+        <div class="mk-shelf">
+          <div class="mk-head">
+            <span>{fa(makeup.length)} محصول منتخب</span>
+            <a class="ulink" href={mk.link}>مشاهده‌ی همه</a>
+          </div>
+          <ul class="mk-list">
+            {makeup.map((p) => (
+              <li>
+                <a class="mk-item" href={`/p/${p.slug}`}>
+                  <span class="mk-ph">{p.image ? <img src={`${p.image}-480.webp`} alt="" loading="lazy" decoding="async" width="480" height="600" /> : <ProductArt shape={p.shape} glass={p.glass} nameEn={p.nameEn} scale={0.42} />}</span>
+                  <span class="mk-info">
+                    <span class="en mk-name">{p.nameEn}</span>
+                    <span class="mk-fa">{p.nameFa}</span>
+                    <span class="mk-price">{money(p.minPrice)}{p.salePct > 0 && <span class="mk-sale">{fa(p.salePct)}٪</span>}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+            {makeup.length % 2 === 1 && (
+              <li><a class="mk-item mk-all" href={mk.link}><span>{mk.cta || 'مشاهده‌ی همه'}</span><Fragment set:html={arrow} /></a></li>
             )}
-          </div>
-        </div>
-        <div class="mk-car">
-          <div id="car-mk" class="car" role="region" aria-label={makeupCat.name} data-car>
-            {makeup.map((p) => <div class="mk-tile"><ProductCard p={p} height={280} /></div>)}
-          </div>
-          <div class="cbar mk-bar" aria-hidden="true" data-cbar="car-mk"><span></span></div>
+          </ul>
         </div>
       </div>
     </section>
@@ -260,27 +280,48 @@ const slides = [hero, side1, side2];
   .rbanner:hover { text-decoration: none; color: #FFFFFF; }
   .rbanner:hover .btn-white { background: #FDE8ED; }
   @media (max-width: 760px) { .rbanner .btn-white { width: 100%; } }
-  .mk { background: #161415; color: #FFFFFF; margin-bottom: 96px; }
-  .mk-in { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; padding-top: 64px; padding-bottom: 56px; }
-  .mk-intro { flex: 1 1 280px; max-width: 360px; display: flex; flex-direction: column; gap: 16px; }
-  .mk-kick { margin: 0; font-size: 13px; font-weight: 600; color: #FCC7D5; }
-  .mk-title { margin: 0; font-size: clamp(32px, 3.6vw, 48px); font-weight: 700; line-height: 1.3; letter-spacing: -.02em; }
-  .mk-text { margin: 0; font-size: 15px; line-height: 2; color: #E3C7CE; }
-  .mk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 8px; }
-  .mk-arrows .arr { color: #FFFFFF; border-color: #5E5557; background: transparent; }
-  .mk-arrows .arr:hover { border-color: #FFFFFF; }
-  .mk-car { flex: 999 1 520px; min-width: 0; }
-  .mk-car .car > .mk-tile { flex-basis: calc((100% - 32px) / 3); background: #FFFFFF; color: #161415; padding: 14px 14px 18px; display: flex; }
-  .mk-tile :global(.pcard) { flex: 1 1 auto; min-width: 0; }
-  .mk-bar { background: #5E5557; }
-  .mk-bar span { background: #FFFFFF; }
-  @media (max-width: 1100px) { .mk-car .car > .mk-tile { flex-basis: calc((100% - 16px) / 2); } }
-  @media (max-width: 760px) {
-    .mk { margin-bottom: 56px; }
-    .mk-in { padding-top: 40px; padding-bottom: 40px; gap: 24px; }
-    .mk-intro { max-width: none; }
-    .mk-car .car > .mk-tile { flex-basis: 72%; }
-    .mk-tile :global(.stage) { height: 220px !important; }
+  .mk { padding-bottom: 96px; }
+  .mk-box { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); background: #FDE8ED; }
+  .mk-hero { position: relative; overflow: hidden; min-height: 500px; display: flex; align-items: flex-end; padding: clamp(24px, 3vw, 40px); background: linear-gradient(160deg, #F8D4DD 0%, #FCE3E9 55%, #FDE8ED 100%); color: #161415; text-decoration: none; }
+  .mk-hero:hover { text-decoration: none; color: inherit; }
+  .mk-photo, .mk-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mk-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(22,20,21,.62) 0%, rgba(22,20,21,.15) 55%, rgba(22,20,21,0) 80%); }
+  .mk-hero:has(.mk-photo) { color: #FFFFFF; }
+  /* No photo uploaded: the first product's photo on a white card (product photos have mixed backgrounds). */
+  .mk-cover { position: absolute; top: 6%; left: 50%; width: min(46%, 200px); aspect-ratio: 4 / 5; transform: translateX(-50%) rotate(-3deg); background: #FFFFFF; padding: 12px; box-shadow: 0 24px 48px -24px rgba(22,20,21,.35); transition: transform .4s ease; }
+  .mk-cover img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .mk-hero:hover .mk-cover { transform: translateX(-50%) rotate(0deg) scale(1.03); }
+  .mk-copy { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .mk-kick { font-size: 13px; font-weight: 600; opacity: .8; }
+  .mk-title { margin: 0; font-size: clamp(32px, 3.4vw, 48px); font-weight: 700; line-height: 1.25; letter-spacing: -.02em; }
+  .mk-shelf { padding: clamp(20px, 2.6vw, 36px); display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .mk-shelf .mk-list { flex: 1 1 auto; align-content: center; }
+  .mk-all { justify-content: center; gap: 10px; min-height: 125px; background: transparent; border: 1px solid #161415; font-size: 15px; font-weight: 700; }
+  .mk-dark .mk-all { border-color: #FFFFFF; color: #FFFFFF; }
+  .mk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; color: #6E6163; }
+  .mk-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .mk-item { display: flex; gap: 14px; align-items: center; padding: 10px; background: #FFFFFF; text-decoration: none; color: #161415; height: 100%; transition: box-shadow .2s, transform .2s; }
+  .mk-item:hover { text-decoration: none; box-shadow: 0 10px 24px -16px rgba(22,20,21,.35); transform: translateY(-2px); }
+  .mk-ph { flex: 0 0 84px; height: 105px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+  .mk-ph img { width: 100%; height: 100%; object-fit: contain; }
+  .mk-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .mk-name { font-size: 14px; font-weight: 700; line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .mk-fa { font-size: 13px; color: #6E6163; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mk-price { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+  .mk-sale { font-size: 12px; padding: 1px 7px; background: #161415; color: #FFFFFF; }
+  .mk-dark { background: #161415; }
+  .mk-dark .mk-hero { background: linear-gradient(160deg, #2A2627 0%, #161415 100%); color: #FFFFFF; }
+  .mk-dark .mk-head { color: #ABA1A3; }
+  .mk-dark .mk-head .ulink { color: #FFFFFF; }
+  @media (max-width: 860px) {
+    .mk { padding-bottom: 56px; }
+    .mk-box { grid-template-columns: 1fr; }
+    .mk-hero { min-height: 410px; }
+    .mk-cover { top: 7%; width: min(44%, 170px); }
+    /* Phones: the shelf swipes sideways instead of stacking six rows. */
+    .mk-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(-1 * clamp(20px, 2.6vw, 36px)); padding-inline: clamp(20px, 2.6vw, 36px); }
+    .mk-list::-webkit-scrollbar { display: none; }
+    .mk-list > li { flex: 0 0 82%; scroll-snap-align: start; }
   }
   .benefits { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 24px; }
   @media (max-width: 760px) {

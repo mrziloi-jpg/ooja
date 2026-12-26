@@ -157,7 +157,7 @@ const topMax = Math.max(1, ...top.map((t) => t.units));
       </ul>
     </section>
     <section class="panel" style="flex:1 1 320px;min-width:0">
-      <div class="ph"><h2>هشدار موجودی</h2><a class="rowbtn" href="/admin/products?low=1">مدیریت موجودی</a></div>
+      <div class="ph"><h2>هشدار موجودی <span class="mute" style="font-size:13px;font-weight:400">(کمتر از {fa(lowStock)} عدد)</span></h2><a class="rowbtn" href="/admin/products?low=1">مدیریت موجودی</a></div>
       <ul style="list-style:none;margin:0;padding:0">
         {low.length === 0 && <li class="mute" style="padding:16px 20px;font-size:14px">موجودی همه‌ی محصولات کافی است.</li>}
         {low.map((p) => (
