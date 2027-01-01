@@ -5,9 +5,12 @@
 // The POST arrives without our SameSite=Lax cookies, so the guest cart is cleared on the done page instead.
 import { getCartId } from '~/lib/cart';
 import { handleCallback } from '~/lib/orders';
+import { config } from '~/lib/config';
 
 let r: { code: string; ok: boolean } | null = null;
-if (Astro.request.method === 'POST') {
+// Each provider has exactly one way back; the other is refused.
+const payping = config.paymentProvider === 'payping';
+if (payping && Astro.request.method === 'POST') {
   const form = await Astro.request.formData().catch(() => null);
   const raw = String(form?.get('data') ?? '');
   let data: { paymentCode?: unknown } = {};
@@ -16,7 +19,7 @@ if (Astro.request.method === 'POST') {
   const refId = raw.match(/"paymentRefId"\s*:\s*"?(\d+)/i)?.[1];
   const paymentCode = typeof data.paymentCode === 'string' ? data.paymentCode : '';
   if (paymentCode) r = await handleCallback(paymentCode, String(form?.get('status')) === '1', null, refId);
-} else if (Astro.request.method === 'GET') {
+} else if (!payping && Astro.request.method === 'GET') {
   const authority = Astro.url.searchParams.get('Authority') ?? '';
   if (authority) r = await handleCallback(authority, Astro.url.searchParams.get('Status') === 'OK', getCartId(Astro.cookies));
 }

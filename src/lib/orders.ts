@@ -165,29 +165,66 @@ export async function handleCallback(authority: string, statusOk: boolean, cartI
     await releaseOrder(o.id);
     return { code: o.code, ok: false };
   }
+  // The gateway, not the callback, decides: amount and order are checked against what it reports.
   const v = await verifyPayment(authority, o.total - o.creditUsed, gatewayRefId, o.code);
   if (v.pending) {
-    // Still being confirmed by the gateway: keep the order; the stale-order job cancels it if it never gets paid.
+    // Still being confirmed by the gateway: keep the order and its reference so releaseStaleOrders asks again.
     console.error('[checkout] payment verification still pending', o.code);
+    if (gatewayRefId) await db.update(s.orders).set({ gatewayRef: gatewayRefId }).where(and(eq(s.orders.id, o.id), eq(s.orders.paymentStatus, 'unpaid')));
     return { code: o.code, ok: false };
   }
   if (!v.ok) {
     await releaseOrder(o.id);
     return { code: o.code, ok: false };
   }
-  // Claim: only one concurrent callback may transition unpaid -> paid.
-  const claimed = await db.update(s.orders).set({ paymentStatus: 'paid', status: 'pending', gatewayRef: v.refId, paidAt: new Date() })
-    .where(and(eq(s.orders.id, o.id), eq(s.orders.paymentStatus, 'unpaid'))).returning({ id: s.orders.id });
-  if (claimed.length) await finalizeOrder(o.id, cartId);
+  await settleVerified(o.id, v.refId!, cartId);
   return { code: o.code, ok: true };
+}
+
+/**
+ * Records a payment the gateway has verified (the money is taken). Only one caller may move unpaid -> paid.
+ * If the order was canceled in the meantime (stale-order job or an admin, while the buyer was at the bank),
+ * it is revived: stock and store credit are taken again and an internal note asks the admin to check it.
+ */
+async function settleVerified(orderId: number, refId: string, cartId: string | null) {
+  const claimed = await db.update(s.orders).set({ paymentStatus: 'paid', status: 'pending', gatewayRef: refId, paidAt: new Date() })
+    .where(and(eq(s.orders.id, orderId), eq(s.orders.paymentStatus, 'unpaid'))).returning({ id: s.orders.id });
+  if (claimed.length) return finalizeOrder(orderId, cartId);
+
+  const revived = await db.transaction(async (tx) => {
+    const [o] = await tx.update(s.orders).set({
+      paymentStatus: 'paid', status: 'pending', gatewayRef: refId, paidAt: new Date(),
+      internalNote: dsql`concat_ws(E'\n', ${s.orders.internalNote}, ${'⚠ پرداخت پس از لغو خودکار سفارش تأیید شد؛ موجودی را بررسی کنید.'}::text)`,
+    }).where(and(eq(s.orders.id, orderId), eq(s.orders.paymentStatus, 'failed'))).returning();
+    if (!o) return false; // already paid by a concurrent callback
+    const items = await tx.select().from(s.orderItems).where(eq(s.orderItems.orderId, orderId));
+    for (const it of items) if (it.variantId) await tx.update(s.variants).set({ stock: dsql`${s.variants.stock} - ${it.qty}` }).where(eq(s.variants.id, it.variantId));
+    if (o.userId && o.creditUsed > 0) await tx.update(s.users).set({ credit: dsql`${s.users.credit} - ${o.creditUsed}` }).where(eq(s.users.id, o.userId));
+    return true;
+  });
+  if (revived) {
+    console.error('[checkout] verified payment for a canceled order; revived it', orderId, refId);
+    invalidateCatalog();
+    await finalizeOrder(orderId, cartId);
+  }
 }
 
 /** Run periodically: abandons orders left at the gateway for 30+ minutes and returns their stock. */
 export async function releaseStaleOrders() {
-  const stale = await db.select({ id: s.orders.id }).from(s.orders)
+  const stale = await db.select().from(s.orders)
     .where(and(eq(s.orders.paymentStatus, 'unpaid'), lt(s.orders.createdAt, new Date(Date.now() - 30 * 60_000))));
-  for (const o of stale) await releaseOrder(o.id);
-  return stale.length;
+  let released = 0;
+  for (const o of stale) {
+    // A PayPing payment whose verification was still pending at the callback: ask the gateway again before giving up.
+    if (config.paymentProvider === 'payping' && o.gatewayAuthority && o.gatewayRef) {
+      const v = await verifyPayment(o.gatewayAuthority, o.total - o.creditUsed, o.gatewayRef, o.code).catch(() => ({ ok: false, pending: true }) as const);
+      if (v.ok) { await settleVerified(o.id, v.refId!, null); continue; }
+      if (v.pending && o.createdAt.getTime() > Date.now() - 3 * 3600_000) continue; // try again on the next run
+    }
+    await releaseOrder(o.id);
+    released++;
+  }
+  return released;
 }
 
 export const STATUS_LABELS: Record<string, string> = {
