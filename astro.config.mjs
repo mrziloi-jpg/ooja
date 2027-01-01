@@ -13,8 +13,9 @@ export default defineConfig({
   build: { inlineStylesheets: 'auto' },
   // Iranian networks are slow on first byte; prefetch on hover makes navigation feel instant.
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
-  // checkOrigin blocks cross-site form posts (CSRF). Behind Nginx the app sees http://app:4321,
-  // so trust X-Forwarded-Host/Proto only for our own public host.
-  security: { checkOrigin: true, allowedDomains: [{ hostname: site.hostname, protocol: site.protocol.replace(':', '') }] },
+  // Cross-site form posts (CSRF) are blocked in src/middleware.ts instead of Astro's checkOrigin, because the
+  // PayPing gateway returns the buyer with a cross-site POST to /checkout/callback, which must be let through.
+  // Behind Nginx the app sees http://app:4321, so trust X-Forwarded-Host/Proto only for our own public host.
+  security: { checkOrigin: false, allowedDomains: [{ hostname: site.hostname, protocol: site.protocol.replace(':', '') }] },
   image: { service: { entrypoint: 'astro/assets/services/sharp' } },
 });

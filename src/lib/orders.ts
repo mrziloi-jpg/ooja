@@ -155,7 +155,7 @@ async function releaseOrder(orderId: number) {
   invalidateCatalog();
 }
 
-export async function handleCallback(authority: string, statusOk: boolean, cartId: string | null): Promise<{ code: string; ok: boolean } | null> {
+export async function handleCallback(authority: string, statusOk: boolean, cartId: string | null, gatewayRefId?: string): Promise<{ code: string; ok: boolean } | null> {
   const [o] = await db.select().from(s.orders).where(eq(s.orders.gatewayAuthority, authority)).limit(1);
   if (!o) return null;
   if (o.paymentStatus === 'paid') return { code: o.code, ok: true }; // refresh of the callback page
@@ -165,7 +165,12 @@ export async function handleCallback(authority: string, statusOk: boolean, cartI
     await releaseOrder(o.id);
     return { code: o.code, ok: false };
   }
-  const v = await verifyPayment(authority, o.total - o.creditUsed);
+  const v = await verifyPayment(authority, o.total - o.creditUsed, gatewayRefId, o.code);
+  if (v.pending) {
+    // Still being confirmed by the gateway: keep the order; the stale-order job cancels it if it never gets paid.
+    console.error('[checkout] payment verification still pending', o.code);
+    return { code: o.code, ok: false };
+  }
   if (!v.ok) {
     await releaseOrder(o.id);
     return { code: o.code, ok: false };

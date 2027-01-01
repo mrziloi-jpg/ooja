@@ -5,12 +5,16 @@ import { db, schema as s } from '~/db';
 import { money } from '~/lib/format';
 import { getStore } from '~/lib/settings';
 import { STATUS_LABELS } from '~/lib/orders';
+import { clearCart, getCartId } from '~/lib/cart';
 
 const [o] = await db.select().from(s.orders).where(eq(s.orders.code, Astro.params.code!)).limit(1);
 // Only the owner, an admin, or the browser that just placed this order may see it.
 const u = Astro.locals.user;
 const allowed = o && (Astro.cookies.get('last_order')?.value === o.code || (u && (u.id === o.userId || u.phone === o.phone || u.role === 'admin')));
 if (!o || !allowed) return Astro.redirect('/account/orders');
+// PayPing's return POST carries no cookies, so a guest's cart is emptied here, right after a fresh card payment.
+const cartId = getCartId(Astro.cookies);
+if (cartId && o.paymentStatus === 'paid' && o.paidAt && Date.now() - o.paidAt.getTime() < 30 * 60_000 && Astro.cookies.get('last_order')?.value === o.code) await clearCart(cartId);
 const ship = (await getStore()).shipping.find((x) => x.id === o.shipMethod);
 ---
 <Layout title="سفارش ثبت شد" noindex>

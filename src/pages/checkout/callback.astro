@@ -1,11 +1,26 @@
 ---
-// Zarinpal redirects here with ?Authority=...&Status=OK|NOK
+// The payment gateway sends the buyer back here.
+// Zarinpal and the mock gateway: GET ?Authority=...&Status=OK|NOK
+// PayPing: cross-site POST form with status (1 = paid), errorCode and data (JSON: paymentCode, paymentRefId, clientRefId, amount...).
+// The POST arrives without our SameSite=Lax cookies, so the guest cart is cleared on the done page instead.
 import { getCartId } from '~/lib/cart';
 import { handleCallback } from '~/lib/orders';
 
-const authority = Astro.url.searchParams.get('Authority') ?? '';
-const ok = Astro.url.searchParams.get('Status') === 'OK';
-const r = authority ? await handleCallback(authority, ok, getCartId(Astro.cookies)) : null;
-if (!r) return Astro.redirect('/cart');
-return Astro.redirect(r.ok ? `/checkout/done/${r.code}` : `/checkout/failed/${r.code}`);
+let r: { code: string; ok: boolean } | null = null;
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => null);
+  const raw = String(form?.get('data') ?? '');
+  let data: { paymentCode?: unknown } = {};
+  try { data = JSON.parse(raw); } catch { /* bad data: no order found below */ }
+  // paymentRefId is an int64; read it from the raw text so it doesn't lose precision as a JS number.
+  const refId = raw.match(/"paymentRefId"\s*:\s*"?(\d+)/i)?.[1];
+  const paymentCode = typeof data.paymentCode === 'string' ? data.paymentCode : '';
+  if (paymentCode) r = await handleCallback(paymentCode, String(form?.get('status')) === '1', null, refId);
+} else if (Astro.request.method === 'GET') {
+  const authority = Astro.url.searchParams.get('Authority') ?? '';
+  if (authority) r = await handleCallback(authority, Astro.url.searchParams.get('Status') === 'OK', getCartId(Astro.cookies));
+}
+// 303 so the browser follows a POST with a GET.
+if (!r) return Astro.redirect('/cart', 303);
+return Astro.redirect(r.ok ? `/checkout/done/${r.code}` : `/checkout/failed/${r.code}`, 303);
 ---

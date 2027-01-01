@@ -3,9 +3,10 @@ const env = (k: string, d = '') => process.env[k] ?? (import.meta.env?.[k] as st
 export const config = {
   siteUrl: env('SITE_URL', 'http://localhost:4321'),
   isProd: env('NODE_ENV') === 'production',
-  paymentProvider: env('PAYMENT_PROVIDER', 'mock') as 'mock' | 'zarinpal',
+  paymentProvider: env('PAYMENT_PROVIDER', 'mock') as 'mock' | 'zarinpal' | 'payping',
   zarinpalMerchant: env('ZARINPAL_MERCHANT_ID'),
   zarinpalSandbox: env('ZARINPAL_SANDBOX', 'true') === 'true',
+  paypingToken: env('PAYPING_TOKEN'),
   smsProvider: env('SMS_PROVIDER', 'console') as 'console' | 'kavenegar',
   kavenegarKey: env('KAVENEGAR_API_KEY'),
   kavenegarOtpTemplate: env('KAVENEGAR_OTP_TEMPLATE', 'lumiere-otp'),

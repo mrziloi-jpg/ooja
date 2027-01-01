@@ -50,7 +50,7 @@ const SMS: Partial<Record<OrderStatus, (code: string, track: string | null) => s
 /**
  * Changes an order's status, logs it, and texts the customer when asked.
  * Canceling an order that hasn't shipped returns its items to stock and refunds any store credit used.
- * Refunding a card payment is done manually in the Zarinpal panel.
+ * Refunding a card payment is done manually in the payment gateway panel (PayPing / Zarinpal).
  */
 export async function updateOrder(orderId: number, patch: { status?: OrderStatus; trackingCode?: string; internalNote?: string }, adminId: number, sendSms: boolean) {
   const result = await db.transaction(async (tx) => {
